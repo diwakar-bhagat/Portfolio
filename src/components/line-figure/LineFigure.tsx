@@ -209,6 +209,10 @@ export function LineFigure({ text, storageKey, plane: withPlane = false, label }
     }
 
     setText(deliver ? null : 0);
+    // draw him seated right away, so he is never missing (e.g. in a tab opened in the background)
+    seed = 7;
+    for (const [k, d] of Object.entries(figure({ x: 0, stand: 0, walk: 0, swing: 1.2, reach: 0, lean: 0, look: [40, -6], t: 1000 })))
+      if (typeof d === "string") set(k, d);
     const t0 = performance.now();
     const deliveryEnd = deliver ? total : 0;
     const planeAtMs = deliveryEnd + 2500 + Math.random() * 2500;

@@ -20,20 +20,32 @@ export const sections: Section[] = [
         name: "ZenZebra",
         href: "https://zenzebra.in",
         what: "AI Engineer",
-        value: "Present",
+        value: "2026 – Present",
         children: [
-          { name: "Payments", href: "https://zenzebra.in", what: "Pine Labs terminal and QR on Odoo 19 POS", value: "live in stores" },
-          { name: "D2C shop", href: "https://shop.zenzebra.in", what: "storefront and retail dashboard on live Odoo data", value: "live" },
+          { name: "Payments", href: "https://zenzebra.in", what: "Pine Labs terminal and QR on Odoo 19 POS, live", value: "150–200 bills/store/day" },
+          { name: "Retail intelligence", what: "founder dashboard on live Odoo data, 6 stores", value: "26K+ sales" },
+          { name: "Odoo 19 migration", what: "led a team of three off Basket ERP", value: "2026" },
+          { name: "D2C shop", href: "https://shop.zenzebra.in", what: "direct to consumer storefront", value: "live" },
         ],
       },
-      { name: "HireOX.AI", href: "https://hireox.in", what: "Founder, AI mock interviews with scored answers", value: "live" },
+      { name: "HireOX.AI", href: "https://hireox.in", what: "Founder, AI mock interviews with scored answers", value: "2025 – Present" },
+      { name: "Insee", href: "https://insee.in", what: "Founder, verified scribes for visually impaired exam candidates", value: "2026 – Present" },
     ],
   },
   {
     label: "Software",
     rows: [
+      { name: "HireOX.AI", href: "https://hireox.in", what: "adaptive interviews, JSON scoring, PDF reports", value: "~10 paying users" },
+      { name: "TruTrace", what: "checks LLM answers against their sources", value: "55/70 correct" },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
       { name: "Live build", href: "#live-build", what: "an agent drawing what I ship, below", value: "↓" },
+    ],
+  },
+  {
+    label: "Education",
+    rows: [
+      { name: "B.Tech", what: "AI and Machine Learning, B.M. Institute of Engineering & Technology", value: "2024 – 2028" },
+      { name: "Open source", what: "GSSoC contributor, GDG New Delhi DAIS member" },
     ],
   },
   {

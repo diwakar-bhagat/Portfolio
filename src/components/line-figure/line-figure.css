@@ -9,7 +9,10 @@
   /* the text arrives from beyond the end of the line: clip it there, with a soft edge */
   overflow: hidden;
   vertical-align: bottom;
-  mask-image: linear-gradient(to right, #000 calc(100% - 6px), transparent);
+  /* the soft edge sits just past the end of the text, so the text itself is never faded */
+  padding-inline-end: 8px;
+  margin-inline-end: -8px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 8px), transparent);
 }
 .lf-text { display: inline-block; white-space: nowrap; will-change: transform; }
 

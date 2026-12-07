@@ -54,7 +54,7 @@ export default function App() {
   const github: SectionData | null = recent.length
     ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: r.description ?? undefined, value: monthYear(r.pushed) })) }
     : null;
-  const all = github ? [sections[0], sections[1], github, sections[2]] : sections;
+  const all = github ? [sections[0], sections[1], github, ...sections.slice(2)] : sections;
 
   return (
     <>
