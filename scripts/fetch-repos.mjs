@@ -12,7 +12,14 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 
 let repos = [];
 try {
-  const res = await fetch(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=${limit + 10}`, { headers });
+  const url = `https://api.github.com/users/${user}/repos?sort=pushed&per_page=${limit + 10}`;
+  let res = await fetch(url, { headers });
+  // a stale or revoked GITHUB_TOKEN gets 401: public repos need no token, so try again without it
+  if (res.status === 401 && headers.Authorization) {
+    console.warn("[repos] GITHUB_TOKEN was rejected (401); retrying without it");
+    delete headers.Authorization;
+    res = await fetch(url, { headers });
+  }
   if (!res.ok) throw new Error(`GitHub API ${res.status}`);
   const data = await res.json();
   repos = data
