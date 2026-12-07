@@ -1,0 +1,10 @@
+# Cloudflare Pages config for diwakarbhagat.com (project "portfolio").
+# Deploy: npm run build && npx wrangler pages deploy
+name = "portfolio"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# The visit count: one number in KV, read and bumped by functions/api/visits.js
+[[kv_namespaces]]
+binding = "VISITS"
+id = "0235f8c709654762bf8f289986a4653a"

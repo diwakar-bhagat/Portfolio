@@ -5,6 +5,8 @@ import { writeFileSync } from "node:fs";
 
 const user = "diwakar-bhagat";
 const limit = 6;
+// repos not to feature on the homepage
+const hidden = new Set(["benji-learn"]);
 const out = new URL("../src/data/repos.json", import.meta.url);
 
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "portfolio-build" };
@@ -23,7 +25,7 @@ try {
   if (!res.ok) throw new Error(`GitHub API ${res.status}`);
   const data = await res.json();
   repos = data
-    .filter((r) => !r.fork && !r.archived)
+    .filter((r) => !r.fork && !r.archived && !hidden.has(r.name))
     .slice(0, limit)
     .map((r) => ({
       name: r.name,

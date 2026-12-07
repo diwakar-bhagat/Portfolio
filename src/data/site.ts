@@ -58,11 +58,3 @@ export const sections: Section[] = [
     ],
   },
 ];
-
-// Visit counting (src/components/VisitorCount.tsx). Create a free site at
-// https://www.goatcounter.com, enable "Allow adding visitor counts on your
-// website" in its settings, and put the site code here, e.g. "diwakarbhagat".
-// Empty = no analytics script and no counter.
-export const analytics = {
-  goatcounter: "",
-};

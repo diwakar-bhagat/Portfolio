@@ -2,7 +2,7 @@ import { site, sections, type Row as RowData, type Section as SectionData } from
 import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
 import { LineFigure } from "./components/line-figure/LineFigure";
-import { analyticsOn, useGoatCounter, useVisitTotal } from "./components/VisitorCount";
+import { useVisitTotal } from "./components/VisitorCount";
 
 type Repo = { name: string; url: string; description: string | null; stars: number; pushed: string };
 
@@ -48,7 +48,6 @@ function Section({ section }: { section: SectionData }) {
 }
 
 export default function App() {
-  useGoatCounter();
   const visits = useVisitTotal();
   const recent = (repos as Repo[]).slice(0, 4);
   const github: SectionData | null = recent.length
@@ -77,7 +76,7 @@ export default function App() {
 
       <footer className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
         <div className="flex items-end justify-between border-b border-rule pb-2">
-          <p>Updated {site.updated} · {analyticsOn ? "no cookies, no personal data" : "no trackers"}</p>
+          <p>Updated {site.updated} · no cookies, no trackers</p>
           {visits && (
             <LineFigure
               text={`${visits.toLocaleString("en-US")} ${visits === 1 ? "visit" : "visits"}`}
