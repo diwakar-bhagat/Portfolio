@@ -1,5 +1,5 @@
 import { StrictMode, Suspense, lazy } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "./vendor/transitions/ui-generation.css";
 import "./index.css";
 import App from "./App";
@@ -19,7 +19,8 @@ try {
   else sessionStorage.setItem("intro-seen", "1");
 } catch { /* private mode: play it */ }
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+const page = (
   <StrictMode>
     <App />
     {Agentation && (
@@ -27,5 +28,9 @@ createRoot(document.getElementById("root")!).render(
         <Agentation {...(endpoint ? { endpoint } : {})} />
       </Suspense>
     )}
-  </StrictMode>,
+  </StrictMode>
 );
+// The build puts the rendered page into #root (scripts/prerender.mjs): take it over as is.
+// The dev server serves an empty #root, so there the page is drawn from scratch.
+if (root.firstElementChild) hydrateRoot(root, page);
+else createRoot(root).render(page);

@@ -1,7 +1,7 @@
 // Fetches my latest public repos once, at build time, into src/data/repos.json.
 // The page ships them as static data: no GitHub calls from visitors' browsers.
 // Any error writes an empty list, so a GitHub outage never breaks the build.
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 
 const user = "diwakar-bhagat";
 const limit = 6;
@@ -34,8 +34,10 @@ try {
       stars: r.stargazers_count ?? 0,
       pushed: String(r.pushed_at).slice(0, 10),
     }));
+  writeFileSync(out, JSON.stringify(repos, null, 2) + "\n");
+  console.log(`[repos] wrote ${repos.length} repos`);
 } catch (err) {
-  console.warn(`[repos] skipping recent repos: ${err.message}`);
+  // offline or rate limited: keep the last good list rather than emptying the GitHub section
+  if (existsSync(out)) console.warn(`[repos] fetch failed (${err.message}); keeping the existing list`);
+  else { writeFileSync(out, "[]\n"); console.warn(`[repos] fetch failed (${err.message}); no list yet, GitHub section stays hidden`); }
 }
-writeFileSync(out, JSON.stringify(repos, null, 2) + "\n");
-console.log(`[repos] wrote ${repos.length} repos`);

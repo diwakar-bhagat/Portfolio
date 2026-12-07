@@ -64,7 +64,7 @@ export default function App() {
         <header data-story="line" data-in style={{ ["--i" as string]: 0 }} className="flex items-end justify-between border-b border-rule pb-2">
           <h1 className="font-medium">{site.name}</h1>
           <span className="lf-slot text-muted">
-            <time data-story="date" className="lf-text" dateTime={new Date().toISOString().slice(0, 10)}>{today}</time>
+            <time data-story="date" className="lf-text" suppressHydrationWarning dateTime={new Date().toISOString().slice(0, 10)}>{today}</time>
           </span>
         </header>
 

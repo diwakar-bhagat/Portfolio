@@ -6,3 +6,4 @@ kylon-report/
 .astro/
 *.local
 *.tsbuildinfo
+dist-ssr

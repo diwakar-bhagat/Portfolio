@@ -3,7 +3,7 @@
 export const site = {
   name: "Diwakar Bhagat",
   description:
-    "AI Engineer at ZenZebra. Diwakar Bhagat took Pine Labs payments live on Odoo 19 POS, built a Pine Labs MCP, and founded HireOX.AI, an AI mock interview platform.",
+    "Diwakar Bhagat, AI engineer in Model Town, New Delhi. Took Pine Labs payments live on Odoo 19 POS, founded HireOX.AI. Open to freelance and full-time work.",
   updated: "2026-12-08",
 };
 
@@ -52,11 +52,13 @@ export const sections: Section[] = [
   {
     label: "Elsewhere",
     rows: [
+      { name: "Hire me", href: "mailto:diwakarbhagat.pro@gmail.com?subject=Work%20with%20Diwakar", what: "freelance or full time, AI and software engineering", value: "New Delhi" },
       { name: "GitHub", href: "https://github.com/diwakar-bhagat", what: "@diwakar-bhagat" },
       { name: "LinkedIn", href: "https://www.linkedin.com/in/diwakarbhagat", what: "diwakarbhagat" },
       { name: "X", href: "https://x.com/Diwakarjiii", what: "@Diwakarjiii" },
       { name: "Reddit", href: "https://www.reddit.com/user/D_SLimSHady/", what: "u/D_SLimSHady" },
       { name: "Email", href: "mailto:diwakarbhagat.pro@gmail.com", what: "diwakarbhagat.pro@gmail.com" },
+      { name: "Call", href: "tel:+917048980055", what: "+91 70489 80055" },
       { name: "CV", href: "/resume.pdf", what: "one page, PDF" },
     ],
   },

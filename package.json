@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "repos": "node scripts/fetch-repos.mjs",
-    "build": "node scripts/fetch-repos.mjs && tsc -b && vite build",
+    "build": "node scripts/fetch-repos.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
