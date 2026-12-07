@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TruTrace · LLM evaluation case study · Diwakar Bhagat</title>
+<meta name="description" content="TruTrace is an LLM evaluation and reliability workbench by software engineer Diwakar Bhagat. It checks model answers against their sources and lifted correct fields from 38/70 to 55/70 on a held out set." />
+<meta name="robots" content="index, follow" />
+<meta name="author" content="Diwakar Bhagat" />
+<link rel="canonical" href="https://diwakarbhagat.com/work/trutrace" />
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Diwakar Bhagat" />
+<meta property="og:url" content="https://diwakarbhagat.com/work/trutrace" />
+<meta property="og:title" content="TruTrace · LLM evaluation case study · Diwakar Bhagat" />
+<meta property="og:description" content="TruTrace is an LLM evaluation and reliability workbench by software engineer Diwakar Bhagat. It checks model answers against their sources and lifted correct fields from 38/70 to 55/70 on a held out set." />
+<meta property="og:image" content="https://diwakarbhagat.com/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:creator" content="@Diwakarjiii" />
+<style>
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--muted:#7a7a76;--rule:#e4e4df;--accent:#c2410c;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0d0e;--fg:#e6e6e1;--muted:#8c8c86;--rule:#24262a;--accent:#f28c4b}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;letter-spacing:-.006em;margin:0;-webkit-font-smoothing:antialiased}
+main{max-width:600px;margin:0 auto;padding:56px 20px 72px}
+a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.back{color:var(--muted);text-decoration:none}
+h1{font-size:15px;font-weight:600;margin:18px 0 4px}
+.sub{color:var(--muted);margin:0 0 28px}
+h2{font-size:14px;font-weight:600;margin:30px 0 6px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:18px}
+li{margin-bottom:4px}
+.facts{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0;margin:22px 0}
+.facts p{margin:0;display:flex;justify-content:space-between;gap:16px}
+.facts span{color:var(--muted)}
+footer{margin-top:40px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Diwakar Bhagat</a>
+<h1>TruTrace, an LLM evaluation workbench</h1>
+<p class="sub">A software engineering case study in evaluating language models before they reach users.</p>
+
+<p>LLM answers read well even when they are wrong. TruTrace exists to catch that: it checks what a model says against the sources it was supposed to use, field by field, and shows exactly where the answer left the evidence.</p>
+<h2>The problem</h2>
+<p>Teams ship LLM features on vibes. A fluent answer passes review, then fails a customer. Without a held out set and per field scoring, nobody can say whether a change made the model better or just different.</p>
+<h2>What I built</h2>
+<ul>
+<li>A verification workbench that extracts the claims in an LLM answer and scores each field against its source document.</li>
+<li>A held out evaluation set with gold labels, so prompt and model changes are measured, not guessed.</li>
+<li>A review interface where every disagreement between the model and the gold label is visible and auditable.</li>
+</ul>
+<h2>The result</h2>
+<div class="facts">
+<p><span>Measured gain</span> 38/70 to 55/70 correct fields</p>
+<p><span>Live demo</span> <a href="https://trutrace.pages.dev">trutrace.pages.dev</a></p>
+<p><span>Stack</span> TypeScript, OpenRouter, PostgreSQL</p>
+</div>
+<p>Evaluation is the part of AI engineering that decides whether a system can be trusted in production. It is the same discipline I use at work, where payment events and agent actions have to be right, not plausible.</p>
+<p>More of my work: <a href="/work/pine-labs-odoo">Pine Labs payments on Odoo POS</a> and <a href="/work/hireox">HireOX.AI, an interview product with paying users</a>.</p>
+
+<footer>
+<p>Hiring for SDE, SWE or forward deployed roles? I am based in New Delhi and open to remote work worldwide and relocation. <a href="mailto:diwakarbhagat.pro@gmail.com">diwakarbhagat.pro@gmail.com</a> · <a href="https://www.linkedin.com/in/diwakarbhagat">LinkedIn</a> · <a href="https://github.com/diwakar-bhagat">GitHub</a> · <a href="/resume.pdf">CV</a></p>
+</footer>
+</main>
+</body>
+</html>
