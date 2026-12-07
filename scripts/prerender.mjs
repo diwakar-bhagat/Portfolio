@@ -1,7 +1,7 @@
 // After `vite build`: render the pages to HTML (src/entry-server.tsx).
 // - Home: the page goes inside <div id="root"> in dist/index.html, and the browser hydrates that
 //   same HTML (src/main.tsx) instead of drawing it again.
-// - Case studies: one static page each at dist/work/<slug>/index.html, with its own title,
+// - Case studies: one static page each at dist/work/<slug>.html, with its own title,
 //   description, canonical URL and structured data, and no JavaScript.
 // Search engines and link previews read the real content either way.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -51,9 +51,10 @@ for (const c of ssr.cases) {
   html = html.replace(/\s*<script type="module"[^>]*><\/script>/g, "").replace(/\s*<link rel="modulepreload"[^>]*>/g, "");
   html = html.replace(/\s*<noscript>[\s\S]*?<\/noscript>/, "");
   html = html.replace(marker, `<div id="root">${ssr.renderCase(c.slug)}</div>`);
-  const dir = new URL(`../dist/work/${c.slug}/`, import.meta.url);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL("index.html", dir), html);
+  // work/<slug>.html: Cloudflare Pages serves it at /work/<slug> (the canonical URL) with no
+  // redirect. A work/<slug>/index.html folder would 308 to a trailing slash instead.
+  mkdirSync(new URL("../dist/work/", import.meta.url), { recursive: true });
+  writeFileSync(new URL(`../dist/work/${c.slug}.html`, import.meta.url), html);
 }
 
 rmSync(new URL("../dist-ssr", import.meta.url), { recursive: true, force: true });
