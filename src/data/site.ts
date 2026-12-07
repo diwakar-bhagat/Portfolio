@@ -25,7 +25,7 @@ export const sections: Section[] = [
         what: "AI Engineer",
         value: "2026 – Present",
         children: [
-          { name: "Payments", href: "https://zenzebra.in", what: "Pine Labs terminal and QR on Odoo 19 POS, live", value: "150–200 bills/store/day" },
+          { name: "Payments", href: "/work/pine-labs-odoo", what: "Pine Labs terminal and QR on Odoo 19 POS, live", value: "150–200 bills/store/day" },
           { name: "Retail intelligence", what: "founder dashboard on live Odoo data, 6 stores", value: "26K+ sales" },
           { name: "Odoo 19 migration", what: "led a team of three off Basket ERP", value: "2026" },
           { name: "D2C shop", href: "https://shop.zenzebra.in", what: "direct to consumer storefront", value: "live" },
@@ -38,8 +38,8 @@ export const sections: Section[] = [
   {
     label: "Software",
     rows: [
-      { name: "HireOX.AI", href: "https://hireox.in", what: "adaptive interviews, JSON scoring, PDF reports", value: "~10 paying users" },
-      { name: "TruTrace", href: "https://trutrace.pages.dev", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
+      { name: "HireOX.AI", href: "/work/hireox", what: "adaptive interviews, JSON scoring, PDF reports", value: "~10 paying users" },
+      { name: "TruTrace", href: "/work/trutrace", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
       { name: "Live build", href: "#live-build", what: "an agent drawing what I ship, below", value: "↓" },
     ],

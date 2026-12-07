@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { site, sections, type Row as RowData, type Section as SectionData } from "./data/site";
-import { cases } from "./data/cases";
 import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
 import { FooterStory } from "./components/line-figure/FooterStory";
@@ -78,9 +77,8 @@ export default function App() {
   const github: SectionData | null = recent.length
     ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: r.description ?? undefined, value: monthYear(r.pushed) })) }
     : null;
-  const studies: SectionData = { label: "Case studies", rows: cases.map((c) => ({ name: c.title, href: `/work/${c.slug}` })) };
-  const rest = sections.slice(2); // Education, Elsewhere
-  const all = [sections[0], sections[1], studies, ...(github ? [github] : []), ...rest];
+  // the Payments, HireOX.AI and TruTrace rows link to their case study pages (/work/<slug>)
+  const all = github ? [sections[0], sections[1], github, ...sections.slice(2)] : sections;
   const aboutAt = all.findIndex((s) => s.label === "Elsewhere");
 
   return (
