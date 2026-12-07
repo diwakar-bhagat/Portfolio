@@ -1,0 +1,31 @@
+# Diwakar Bhagat
+
+> AI engineer in Model Town, New Delhi, India. Backend, payments and AI systems that run in production. Open to freelance and full-time work as an AI engineer, forward deployed engineer or software engineer.
+
+- Website: https://diwakarbhagat.com/
+- Email: diwakarbhagat.pro@gmail.com
+- Phone: +91 70489 80055
+- CV (PDF): https://diwakarbhagat.com/resume.pdf
+- GitHub: https://github.com/diwakar-bhagat
+- LinkedIn: https://www.linkedin.com/in/diwakarbhagat
+- X: https://x.com/Diwakarjiii
+
+## Work
+
+- AI Engineer at ZenZebra (2026 – present), New Delhi. Took Pine Labs terminal and dynamic QR payments live in production on Odoo 19 POS, about 150–200 bills per store per day across 6 stores. Built a founder dashboard on live Odoo data (26,408+ sales records). Led a team of three through the Basket ERP to Odoo 19 migration.
+- Founder of HireOX.AI (2025 – present): AI mock interviews with structured-JSON answer scoring and PDF reports, built solo, about 10 paying users.
+- Founder of Insee (2026 – present): verified scribes for visually impaired exam candidates.
+
+## Case studies
+
+- [Pine Labs payments on Odoo 19 POS](https://diwakarbhagat.com/work/pine-labs-odoo): Android payment app, UAT to go-live, HTTP 429 fix across stores.
+- [TruTrace](https://diwakarbhagat.com/work/trutrace): checks LLM answers against their sources; correct fields 38/70 to 55/70 in internal benchmark runs.
+- [HireOX.AI](https://diwakarbhagat.com/work/hireox): adaptive AI mock interviews, scored answers, Razorpay credits.
+
+## Skills
+
+Python, FastAPI, Node.js, PostgreSQL, TypeScript, Next.js, React, Kotlin/Java (Android), Odoo 19, Pine Labs, Razorpay, LLM evaluation (Promptfoo, DeepEval), structured JSON outputs, Model Context Protocol (MCP).
+
+## Education
+
+B.Tech in Artificial Intelligence and Machine Learning, B.M. Institute of Engineering & Technology (2024 – 2028). GSSoC open-source contributor. GDG New Delhi DAIS member.

@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import { site, sections, type Row as RowData, type Section as SectionData } from "./data/site";
+import { cases } from "./data/cases";
 import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
 import { FooterStory } from "./components/line-figure/FooterStory";
@@ -50,13 +52,36 @@ function Section({ section, index }: { section: SectionData; index: number }) {
   );
 }
 
+// About: the one photo on the page, below the fold (DESIGN.md: no images above the fold, under 80 KB,
+// width and height set). Named diwakar-bhagat.jpg with matching alt text, so it can be found by name.
+function About({ index }: { index: number }) {
+  return (
+    <section aria-labelledby="s-about" data-in style={{ ["--i" as string]: index }} className="grid gap-y-2 sm:grid-cols-[88px_minmax(0,1fr)]">
+      <h2 id="s-about" className="font-normal text-muted">About</h2>
+      <div className="flex items-start gap-4">
+        <img
+          src="/diwakar-bhagat.jpg" alt="Diwakar Bhagat" width={480} height={640}
+          loading="lazy" decoding="async"
+          className="h-[120px] w-[90px] shrink-0 rounded-md bg-rule object-cover"
+        />
+        <p className="min-w-0 text-pretty">
+          {site.about}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function App() {
   const visits = useVisitTotal();
   const recent = (repos as Repo[]).slice(0, 4);
   const github: SectionData | null = recent.length
     ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: r.description ?? undefined, value: monthYear(r.pushed) })) }
     : null;
-  const all = github ? [sections[0], sections[1], github, ...sections.slice(2)] : sections;
+  const studies: SectionData = { label: "Case studies", rows: cases.map((c) => ({ name: c.title, href: `/work/${c.slug}` })) };
+  const rest = sections.slice(2); // Education, Elsewhere
+  const all = [sections[0], sections[1], studies, ...(github ? [github] : []), ...rest];
+  const aboutAt = all.findIndex((s) => s.label === "Elsewhere");
 
   return (
     <>
@@ -69,7 +94,12 @@ export default function App() {
         </header>
 
         <div className="mt-8 space-y-9">
-          {all.map((s, i) => <Section key={s.label} section={s} index={3 + i * 2} />)}
+          {all.map((s, i) => (
+            <Fragment key={s.label}>
+              {i === aboutAt && <About index={2 + i * 2} />}
+              <Section section={s} index={3 + i * 2} />
+            </Fragment>
+          ))}
         </div>
         <HeaderStory today={today} newest={sections.flatMap((x) => x.rows).find((r) => r.newest)?.name ?? ""} />
       </main>
