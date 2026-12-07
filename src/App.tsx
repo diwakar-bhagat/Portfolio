@@ -38,10 +38,10 @@ function Row({ row, child = false }: { row: RowData; child?: boolean }) {
 }
 
 // A section: the label sits in its own narrow column, the rows in the other.
-function Section({ section }: { section: SectionData }) {
+function Section({ section, index }: { section: SectionData; index: number }) {
   const id = `s-${section.label.toLowerCase()}`;
   return (
-    <section aria-labelledby={id} className="grid gap-y-2 sm:grid-cols-[88px_minmax(0,1fr)]">
+    <section aria-labelledby={id} data-in style={{ ["--i" as string]: index }} className="grid gap-y-2 sm:grid-cols-[88px_minmax(0,1fr)]">
       <h2 id={id} className="font-normal text-muted">{section.label}</h2>
       <ul className="space-y-1">
         {section.rows.map((r) => <Row key={r.name} row={r} />)}
@@ -61,7 +61,7 @@ export default function App() {
   return (
     <>
       <main data-story="main" className="relative mx-auto max-w-[600px] px-5 pt-14 sm:pt-24">
-        <header data-story="line" className="flex items-end justify-between border-b border-rule pb-2">
+        <header data-story="line" data-in style={{ ["--i" as string]: 0 }} className="flex items-end justify-between border-b border-rule pb-2">
           <h1 className="font-medium">{site.name}</h1>
           <span className="lf-slot text-muted">
             <time data-story="date" className="lf-text" dateTime={new Date().toISOString().slice(0, 10)}>{today}</time>
@@ -69,16 +69,16 @@ export default function App() {
         </header>
 
         <div className="mt-8 space-y-9">
-          {all.map((s) => <Section key={s.label} section={s} />)}
+          {all.map((s, i) => <Section key={s.label} section={s} index={3 + i * 2} />)}
         </div>
         <HeaderStory today={today} newest={sections.flatMap((x) => x.rows).find((r) => r.newest)?.name ?? ""} />
       </main>
 
-      <div id="live-build" className="mt-16 scroll-mt-8">
+      <div id="live-build" data-in style={{ ["--i" as string]: 3 + all.length * 2 }} className="mt-16 scroll-mt-8">
         <LiveBuild />
       </div>
 
-      <footer className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
+      <footer data-in style={{ ["--i" as string]: 4 + all.length * 2 }} className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
         <div className="flex min-h-[1.4em] items-end justify-end border-b border-rule pb-2">
           {visits && (
             <LineFigure

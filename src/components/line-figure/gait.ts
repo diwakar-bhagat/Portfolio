@@ -32,5 +32,20 @@ export function knee(hip: P, foot: P, l1 = 6.6, l2 = 6.8): P {
 
 /** Drawn "on twos": the figure is redrawn 12 times a second, like hand-drawn animation. */
 export const FRAME_MS = 83;
+
+/**
+ * An even drawing cadence. Redrawing every 83ms by the clock lands on 4, 5 or 6 screen frames,
+ * an uneven rhythm that reads as judder. Counting screen frames instead (every 5th at 60Hz,
+ * every 10th at 120Hz) keeps every drawing exactly the same length on screen.
+ */
+export function cadence() {
+  let avg = 1000 / 60, count = 0, every = 5;
+  return (frameDt: number) => {
+    if (frameDt > 0 && frameDt < 50) avg += (frameDt - avg) * 0.05; // the display's refresh interval
+    every = Math.max(1, Math.round(FRAME_MS / avg));
+    count = (count + 1) % every;
+    return count === 0; // true: draw this frame
+  };
+}
 /** How far each pencil vertex may wander between drawings. Small: a calm boil, not a shiver. */
-export const BOIL = 0.14;
+export const BOIL = 0.12;

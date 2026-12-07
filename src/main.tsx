@@ -13,6 +13,12 @@ const Agentation = import.meta.env.DEV
   : null;
 const endpoint = import.meta.env.VITE_AGENTATION_ENDPOINT as string | undefined;
 
+// The intro plays once per browser session (see [data-in] in index.css).
+try {
+  if (sessionStorage.getItem("intro-seen")) document.documentElement.classList.add("intro-seen");
+  else sessionStorage.setItem("intro-seen", "1");
+} catch { /* private mode: play it */ }
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

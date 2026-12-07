@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./line-figure.css";
-import { BOIL, FRAME_MS, gaitFeet, knee } from "./gait";
+import { BOIL, cadence, gaitFeet, knee } from "./gait";
 
 // The figure's story on the homepage. Original drawing code; the storyline follows Benji Taylor's
 // site (benji.org), timed from recordings of it. Everything is drawn live in one overlay over the
@@ -233,6 +233,10 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(main);
+    // the intro moves the header and sections up 8px as they fade in: measure again when it ends
+    const remeasure = () => measure();
+    main.addEventListener("animationend", remeasure);
+    const settle = window.setTimeout(measure, 1200);
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const newDay = get(localStorage, STORE_DAY) !== today, newSession = !get(sessionStorage, STORE_SAT);
@@ -353,7 +357,8 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     if (newDoneBefore || reduced) set("newWord", newPartial([G.newX, G.rowY], 1));
 
     let lean = 0, leanTarget = 0, nextLean = storyMs + 9000 + Math.random() * 6000, leanUntil = 0;
-    let look: P = [40, -10], raf = 0, prev = performance.now(), clock = 0, lastFrame = -1, done = !deliver && !markNew;
+    let look: P = [40, -10], raf = 0, prev = performance.now(), clock = 0, sinceDraw = 0, drawings = 0, done = !deliver && !markNew;
+    const drawNow = cadence();
     const planeStart = storyMs + 2500 + Math.random() * 2500;
     // the butterfly: in from the left, wanders above the line, lands on his head, flutters off.
     // First visit a few seconds after the plane has landed, then about once a minute.
@@ -367,12 +372,12 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       // cap a frame at 64ms so a stalled tab doesn't jump the story; #story-test lifts it for testing
       const dt = Math.min(location.hash === "#story-test" ? 5000 : 64, now - prev); prev = now;
       if (!onScreen || document.hidden) return; // the story waits while nobody is looking
-      clock += dt;
-      const fi = Math.floor(clock / FRAME_MS);
-      if (fi === lastFrame) return; // drawn on twos: 12 drawings a second, like hand-drawn animation
-      const step = (fi - lastFrame) * FRAME_MS; lastFrame = fi;
+      clock += dt; sinceDraw += dt;
+      if (!drawNow(dt)) return; // drawn on twos: every 5th screen frame at 60Hz, evenly spaced
+      const step = sinceDraw; sinceDraw = 0;
+      const fi = ++drawings;
       swingT += step;
-      const t = fi * FRAME_MS;
+      const t = clock;
 
       const s: Scene = { x: seatX(), y: G.lineY, face: 1, poses: [[sitPose((swingT / 1000) * 3.5, lean), 1]], reach: 0, pencil: false, date: null, newK: newDoneBefore ? 1 : 0, look: null };
       if (t < storyMs) {
@@ -456,7 +461,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       // draw the first frame now, so he is there even before the first animation frame
       raf = requestAnimationFrame(frame);
     }
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); window.removeEventListener("pointermove", onMove); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); window.removeEventListener("pointermove", onMove); main.removeEventListener("animationend", remeasure); clearTimeout(settle); };
   }, [today, newest]);
 
   return (

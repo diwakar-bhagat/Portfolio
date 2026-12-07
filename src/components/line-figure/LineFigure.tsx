@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./line-figure.css";
-import { BOIL, FRAME_MS, gaitFeet, knee } from "./gait";
+import { BOIL, cadence, gaitFeet, knee } from "./gait";
 
 // A small pencil figure living on a hairline, next to a piece of text he looks after
 // (the date in the header, the visit count in the footer). Original drawing code.
@@ -164,6 +164,7 @@ export function LineFigure({ text, storageKey, plane: withPlane = false, label }
     };
     seat();
     window.addEventListener("resize", seat);
+    const settle = window.setTimeout(seat, 1200); // after the page intro has moved things into place
     document.fonts?.ready.then(seat);
 
     const W = txt.getBoundingClientRect().width;
@@ -220,17 +221,18 @@ export function LineFigure({ text, storageKey, plane: withPlane = false, label }
     const planeAtMs = deliveryEnd + 2500 + Math.random() * 2500;
     let lean = 0, leanTarget = 0, nextLean = deliveryEnd + 8000 + Math.random() * 6000, leanUntil = 0;
     let look: P = [40, -10];
-    let raf = 0, prev = t0, remembered = !deliver, clock = 0, lastFrame = -1;
+    let raf = 0, prev = t0, remembered = !deliver, clock = 0, sinceDraw = 0, drawings = 0;
+    const drawNow = cadence();
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const elapsed = Math.min(64, now - prev); prev = now;
       if (!onScreen || document.hidden) return;
-      clock += elapsed;
-      const fi = Math.floor(clock / FRAME_MS);
-      if (fi === lastFrame) return; // drawn on twos: 12 drawings a second, like hand-drawn animation
-      const dt = (fi - lastFrame) * FRAME_MS; lastFrame = fi;
-      const t = fi * FRAME_MS;
+      clock += elapsed; sinceDraw += elapsed;
+      if (!drawNow(elapsed)) return; // drawn on twos: every 5th screen frame at 60Hz, evenly spaced
+      const dt = sinceDraw; sinceDraw = 0;
+      const fi = ++drawings;
+      const t = clock;
 
       // where he is in the delivery
       let x = 0, stand = 0, walk = 0, reach = 0;
@@ -271,7 +273,7 @@ export function LineFigure({ text, storageKey, plane: withPlane = false, label }
       if (ps) set("plane", plane(ps, pp >= 1));
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener("pointermove", onMove); window.removeEventListener("resize", seat); };
+    return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener("pointermove", onMove); window.removeEventListener("resize", seat); clearTimeout(settle); };
   }, [text, storageKey, withPlane]);
 
   return (
