@@ -45,3 +45,4 @@
 /* the handwritten "New" and his pencil */
 .line-story .lf-word { stroke: var(--lf-ink); stroke-width: 1.15; }
 .line-story .lf-pencil { stroke: var(--lf-ink); stroke-width: 1.4; }
+.line-story .lf-bfly { stroke: var(--lf-ink); stroke-width: 0.8; fill: var(--lf-paper); }

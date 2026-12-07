@@ -168,6 +168,25 @@ function plane(pos: P, ang: number): string {
   return scribble([r(7, 0), r(-6, -3.2), r(-3.6, 0.2), r(7, 0)], 0.2, 2) + scribble([r(-3.6, 0.2), r(-5.4, 2.2), r(7, 0)], 0.2, 2);
 }
 
+// ---------- the butterfly ----------
+// Two pairs of wings that fold toward the body as they beat (flap 0 open → 1 closed), a body
+// and two antennae, tilted by `ang`. Drawn with the same pencil as the figure.
+function butterfly(pos: P, flap: number, ang: number): string {
+  const r = (x: number, y: number): P => [pos[0] + x * Math.cos(ang) - y * Math.sin(ang), pos[1] + x * Math.sin(ang) + y * Math.cos(ang)];
+  const open = 1 - 0.78 * flap;
+  const wing = (cx: number, cy: number, rx: number, ry: number) => {
+    const pts: P[] = [];
+    for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI * 2; pts.push(r(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry)); }
+    return scribble(pts, 0.08, 1);
+  };
+  return (
+    wing(-2.7 * open, -1.2, 2.6 * open + 0.2, 2.2) + wing(2.7 * open, -1.2, 2.6 * open + 0.2, 2.2) +
+    wing(-1.9 * open, 1.5, 1.7 * open + 0.2, 1.5) + wing(1.9 * open, 1.5, 1.7 * open + 0.2, 1.5) +
+    scribble([r(0, -2.3), r(0, 2.6)], 0.06, 2) +
+    scribble([r(0, -2.3), r(-1.3, -4.3)], 0.06, 1) + scribble([r(0, -2.3), r(1.3, -4.3)], 0.06, 1)
+  );
+}
+
 // ---------- the story ----------
 type Step = { ms: number; run: (k: number, s: Scene) => void };
 type Scene = {
@@ -336,6 +355,11 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     let lean = 0, leanTarget = 0, nextLean = storyMs + 9000 + Math.random() * 6000, leanUntil = 0;
     let look: P = [40, -10], raf = 0, prev = performance.now(), clock = 0, lastFrame = -1, done = !deliver && !markNew;
     const planeStart = storyMs + 2500 + Math.random() * 2500;
+    // the butterfly: in from the left, wanders above the line, lands on his head, flutters off.
+    // First visit a few seconds after the plane has landed, then about once a minute.
+    const BF = { enter: 2200, wander: 7000, approach: 1400, perch: 3200, leave: 2400 };
+    const bfTotal = BF.enter + BF.wander + BF.approach + BF.perch + BF.leave;
+    let bfStart = Math.max(storyMs + 9000, planeStart + 6500);
     if (done) finish();
 
     const frame = (now: number) => {
@@ -374,6 +398,39 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
         if (pp < 1) s.look = [pl.pos[0] - s.x, pl.pos[1] - (s.y - 20)];
       }
 
+      // the butterfly
+      let bf: { pos: P; flap: number; ang: number } | null = null;
+      if (t >= storyMs && t > bfStart) {
+        const bt = t - bfStart;
+        if (bt > bfTotal) { bfStart = t + 45000 + Math.random() * 30000; set("bfly", ""); }
+        else {
+          const seated = mix(s.poses);
+          const perch: P = [s.x + s.face * seated.head[0], s.y + seated.head[1] - 6]; // on top of his head
+          const c: P = [seatX() - 40, G.lineY - 42];
+          const wander = (u: number): P => [c[0] + 46 * Math.sin(u * 0.0009) + 14 * Math.sin(u * 0.0023), c[1] + 13 * Math.sin(u * 0.0013) + 6 * Math.sin(u * 0.0031)];
+          const flying = fi % 2 === 0 ? 0 : 1; // a wingbeat every drawing: fast flutter on twos
+          const flutter = (u: number): P => [Math.sin(u * 0.011) * 1.5, Math.sin(u * 0.017) * 2.5]; // small wobble in flight
+          const add2 = (a: P, b: P): P => [a[0] + b[0], a[1] + b[1]];
+          let pos: P, flap = flying, ang = 0.25 * Math.sin(bt * 0.004);
+          if (bt < BF.enter) {
+            const k = ease(bt / BF.enter), from: P = [seatX() - 240, G.lineY - 75];
+            pos = add2([lerp(from[0], wander(bt)[0], k), lerp(from[1], wander(bt)[1], k)], flutter(bt));
+          } else if (bt < BF.enter + BF.wander) {
+            pos = add2(wander(bt), flutter(bt));
+          } else if (bt < BF.enter + BF.wander + BF.approach) {
+            const k = ease((bt - BF.enter - BF.wander) / BF.approach), w = wander(BF.enter + BF.wander);
+            pos = add2([lerp(w[0], perch[0], k), lerp(w[1], perch[1], k)], flutter(bt).map((v) => v * (1 - k)) as P);
+          } else if (bt < BF.enter + BF.wander + BF.approach + BF.perch) {
+            pos = perch; ang = 0; flap = (bt % 1300) < 170 ? 0.3 : 0.85; // resting, wings up, an occasional slow flick
+          } else {
+            const k = (bt - BF.enter - BF.wander - BF.approach - BF.perch) / BF.leave, to: P = [G.colR + 70, G.lineY - 110];
+            pos = add2([lerp(perch[0], to[0], ease(k)), lerp(perch[1], to[1], k * k)], flutter(bt));
+          }
+          bf = { pos, flap, ang };
+          if (!(pp > 0 && pp < 1)) s.look = [pos[0] - s.x, pos[1] - (s.y - 20)]; // he watches it (the plane comes first)
+        }
+      }
+
       // gaze: what the scene asks for, else the cursor, else the page
       const target: P = s.look ?? (cursor ? [cursor[0] - s.x, cursor[1] - (s.y - 20)] : [40, -6]);
       const g = 1 - Math.exp(-step / 160);
@@ -387,6 +444,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       if (s.reach > 0) { const st = standPose(0, false, s.reach); j = { ...j, hand: st.hand, elbow: st.elbow }; }
       const f = draw({ x: s.x, y: s.y, face: s.face, j, look, t, pencil: s.pencil });
       for (const [k, d] of Object.entries(f)) set(k, d);
+      if (bf) set("bfly", butterfly(bf.pos, bf.flap, bf.ang));
     };
 
     if (reduced) {
@@ -415,6 +473,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       <path data-p="hair" className="lf-hair" />
       <path data-p="eyeA" className="lf-eye" /><path data-p="eyeB" className="lf-eye" />
       <path data-p="plane" className="lf-plane" />
+      <path data-p="bfly" className="lf-bfly" />
     </svg>
   );
 }

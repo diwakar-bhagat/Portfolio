@@ -88,7 +88,7 @@ A small pencil figure lives on the page (`src/components/line-figure/HeaderStory
 5. **"New"**: if the newest item (`newest: true` in `src/data/site.ts`, now TruTrace) hasn't been marked yet, he walks to the end of the line, **lowers himself over the edge and climbs down the right margin**, drops onto that row, walks to it, **bends over with his pencil and writes "New"** right after its name, then walks back, **climbs up the margin** and pulls himself onto the header line. The word stays, remembered in this browser.
 6. He **walks to his seat** just before the date and **sits down**, legs swinging.
 
-**Then, and on every later visit:** he is sitting there. His legs swing; his eyes follow your cursor; he blinks; every 9 to 17 seconds he leans back on his arms (he sits up if your cursor comes near). A few seconds after he settles, **a paper plane glides in** from the top right and lands on the line to his left. He watches it fly.
+**Then, and on every later visit:** he is sitting there. His legs swing; his eyes follow your cursor; he blinks; every 9 to 17 seconds he leans back on his arms (he sits up if your cursor comes near). A few seconds after he settles, **a paper plane glides in** from the top right and lands on the line to his left. He watches it fly. A few seconds after that, **a butterfly** flutters in from the left, wanders in loops above the line, **lands on his head** for a few seconds and flutters off to the right; he watches it the whole time. It comes back about once a minute.
 
 **The footer** has a second, simpler figure on its hairline who pulls in the **visit count** the same way (the count comes from `/api/visits`, a Cloudflare Pages Function with one number in KV).
 
