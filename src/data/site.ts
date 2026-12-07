@@ -9,7 +9,8 @@ export const site = {
 
 // A row: the name (dark), a short description (grey), and one right-aligned value.
 // `children` hang under it with a └ glyph. Values are facts only: no invented dates or numbers.
-export type Row = { name: string; href?: string; what?: string; value?: string; children?: Row[] };
+export type Row = { name: string; href?: string; what?: string; value?: string; children?: Row[]; newest?: boolean };
+// `newest`: the line figure walks down and writes "New" beside this row (one row at most).
 export type Section = { label: string; rows: Row[] };
 
 export const sections: Section[] = [
@@ -36,7 +37,7 @@ export const sections: Section[] = [
     label: "Software",
     rows: [
       { name: "HireOX.AI", href: "https://hireox.in", what: "adaptive interviews, JSON scoring, PDF reports", value: "~10 paying users" },
-      { name: "TruTrace", href: "https://trutrace.pages.dev", what: "checks LLM answers against their sources", value: "55/70 correct" },
+      { name: "TruTrace", href: "https://trutrace.pages.dev", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
       { name: "Live build", href: "#live-build", what: "an agent drawing what I ship, below", value: "↓" },
     ],

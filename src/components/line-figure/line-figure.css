@@ -25,17 +25,23 @@
   overflow: visible;
   pointer-events: none;
 }
+.line-story { --lf-ink: #4a494a; --lf-paper: var(--bg); }
 @media (prefers-color-scheme: dark) {
-  .line-figure { --lf-ink: #b4b4ae; }
+  .line-figure, .line-story { --lf-ink: #b4b4ae; }
 }
-.line-figure path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.line-story { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 2; }
+.line-figure path, .line-story path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Outlined limbs: a thick ink stroke with a paper stroke inside it, so limbs read as drawn tubes. */
-.line-figure .lf-limb { stroke: var(--lf-ink); stroke-width: 3.3; }
-.line-figure .lf-torso { stroke: var(--lf-ink); stroke-width: 6.4; }
-.line-figure .lf-in { stroke: var(--lf-paper); stroke-width: 1.5; }
-.line-figure .lf-torso-in { stroke: var(--lf-paper); stroke-width: 4.4; }
-.line-figure .lf-head { stroke: var(--lf-ink); stroke-width: 1.1; fill: var(--lf-paper); }
-.line-figure .lf-hair { stroke: var(--lf-ink); stroke-width: 1.6; }
-.line-figure .lf-eye { stroke: var(--lf-ink); stroke-width: 1.1; }
-.line-figure .lf-plane { stroke: var(--lf-ink); stroke-width: 0.9; fill: var(--lf-paper); }
+.line-figure .lf-limb, .line-story .lf-limb { stroke: var(--lf-ink); stroke-width: 3.3; }
+.line-figure .lf-torso, .line-story .lf-torso { stroke: var(--lf-ink); stroke-width: 6.4; }
+.line-figure .lf-in, .line-story .lf-in { stroke: var(--lf-paper); stroke-width: 1.5; }
+.line-figure .lf-torso-in, .line-story .lf-torso-in { stroke: var(--lf-paper); stroke-width: 4.4; }
+.line-figure .lf-head, .line-story .lf-head { stroke: var(--lf-ink); stroke-width: 1.1; fill: var(--lf-paper); }
+.line-figure .lf-hair, .line-story .lf-hair { stroke: var(--lf-ink); stroke-width: 1.6; }
+.line-figure .lf-eye, .line-story .lf-eye { stroke: var(--lf-ink); stroke-width: 1.1; }
+.line-figure .lf-plane, .line-story .lf-plane { stroke: var(--lf-ink); stroke-width: 0.9; fill: var(--lf-paper); }
+
+/* the handwritten "New" and his pencil */
+.line-story .lf-word { stroke: var(--lf-ink); stroke-width: 1.15; }
+.line-story .lf-pencil { stroke: var(--lf-ink); stroke-width: 1.4; }

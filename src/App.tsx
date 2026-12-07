@@ -2,6 +2,7 @@ import { site, sections, type Row as RowData, type Section as SectionData } from
 import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
 import { LineFigure } from "./components/line-figure/LineFigure";
+import { HeaderStory } from "./components/line-figure/HeaderStory";
 import { useVisitTotal } from "./components/VisitorCount";
 
 type Repo = { name: string; url: string; description: string | null; stars: number; pushed: string };
@@ -20,6 +21,8 @@ function Row({ row, child = false }: { row: RowData; child?: boolean }) {
           {child && <span aria-hidden className="me-2 shrink-0 text-faint">└</span>}
           <span className="min-w-0">
             {row.href ? <a href={row.href} className="row-name">{row.name}</a> : <span className="text-fg">{row.name}</span>}
+            {/* room for the handwritten "New" the line figure adds, right after the name */}
+            {row.newest && <span data-story="new" aria-hidden className="inline-block w-6" />}
             {row.what && <span className="text-muted">, {row.what}</span>}
           </span>
         </p>
@@ -57,17 +60,18 @@ export default function App() {
 
   return (
     <>
-      <main className="mx-auto max-w-[600px] px-5 pt-14 sm:pt-24">
-        <header className="flex items-end justify-between border-b border-rule pb-2">
+      <main data-story="main" className="relative mx-auto max-w-[600px] px-5 pt-14 sm:pt-24">
+        <header data-story="line" className="flex items-end justify-between border-b border-rule pb-2">
           <h1 className="font-medium">{site.name}</h1>
-          <span className="text-muted">
-            <LineFigure text={today} storageKey="lf-date" plane label={`Today, ${today}`} />
+          <span className="lf-slot text-muted">
+            <time data-story="date" className="lf-text" dateTime={new Date().toISOString().slice(0, 10)}>{today}</time>
           </span>
         </header>
 
         <div className="mt-8 space-y-9">
           {all.map((s) => <Section key={s.label} section={s} />)}
         </div>
+        <HeaderStory today={today} newest={sections.flatMap((x) => x.rows).find((r) => r.newest)?.name ?? ""} />
       </main>
 
       <div id="live-build" className="mt-16 scroll-mt-8">

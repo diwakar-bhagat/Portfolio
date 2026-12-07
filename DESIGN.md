@@ -77,25 +77,19 @@ Contrast at least 4.5:1 for all text in both themes. Visible focus ring (`2px so
 
 ## 10. The line figure: his story
 
-A small pencil figure lives on the hairlines (`src/components/line-figure`). Original drawing code, inspired by Benji Taylor's site. Every line is drawn live and re-jittered about 8 times a second, so he always looks hand-drawn and never repeats exactly.
+A small pencil figure lives on the page (`src/components/line-figure/HeaderStory.tsx`). Original drawing code; the storyline follows Benji Taylor's site, timed from recordings of it. Every line is redrawn live and re-jittered about 8 times a second, so he always looks hand-drawn. He moves in one overlay over the page column, so he can travel from the header down to the list and back.
 
-**Where he lives.** On the header hairline, just before the date. A second one lives on the footer hairline, just before the visit count (shown once GoatCounter is on).
+**On a new day, or your first visit in this browser session:**
 
-**His job: delivering the text.** He looks after the piece of text beside him.
+1. **Entrance**, one of two at random: he is crouched in the empty date spot and stands up, or he is hanging below the header line by his hands, kicking, and pulls himself up onto it.
+2. He looks around, then **ambles right in small steps** (about 6px a step, a short stop every few steps) to the end of the line.
+3. He **sits at the end** with his feet on the line, then **swings his legs over the edge** and dangles them for a few seconds.
+4. He **gets up and reaches past the edge**: the date is in his hands. He **walks left pulling it in** (about 17px a second); it slides in from behind a soft edge and lands exactly in place.
+5. **"New"**: if the newest item (`newest: true` in `src/data/site.ts`, now TruTrace) hasn't been marked yet, he walks to the end of the line, **lowers himself over the edge and climbs down the right margin**, drops onto that row, walks to it, **bends over with his pencil and writes "New"** right after its name, then walks back, **climbs up the margin** and pulls himself onto the header line. The word stays, remembered in this browser.
+6. He **walks to his seat** just before the date and **sits down**, legs swinging.
 
-1. **The text is new** (a new day, a new visit count, or your first look in this browser session): the slot beside him is empty. He is sitting on the line.
-2. **He gets up** (0.9s pause, then 0.65s to stand), feet on the line.
-3. **He walks off to the right**, past the end of the line, at a stroll (about 42px a second), stepping as he goes.
-4. **He reaches out** (0.45s) for the text waiting just beyond the edge.
-5. **He walks back, pulling it in** with both hands. The text rides at his hands and slides in from the edge: the first letters appear, then the rest, until it settles exactly in its place. He looks at what he is carrying.
-6. **He lets go and sits down** in his spot (0.7s). The text stays.
-7. His browser storage remembers the text and the session, so on the next visit he is already sitting there and the text is already in place. Tomorrow, or when the count changes, he delivers again.
+**Then, and on every later visit:** he is sitting there. His legs swing; his eyes follow your cursor; he blinks; every 9 to 17 seconds he leans back on his arms (he sits up if your cursor comes near). A few seconds after he settles, **a paper plane glides in** from the top right and lands on the line to his left. He watches it fly.
 
-**While he sits.**
+**The footer** has a second, simpler figure on its hairline who pulls in the **visit count** the same way (the count comes from `/api/visits`, a Cloudflare Pages Function with one number in KV).
 
-- His legs swing slowly below the line.
-- His eyes and head follow your cursor; he blinks now and then.
-- Every 9 to 17 seconds he leans back on his arms for 4 to 7 seconds, then sits up. If your cursor comes near, he sits up straight away.
-- **The paper plane** (header only): 2.5 to 5 seconds after he has settled, a paper plane glides in from the top right, dips, flares and lands on the line to his left, where it stays. He watches it fly.
-
-**Manners.** He pauses when he is off screen or the tab is in the background. With reduced motion turned on, he is simply sitting, with the text already in place. His seat is measured from the real hairline on load, not assumed, so he sits on the line in the header and the footer alike.
+**Manners.** He pauses when he is off screen or the tab is in the background, so nobody misses the story. With reduced motion turned on, he is simply sitting, the date and "New" already in place. Positions are measured from the real page (the header hairline, the date, the row), so he lands on the lines at every width. For testing, `#story-test` in the URL lets the story run in a throttled background tab.

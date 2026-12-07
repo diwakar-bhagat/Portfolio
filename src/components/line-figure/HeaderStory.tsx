@@ -1,0 +1,396 @@
+import { useEffect, useRef } from "react";
+import "./line-figure.css";
+
+// The figure's story on the homepage. Original drawing code; the storyline follows Benji Taylor's
+// site (benji.org), timed from recordings of it. Everything is drawn live in one overlay over the
+// page column, so he can travel from the header down to the list and back.
+//
+// On a new day or a new browser session:
+//   1. Entrance, one of two: crouched in the empty date spot and standing up, or hanging below the
+//      header line and pulling himself up onto it.
+//   2. He idles, then ambles right in small steps to the end of the line.
+//   3. Sits at the end with his feet on the line, then swings his legs over the edge and dangles them.
+//   4. Gets up, reaches past the edge; the date is in his hands. He walks left pulling it into place.
+//   5. If the newest item hasn't been marked yet: he climbs down the right margin to its row, walks
+//      to it, bends over and writes "New" beside it, then climbs back up.
+//   6. He walks to his seat just before the date and sits, legs swinging. Later a paper plane lands.
+// Otherwise he is simply sitting there. While sitting: he follows the cursor, blinks, leans back now
+// and then. Pauses off screen and in background tabs. Reduced motion: seated, everything in place.
+//
+// The page marks the pieces he works with: data-story="line" (the header with the hairline),
+// "date" (the date text), "new" (where "New" goes), "main" (the column the overlay covers).
+
+type P = [number, number];
+
+// ---------- pencil helpers ----------
+let seed = 1;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const jit = (a: number) => (rand() - 0.5) * 2 * a;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const ease = (t: number) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
+const fmt = (pts: P[]) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L");
+function scribble(pts: P[], amp = 0.32, steps = 3): string {
+  const out: P[] = [];
+  for (let i = 0; i < pts.length - 1; i++)
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      out.push([lerp(pts[i][0], pts[i + 1][0], t) + jit(amp), lerp(pts[i][1], pts[i + 1][1], t) + jit(amp)]);
+    }
+  const z = pts[pts.length - 1];
+  out.push([z[0] + jit(amp), z[1] + jit(amp)]);
+  return fmt(out);
+}
+function loop([cx, cy]: P, r: number, amp = 0.28): string {
+  const pts: P[] = [];
+  const s0 = rand() * Math.PI * 2;
+  for (let i = 0; i <= 14; i++) {
+    const a = s0 + (i / 14) * Math.PI * 2.08;
+    pts.push([cx + Math.cos(a) * (r + jit(amp)), cy + Math.sin(a) * (r + jit(amp))]);
+  }
+  return fmt(pts);
+}
+
+// ---------- the body: a few key poses, blended ----------
+// Local coordinates, facing right, (0,0) = the point on the line under him; +y is down.
+type J = { hip: P; neck: P; head: P; shoulder: P; elbow: P; hand: P; k1: P; f1: P; k2: P; f2: P };
+const mix = (poses: [J, number][]): J => {
+  const total = poses.reduce((a, [, w]) => a + w, 0) || 1;
+  const out = {} as J;
+  for (const key of Object.keys(poses[0][0]) as (keyof J)[]) {
+    let x = 0, y = 0;
+    for (const [p, w] of poses) { x += p[key][0] * w; y += p[key][1] * w; }
+    out[key] = [x / total, y / total];
+  }
+  return out;
+};
+const up = (hip: P, len: number, back: number): P => [hip[0] - Math.sin(back) * len, hip[1] - Math.cos(back) * len];
+
+function sitPose(swing: number, lean: number): J {
+  const hip: P = [0.5, -1.5], back = lerp(0.08, -0.5, lean);
+  const neck = up(hip, 14, -back), shoulder = up(hip, 11.5, -back);
+  const hand: P = lean > 0.5 ? [-7.5, -0.6] : [7.5, -2.2];
+  const sw = (ph: number) => 0.18 + 0.32 * Math.sin(swing + ph);
+  const k1: P = [7.8, 0.6], k2: P = [7, 0.9];
+  return { hip, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [(shoulder[0] + hand[0]) / 2 + 2, (shoulder[1] + hand[1]) / 2 + 1.2], hand,
+    k1, f1: [k1[0] + Math.sin(sw(0)) * 10.5, k1[1] + Math.cos(sw(0)) * 10.5], k2, f2: [k2[0] + Math.sin(sw(2.1)) * 10.5, k2[1] + Math.cos(sw(2.1)) * 10.5] };
+}
+function kneesUpPose(): J { // sitting with feet on the line, knees up
+  const hip: P = [0, -1.5], neck = up(hip, 14, -0.12), shoulder = up(hip, 11.5, -0.12);
+  return { hip, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [shoulder[0] + 3.5, shoulder[1] + 3], hand: [6, -6.5], k1: [6, -7], f1: [10, 0], k2: [5, -6.4], f2: [9, 0] };
+}
+function standPose(walk: number, walking: boolean, reach: number): J {
+  const hip: P = [1, -13], bob = walking ? Math.abs(Math.sin(walk)) * 0.6 : 0;
+  const h: P = [hip[0], hip[1] - bob];
+  const neck = up(h, 14, -0.04), shoulder = up(h, 11.5, -0.04);
+  const rest: P = [h[0] + 1.5, h[1] - 1], out: P = [shoulder[0] + 8.5, shoulder[1] + 4];
+  const hand: P = [lerp(rest[0], out[0], reach), lerp(rest[1], out[1], reach)];
+  const st = (ph: number) => (walking ? Math.sin(walk + ph) : 0);
+  const lift = (ph: number) => (walking ? Math.max(0, Math.cos(walk + ph)) * 1.6 : 0);
+  return { hip: h, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [(shoulder[0] + hand[0]) / 2 + lerp(1, -0.4, reach), (shoulder[1] + hand[1]) / 2 + 1.2], hand,
+    k1: [h[0] + st(0) * 1.6 + 1, -6.2], f1: [h[0] + st(0) * 3.6, -lift(0)], k2: [h[0] + st(Math.PI) * 1.6 + 1, -6.2], f2: [h[0] + st(Math.PI) * 3.6, -lift(Math.PI)] };
+}
+function crouchPose(): J {
+  const hip: P = [-1.5, -5.5], neck = up(hip, 13.5, 0.55), shoulder = up(hip, 11, 0.55);
+  return { hip, neck, head: [neck[0] + 1.8, neck[1] - 4.2], shoulder, elbow: [shoulder[0] + 2.5, shoulder[1] + 3.5], hand: [3.5, -6], k1: [3, -8.5], f1: [2, 0], k2: [2.2, -8], f2: [0.4, 0] };
+}
+function hangPose(t: number, effort: number): J { // hanging by his hands from the line above him
+  const bob = Math.sin(t / 220) * 0.8 * effort;
+  const hip: P = [0.3, 19 + bob], neck: P = [0.2, 7 + bob], shoulder: P = [0.2, 8.5 + bob];
+  return { hip, neck, head: [1, 3.2 + bob], shoulder, elbow: [1.8, 4.2 + bob * 0.5], hand: [1.2, -0.3],
+    k1: [1.4, 26.5 + bob], f1: [2.2, 34 + bob + Math.sin(t / 300) * 0.8], k2: [-0.4, 27 + bob], f2: [-0.6, 35 + bob - Math.sin(t / 300) * 0.8] };
+}
+function bendPose(write: number): J { // standing, bent over, writing on the row in front of him
+  const hip: P = [0, -12.5], neck = up(hip, 13.5, 0.95), shoulder = up(hip, 11, 0.95);
+  const tip: P = [10.5 + Math.sin(write * 9) * 1.4, -1.5 + Math.cos(write * 13) * 0.8];
+  return { hip, neck, head: [neck[0] + 3, neck[1] - 2.4], shoulder, elbow: [(shoulder[0] + tip[0]) / 2, (shoulder[1] + tip[1]) / 2 + 1.5], hand: tip, k1: [0.8, -6.2], f1: [0.2, 0], k2: [-0.5, -6.2], f2: [-1.6, 0] };
+}
+
+const HANG_DROP = 35; // hanging by his hands, his feet are this far below them
+const shift = (j: J, dy: number): J => Object.fromEntries(Object.entries(j).map(([k, p]) => [k, [p[0], p[1] + dy]])) as J;
+
+type Body = { x: number; y: number; face: number; j: J; look: P; t: number; pencil: boolean };
+function draw({ x, y, face, j, look, t, pencil }: Body) {
+  const o = (p: P): P => [x + face * p[0], y + p[1]];
+  const lx = Math.max(-1, Math.min(1, look[0] / 120)), ly = Math.max(-1, Math.min(1, look[1] / 120));
+  const head: P = [j.head[0] + lx * 0.8 * face, j.head[1] + ly * 0.4];
+  const blink = t % 4200 < 120;
+  const ex = head[0] + 0.6 + lx * 1.4 * face, ey = head[1] - 0.3 + ly * 0.9;
+  const torsoMid: P = [lerp(j.hip[0], j.neck[0], 0.45), lerp(j.hip[1], j.neck[1], 0.45)];
+  const hand = o(j.hand);
+  return {
+    farLeg: scribble([j.hip, j.k2, j.f2].map(o)),
+    farShoe: scribble([j.f2, [j.f2[0] + 3, j.f2[1] + 0.35] as P].map(o), 0.22, 2),
+    torso: scribble([j.hip, torsoMid, j.neck].map(o)),
+    nearLeg: scribble([j.hip, j.k1, j.f1].map(o)),
+    nearShoe: scribble([j.f1, [j.f1[0] + 3.1, j.f1[1] + 0.3] as P].map(o), 0.22, 2),
+    arm: scribble([j.shoulder, j.elbow, j.hand].map(o)),
+    head: loop(o(head), 4.1),
+    hair: scribble(([[-3.6, -1.8], [-1.4, -4.4], [1.6, -4.2], [3.8, -2.4]] as P[]).map((d) => o([head[0] + d[0], head[1] + d[1]])), 0.45, 2),
+    eyeA: blink ? scribble([o([ex - 1.4, ey]), o([ex - 0.4, ey])], 0.1, 1) : loop(o([ex - 0.9, ey]), 0.38, 0.05),
+    eyeB: blink ? scribble([o([ex + 0.9, ey]), o([ex + 1.9, ey])], 0.1, 1) : loop(o([ex + 1.4, ey]), 0.38, 0.05),
+    pencil: pencil ? scribble([hand, [hand[0] + face * 1.6, hand[1] + 3.2]], 0.12, 2) : "",
+  };
+}
+
+// "New", handwritten: one continuous pencil line (local units, baseline at y = 0, ~20 x 8)
+const NEW_PATH: P[] = [
+  [0, 0], [0.2, -7.5], [4.6, 0], [4.8, -7.6], // N
+  [6.6, -2.6], [9.6, -3.2], [9.2, -5.4], [7.4, -5.6], [6.4, -3.6], [7.1, -0.4], [9.6, -0.2], [10.4, -1], // e
+  [11.2, -5.4], [12.6, -0.2], [14.6, -4.6], [16.4, -0.2], [18.4, -5.8], // w
+];
+const NEW_LEN = NEW_PATH.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - NEW_PATH[i - 1][0], p[1] - NEW_PATH[i - 1][1]) : 0), 0);
+function newPartial(at: P, k: number): string {
+  // the first k of the path's length, so the word appears as it is written
+  let left = NEW_LEN * clamp01(k);
+  const pts: P[] = [NEW_PATH[0]];
+  for (let i = 1; i < NEW_PATH.length && left > 0; i++) {
+    const a = NEW_PATH[i - 1], b = NEW_PATH[i], seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (seg <= left) { pts.push(b); left -= seg; } else { const f = left / seg; pts.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]); left = 0; }
+  }
+  if (pts.length < 2) return "";
+  return scribble(pts.map(([x, y]) => [at[0] + x * 0.95, at[1] + y * 0.95] as P), 0.12, 2);
+}
+
+// ---------- the paper plane ----------
+function planeAt(p: number, from: P, to: P): { pos: P; ang: number } {
+  const c1: P = [from[0] - 60, from[1] - 40], c2: P = [to[0] + 50, to[1] - 8];
+  const u = 1 - p;
+  const b = (a: number, c: number, d: number, e: number) => u * u * u * a + 3 * u * u * p * c + 3 * u * p * p * d + p * p * p * e;
+  const db = (a: number, c: number, d: number, e: number) => 3 * u * u * (c - a) + 6 * u * p * (d - c) + 3 * p * p * (e - d);
+  return { pos: [b(from[0], c1[0], c2[0], to[0]), b(from[1], c1[1], c2[1], to[1])], ang: Math.atan2(db(from[1], c1[1], c2[1], to[1]), db(from[0], c1[0], c2[0], to[0])) };
+}
+function plane(pos: P, ang: number): string {
+  const r = (x: number, y: number): P => [pos[0] + x * Math.cos(ang) - y * Math.sin(ang), pos[1] + x * Math.sin(ang) + y * Math.cos(ang)];
+  return scribble([r(7, 0), r(-6, -3.2), r(-3.6, 0.2), r(7, 0)], 0.2, 2) + scribble([r(-3.6, 0.2), r(-5.4, 2.2), r(7, 0)], 0.2, 2);
+}
+
+// ---------- the story ----------
+type Step = { ms: number; run: (k: number, s: Scene) => void };
+type Scene = {
+  x: number; y: number; face: number; poses: [J, number][]; reach: number; pencil: boolean;
+  date: number | null; newK: number; look: P | null;
+};
+
+const STORE_DAY = "lf-day", STORE_SAT = "lf-sat", STORE_NEW = "lf-new";
+const get = (s: Storage, k: string) => { try { return s.getItem(k); } catch { return null; } };
+const put = (s: Storage, k: string, v: string) => { try { s.setItem(k, v); } catch { /* private mode */ } };
+
+export function HeaderStory({ today, newest }: { today: string; newest: string }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    const main = svg?.closest<HTMLElement>('[data-story="main"]');
+    const line = main?.querySelector<HTMLElement>('[data-story="line"]');
+    const date = main?.querySelector<HTMLElement>('[data-story="date"]');
+    const newAt = main?.querySelector<HTMLElement>('[data-story="new"]');
+    if (!svg || !main || !line || !date) return;
+    const parts = Object.fromEntries(Array.from(svg.querySelectorAll<SVGPathElement>("[data-p]")).map((p) => [p.dataset.p!, p]));
+    const set = (n: string, d: string) => { parts[n]?.setAttribute("d", d); parts[n + "In"]?.setAttribute("d", d); };
+
+    // geometry, in px relative to the column; refreshed on resize
+    let G = { lineY: 0, colR: 0, dateL: 0, dateW: 0, rowY: 0, newX: 0, w: 0, h: 0 };
+    const measure = () => {
+      const m = main.getBoundingClientRect(), l = line.getBoundingClientRect(), d = date.getBoundingClientRect();
+      const n = newAt?.getBoundingClientRect();
+      const tx = new DOMMatrix(getComputedStyle(date).transform === "none" ? undefined : getComputedStyle(date).transform).m41;
+      G = { lineY: l.bottom - m.top - 1, colR: l.right - m.left, dateL: d.left - m.left - tx, dateW: d.width, rowY: n ? n.bottom - m.top - 3 : 0, newX: n ? n.left - m.left + 6 : 0, w: m.width, h: m.height };
+      svg.setAttribute("viewBox", `0 0 ${G.w} ${G.h}`);
+      svg.setAttribute("width", String(G.w));
+      svg.setAttribute("height", String(G.h));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(main);
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const newDay = get(localStorage, STORE_DAY) !== today, newSession = !get(sessionStorage, STORE_SAT);
+    const deliver = !reduced && (newDay || newSession);
+    const markNew = !reduced && !!newAt && get(localStorage, STORE_NEW) !== newest;
+    const newDoneBefore = !!newAt && get(localStorage, STORE_NEW) === newest;
+
+    const setDate = (dx: number | null, fade = 0) => {
+      if (dx === null) { date.style.visibility = "hidden"; return; }
+      date.style.visibility = "visible";
+      date.style.transform = dx > 0.05 ? `translateX(${dx.toFixed(1)}px)` : "";
+      (date.parentElement as HTMLElement).style.setProperty("--fade", `${fade.toFixed(1)}px`);
+    };
+
+    // ----- the storyline as steps; each step sets the scene for its own progress k (0 → 1) -----
+    const seatX = () => G.dateL - 26;
+    const startX = () => G.dateL + Math.min(26, G.dateW * 0.4);
+    const endX = () => G.colR - 7;
+    const HANDS = 9.5; // his hands are this far in front of him when he holds the date out
+    const climbIn = Math.random() < 0.5; // which entrance
+    const sitting = (s: Scene, swing: number) => { s.poses = [[sitPose(swing, 0), 1]]; };
+    let swingT = 0;
+
+    const steps: Step[] = [];
+    if (deliver) {
+      if (climbIn) {
+        steps.push({ ms: 1200, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[hangPose(swingT, 1), 1]]; s.y = G.lineY + lerp(30, 0, ease(k)); } }); // hands come up over the line
+        steps.push({ ms: 2600, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[hangPose(swingT, 1 - k * 0.5), 1]]; } }); // hangs, kicking
+        steps.push({ ms: 1300, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[hangPose(swingT, 0.4), 1 - ease(k)], [crouchPose(), ease(k)]]; } }); // pulls up
+      } else {
+        steps.push({ ms: 900, run: (_k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[crouchPose(), 1]]; } });
+      }
+      steps.push({ ms: 700, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[crouchPose(), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; } }); // stands
+      steps.push({ ms: 1800, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[standPose(0, false, 0), 1]]; s.look = [k < 0.5 ? -60 : 80, -8]; } }); // looks around
+      // ambles right in small steps: ~6px per step, a short pause every few steps
+      steps.push({ ms: 0, run: () => {} }); // placeholder, replaced below by the computed amble
+      steps.push({ ms: 700, run: (k, s) => { s.x = endX(); s.y = G.lineY; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [kneesUpPose(), ease(k)]]; } }); // sits at the end
+      steps.push({ ms: 2600, run: (_k, s) => { s.x = endX(); s.y = G.lineY; s.poses = [[kneesUpPose(), 1]]; } }); // feet on the line
+      steps.push({ ms: 900, run: (k, s) => { s.x = endX(); s.y = G.lineY; s.poses = [[kneesUpPose(), 1 - ease(k)], [sitPose(swingT / 1000 * 3.5, 0), ease(k)]]; } }); // legs over the edge
+      steps.push({ ms: 5200, run: (_k, s) => { s.x = endX(); s.y = G.lineY; sitting(s, swingT / 1000 * 3.5); } }); // dangles
+      steps.push({ ms: 1500, run: (k, s) => { s.x = endX(); s.y = G.lineY; s.poses = [[sitPose(swingT / 1000 * 3.5, 0), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; } }); // gets up
+      steps.push({ ms: 500, run: (k, s) => { s.x = endX(); s.y = G.lineY; s.poses = [[standPose(0, false, 0), 1]]; s.reach = ease(k); s.look = [40, -10]; } }); // reaches past the edge
+      // walks left pulling the date in; the date's leading edge rides at his hands
+      const pullDist = () => Math.max(10, endX() - (G.dateL - HANDS));
+      steps.push({ ms: 0, run: () => {} }); // placeholder, replaced below by the computed pull
+      const amble = steps.findIndex((st) => st.ms === 0);
+      const ambleDist = () => Math.max(6, endX() - startX());
+      steps[amble] = { ms: Math.max(1200, (ambleDist() / 6) * 380), run: (k, s) => {
+        const d = ambleDist(), n = Math.max(1, Math.round(d / 6)), f = k * n, i = Math.floor(f), sub = f - i;
+        const pausing = i % 4 === 3; // a little stop every few steps
+        s.x = startX() + Math.min(d, (i + (pausing ? 0 : ease(sub))) * (d / n)); s.y = G.lineY;
+        s.poses = [[standPose(pausing ? 0 : f * Math.PI, !pausing, 0), 1]];
+      } };
+      const pull = steps.findIndex((st, idx) => st.ms === 0 && idx > amble);
+      steps[pull] = { ms: Math.max(2200, (pullDist() / 17) * 1000), run: (k, s) => {
+        const d = pullDist(); s.x = endX() - d * k; s.y = G.lineY; s.face = 1; s.reach = 1;
+        s.poses = [[standPose(-d * k * 0.12, true, 1), 1]];
+        const dx = Math.max(0, s.x + HANDS - G.dateL);
+        s.date = dx; s.look = [40, -10];
+      } };
+      steps.push({ ms: 400, run: (k, s) => { s.x = G.dateL - HANDS; s.y = G.lineY; s.date = 0; s.poses = [[standPose(0, false, 1 - ease(k)), 1]]; } }); // lets go
+    }
+    if (markNew) {
+      // down to the newest item: along the line to the edge, down the margin, along its row, write, and back
+      const edge = () => G.colR + 6;
+      const walkTo = (from: () => number, to: () => number, y: () => number, speed = 30): Step => ({
+        ms: 0, run: (k, s) => { const a = from(), b = to(); s.x = lerp(a, b, k); s.y = y(); s.face = b >= a ? 1 : -1; s.poses = [[standPose(Math.abs(b - a) * k * 0.12, true, 0), 1]]; s.date = 0; },
+      });
+      const timed = (st: Step, dist: () => number, speed: number) => ({ ...st, ms: Math.max(500, (dist() / speed) * 1000) });
+      const fromX = () => (deliver ? G.dateL - HANDS : seatX());
+      if (!deliver) steps.push({ ms: 600, run: (k, s) => { s.x = seatX(); s.y = G.lineY; s.poses = [[sitPose(0, 0), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; } });
+      steps.push(timed(walkTo(fromX, edge, () => G.lineY), () => Math.abs(edge() - fromX()), 30));
+      steps.push({ ms: 500, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.lineY; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [hangPose(swingT, 0.3), ease(k)]]; s.date = 0; } }); // lowers himself over the edge
+      steps.push({ ms: 0, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = lerp(G.lineY, G.rowY - HANG_DROP, k); s.poses = [[hangPose(swingT, 0.6), 1]]; s.date = 0; } }); // climbs down the margin
+      steps[steps.length - 1].ms = Math.max(800, ((G.rowY - HANG_DROP - G.lineY) / 55) * 1000);
+      steps.push({ ms: 350, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.rowY; s.poses = [[shift(hangPose(swingT, 0.3), -HANG_DROP), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; s.date = 0; } }); // drops onto the row
+      const writeAt = () => G.newX - 12;
+      steps.push(timed(walkTo(() => edge(), writeAt, () => G.rowY), () => Math.abs(edge() - writeAt()), 42));
+      steps.push({ ms: 500, run: (k, s) => { s.x = writeAt(); s.y = G.rowY; s.face = 1; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [bendPose(0), ease(k)]]; s.date = 0; s.pencil = k > 0.5; } });
+      steps.push({ ms: 4200, run: (k, s) => { s.x = writeAt(); s.y = G.rowY; s.face = 1; s.poses = [[bendPose(k), 1]]; s.newK = k; s.date = 0; s.pencil = true; s.look = [30, 20]; } }); // writes "New"
+      steps.push({ ms: 600, run: (k, s) => { s.x = writeAt(); s.y = G.rowY; s.face = 1; s.poses = [[bendPose(1), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; s.newK = 1; s.date = 0; } });
+      steps.push(timed(walkTo(writeAt, () => edge(), () => G.rowY), () => Math.abs(edge() - writeAt()), 42));
+      steps.push({ ms: 400, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.rowY; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [shift(hangPose(swingT, 0.3), -HANG_DROP), ease(k)]]; s.newK = 1; s.date = 0; } }); // reaches up the margin
+      steps.push({ ms: 0, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = lerp(G.rowY - HANG_DROP, G.lineY, k); s.poses = [[hangPose(swingT, 0.8), 1]]; s.newK = 1; s.date = 0; } }); // climbs back up
+      steps[steps.length - 1].ms = Math.max(900, ((G.rowY - HANG_DROP - G.lineY) / 45) * 1000);
+      steps.push({ ms: 1100, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.lineY; s.poses = [[hangPose(swingT, 0.6), 1 - ease(k)], [crouchPose(), ease(k)]]; s.newK = 1; s.date = 0; } }); // pulls himself onto the line
+      steps.push({ ms: 500, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.lineY; s.poses = [[crouchPose(), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; s.newK = 1; s.date = 0; } });
+      steps.push(timed(walkTo(() => edge(), seatX, () => G.lineY), () => Math.abs(edge() - seatX()), 30));
+    } else if (deliver) {
+      const from = () => G.dateL - HANDS;
+      steps.push({ ms: 0, run: (k, s) => { s.x = lerp(from(), seatX(), k); s.y = G.lineY; s.face = -1; s.poses = [[standPose(k * 4, true, 0), 1]]; s.date = 0; } });
+      steps[steps.length - 1].ms = Math.max(500, (Math.abs(from() - seatX()) / 30) * 1000);
+    }
+    if (deliver || markNew) {
+      steps.push({ ms: 750, run: (k, s) => { s.x = seatX(); s.y = G.lineY; s.face = 1; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [sitPose(0, 0), ease(k)]]; s.date = 0; s.newK = markNew ? 1 : s.newK; } }); // sits in his spot
+    }
+    const storyMs = steps.reduce((a, st) => a + st.ms, 0);
+
+    // ----- the loop -----
+    let cursor: P | null = null;
+    const onMove = (e: PointerEvent) => { const m = main.getBoundingClientRect(); cursor = [e.clientX - m.left, e.clientY - m.top]; };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; });
+    io.observe(svg);
+
+    const finish = () => { put(localStorage, STORE_DAY, today); put(sessionStorage, STORE_SAT, "1"); if (markNew) put(localStorage, STORE_NEW, newest); };
+    setDate(deliver ? null : 0);
+    if (newDoneBefore || reduced) set("newWord", newPartial([G.newX, G.rowY], 1));
+
+    let lean = 0, leanTarget = 0, nextLean = storyMs + 9000 + Math.random() * 6000, leanUntil = 0;
+    let look: P = [40, -10], raf = 0, prev = performance.now(), clock = 0, done = !deliver && !markNew;
+    const planeStart = storyMs + 2500 + Math.random() * 2500;
+    if (done) finish();
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      // cap a frame at 64ms so a stalled tab doesn't jump the story; #story-test lifts it for testing
+      const dt = Math.min(location.hash === "#story-test" ? 5000 : 64, now - prev); prev = now;
+      if (!onScreen || document.hidden) return; // the story waits while nobody is looking
+      clock += dt; swingT += dt;
+      const t = clock;
+
+      const s: Scene = { x: seatX(), y: G.lineY, face: 1, poses: [[sitPose((swingT / 1000) * 3.5, lean), 1]], reach: 0, pencil: false, date: null, newK: newDoneBefore ? 1 : 0, look: null };
+      if (t < storyMs) {
+        let acc = 0;
+        for (const st of steps) { if (t < acc + st.ms) { st.run((t - acc) / st.ms, s); break; } acc += st.ms; }
+      } else {
+        if (!done) { done = true; finish(); }
+        s.date = 0; s.newK = markNew || newDoneBefore ? 1 : 0;
+        // seated: lean back now and then, sit up if the cursor comes close
+        const near = cursor && Math.hypot(cursor[0] - s.x, cursor[1] - (s.y - 20)) < 70;
+        if (t > nextLean && leanTarget === 0 && !near) { leanTarget = 1; leanUntil = t + 4000 + Math.random() * 3000; }
+        if (leanTarget === 1 && (t > leanUntil || near)) { leanTarget = 0; nextLean = t + 9000 + Math.random() * 8000; }
+        lean += (leanTarget - lean) * (1 - Math.exp(-dt / 420));
+        s.poses = [[sitPose((swingT / 1000) * 3.5, lean), 1]];
+      }
+
+      // the plane, after he has settled: in from the top right, down onto the line left of him
+      const pp = (t - planeStart) / 2600;
+      if (pp > 0) {
+        const to: P = [seatX() - 120, G.lineY - 1.5], from: P = [G.colR + 30, G.lineY - 95];
+        const pl = planeAt(Math.min(1, pp), from, to);
+        set("plane", plane(pl.pos, pp >= 1 ? Math.PI : pl.ang));
+        if (pp < 1) s.look = [pl.pos[0] - s.x, pl.pos[1] - (s.y - 20)];
+      }
+
+      // gaze: what the scene asks for, else the cursor, else the page
+      const target: P = s.look ?? (cursor ? [cursor[0] - s.x, cursor[1] - (s.y - 20)] : [40, -6]);
+      const g = 1 - Math.exp(-dt / 160);
+      look = [look[0] + (target[0] * s.face - look[0]) * g, look[1] + (target[1] - look[1]) * g];
+
+      if (s.date !== null || done) setDate(s.date ?? 0, s.date ? 16 * clamp01((s.date ?? 0) / 16) : 0);
+      if (s.newK > 0 && !newDoneBefore) set("newWord", newPartial([G.newX, G.rowY], s.newK));
+
+      seed = (Math.floor(t / 125) % 997) * 7919 + 13; // the boil: same jitter for 125ms
+      let j = mix(s.poses);
+      if (s.reach > 0) { const st = standPose(0, false, s.reach); j = { ...j, hand: st.hand, elbow: st.elbow }; }
+      const f = draw({ x: s.x, y: s.y, face: s.face, j, look, t, pencil: s.pencil });
+      for (const [k, d] of Object.entries(f)) set(k, d);
+    };
+
+    if (reduced) {
+      seed = 7;
+      const f = draw({ x: seatX(), y: G.lineY, face: 1, j: sitPose(1.2, 0), look: [40, -6], t: 1000, pencil: false });
+      for (const [k, d] of Object.entries(f)) set(k, d);
+      setDate(0);
+    } else {
+      // draw the first frame now, so he is there even before the first animation frame
+      raf = requestAnimationFrame(frame);
+    }
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); window.removeEventListener("pointermove", onMove); };
+  }, [today, newest]);
+
+  return (
+    <svg ref={svgRef} className="line-story" aria-hidden="true" focusable="false">
+      <path data-p="newWord" className="lf-word" />
+      <path data-p="farLeg" className="lf-limb" /><path data-p="farLegIn" className="lf-in" />
+      <path data-p="farShoe" className="lf-limb" /><path data-p="farShoeIn" className="lf-in" />
+      <path data-p="torso" className="lf-torso" /><path data-p="torsoIn" className="lf-torso-in" />
+      <path data-p="nearLeg" className="lf-limb" /><path data-p="nearLegIn" className="lf-in" />
+      <path data-p="nearShoe" className="lf-limb" /><path data-p="nearShoeIn" className="lf-in" />
+      <path data-p="arm" className="lf-limb" /><path data-p="armIn" className="lf-in" />
+      <path data-p="pencil" className="lf-pencil" />
+      <path data-p="head" className="lf-head" />
+      <path data-p="hair" className="lf-hair" />
+      <path data-p="eyeA" className="lf-eye" /><path data-p="eyeB" className="lf-eye" />
+      <path data-p="plane" className="lf-plane" />
+    </svg>
+  );
+}
