@@ -192,6 +192,7 @@ type Step = { ms: number; run: (k: number, s: Scene) => void };
 type Scene = {
   x: number; y: number; face: number; poses: [J, number][]; reach: number; pencil: boolean;
   date: number | null; newK: number; look: P | null;
+  buried?: boolean; // clipped at the header line: whatever is below it is still inside the line
 };
 
 const STORE_DAY = "lf-day", STORE_SAT = "lf-sat", STORE_NEW = "lf-new";
@@ -229,6 +230,9 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       svg.setAttribute("viewBox", `0 0 ${G.w} ${G.h}`);
       svg.setAttribute("width", String(G.w));
       svg.setAttribute("height", String(G.h));
+      const above = svg.querySelector("#lf-above rect");
+      above?.setAttribute("width", String(G.w + 400)); above?.setAttribute("x", "-200");
+      above?.setAttribute("height", String(G.lineY + 200)); above?.setAttribute("y", "-200"); // everything above the hairline's top edge
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -256,19 +260,17 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     const startX = () => G.dateL + Math.min(26, G.dateW * 0.4);
     const endX = () => G.colR - 7;
     const HANDS = 9.5; // his hands are this far in front of him when he holds the date out
-    const climbIn = Math.random() < 0.5; // which entrance
     const sitting = (s: Scene, swing: number) => { s.poses = [[sitPose(swing, 0), 1]]; };
     let swingT = 0;
 
     const steps: Step[] = [];
     if (deliver) {
-      if (climbIn) {
-        steps.push({ ms: 1200, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[hangPose(swingT, 1), 1]]; s.y = G.lineY + lerp(30, 0, ease(k)); } }); // hands come up over the line
-        steps.push({ ms: 2600, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[hangPose(swingT, 1 - k * 0.5), 1]]; } }); // hangs, kicking
-        steps.push({ ms: 1300, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[hangPose(swingT, 0.4), 1 - ease(k)], [crouchPose(), ease(k)]]; } }); // pulls up
-      } else {
-        steps.push({ ms: 900, run: (_k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[crouchPose(), 1]]; } });
-      }
+      // Entrance: he is buried inside the header line and climbs out of it. Everything below the
+      // line is clipped, so first only his hands come up through it, then his head and shoulders.
+      steps.push({ ms: 900, run: (_k, s) => { s.x = startX(); s.y = G.lineY + 45; s.poses = [[hangPose(swingT, 0), 1]]; s.buried = true; } }); // nothing yet: an empty line
+      steps.push({ ms: 1300, run: (k, s) => { s.x = startX(); s.y = G.lineY + lerp(45, 0, ease(k)); s.poses = [[hangPose(swingT, 0.4), 1]]; s.buried = true; } }); // hands push up through the line and grip it
+      steps.push({ ms: 1700, run: (k, s) => { s.x = startX(); s.y = G.lineY - lerp(0, 3, ease(k * 2)) + Math.sin(k * Math.PI * 5) * 0.6 * (1 - k); s.poses = [[hangPose(swingT, 1), 1]]; s.buried = true; } }); // struggles, the top of his head peeking out (his legs kick, hidden in the line)
+      steps.push({ ms: 1500, run: (k, s) => { s.x = startX(); s.y = G.lineY - 3 * (1 - ease(k)); s.poses = [[hangPose(swingT, 0.4), 1 - ease(k)], [crouchPose(), ease(k)]]; s.buried = k < 0.98; } }); // pulls himself out, head first, onto the line
       steps.push({ ms: 700, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[crouchPose(), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; } }); // stands
       steps.push({ ms: 1800, run: (k, s) => { s.x = startX(); s.y = G.lineY; s.poses = [[standPose(0, false, 0), 1]]; s.look = [k < 0.5 ? -60 : 80, -8]; } }); // looks around
       // ambles right in small steps: ~6px per step, a short pause every few steps
@@ -359,6 +361,8 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     let lean = 0, leanTarget = 0, nextLean = storyMs + 9000 + Math.random() * 6000, leanUntil = 0;
     let look: P = [40, -10], raf = 0, prev = performance.now(), clock = 0, sinceDraw = 0, drawings = 0, done = !deliver && !markNew;
     const drawNow = cadence();
+    const body = svg.querySelector<SVGGElement>("[data-g='body']");
+    let buried = false;
     const planeStart = storyMs + 2500 + Math.random() * 2500;
     // the butterfly: in from the left, wanders above the line, lands on his head, flutters off.
     // First visit a few seconds after the plane has landed, then about once a minute.
@@ -449,6 +453,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       if (s.reach > 0) { const st = standPose(0, false, s.reach); j = { ...j, hand: st.hand, elbow: st.elbow }; }
       const f = draw({ x: s.x, y: s.y, face: s.face, j, look, t, pencil: s.pencil });
       for (const [k, d] of Object.entries(f)) set(k, d);
+      if (s.buried !== buried) { buried = !!s.buried; if (buried) body?.setAttribute("clip-path", "url(#lf-above)"); else body?.removeAttribute("clip-path"); }
       if (bf) set("bfly", butterfly(bf.pos, bf.flap, bf.ang));
     };
 
@@ -467,6 +472,8 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
   return (
     <svg ref={svgRef} className="line-story" aria-hidden="true" focusable="false">
       <path data-p="newWord" className="lf-word" />
+      <defs><clipPath id="lf-above"><rect /></clipPath></defs>
+      <g data-g="body">
       <path data-p="farLeg" className="lf-limb" /><path data-p="farLegIn" className="lf-in" />
       <path data-p="farShoe" className="lf-limb" /><path data-p="farShoeIn" className="lf-in" />
       <path data-p="torso" className="lf-torso" /><path data-p="torsoIn" className="lf-torso-in" />
@@ -477,6 +484,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       <path data-p="head" className="lf-head" />
       <path data-p="hair" className="lf-hair" />
       <path data-p="eyeA" className="lf-eye" /><path data-p="eyeB" className="lf-eye" />
+      </g>
       <path data-p="plane" className="lf-plane" />
       <path data-p="bfly" className="lf-bfly" />
     </svg>

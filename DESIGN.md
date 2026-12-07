@@ -81,7 +81,7 @@ A small pencil figure lives on the page (`src/components/line-figure/HeaderStory
 
 **On a new day, or your first visit in this browser session:**
 
-1. **Entrance**, one of two at random: he is crouched in the empty date spot and stands up, or he is hanging below the header line by his hands, kicking, and pulls himself up onto it.
+1. **Entrance: he climbs out of the line.** He is buried inside the header line (everything below it is clipped, like benji.org's `man-above` clip). His hands push up through the line and grip it, the top of his head peeks out while he struggles, then he pulls himself out head first, crouches on the line and stands.
 2. He looks around, then **ambles right in small steps** (about 6px a step, a short stop every few steps) to the end of the line.
 3. He **sits at the end** with his feet on the line, then **swings his legs over the edge** and dangles them for a few seconds.
 4. He **gets up and reaches past the edge**: the date is in his hands. He **walks left pulling it in** (about 17px a second); it slides in from behind a soft edge and lands exactly in place.

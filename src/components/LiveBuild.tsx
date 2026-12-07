@@ -60,7 +60,10 @@ export function LiveBuild() {
     setBusy(true);
     setCurrent(to);
     b.hidden = false; // laid out (still invisible) so it can be measured
-    await gen.current.transform(a, b, { versions: [from.toUpperCase(), to.toUpperCase()] }).finished;
+    // morph: false keeps the change inside the card. The default morph uses the browser's View
+    // Transitions, which snapshot and cross-fade the whole page, so every autoplay step looked like
+    // the page refreshing (and froze the line figure for the length of the morph).
+    await gen.current.transform(a, b, { versions: [from.toUpperCase(), to.toUpperCase()], morph: false }).finished;
     a.hidden = true;
     a.style.visibility = "";
     currentRef.current = to;
