@@ -9,7 +9,7 @@ import "./visitor-count.css";
 const code = analytics.goatcounter.trim();
 const host = code ? `https://${code}.goatcounter.com` : "";
 
-function useGoatCounter() {
+export function useGoatCounter() {
   useEffect(() => {
     if (!host || import.meta.env.DEV) return; // local visits never count
     if (document.querySelector("script[data-goatcounter]")) return;
@@ -21,7 +21,7 @@ function useGoatCounter() {
   }, []);
 }
 
-function useTotal() {
+export function useVisitTotal() {
   const [total, setTotal] = useState<number | null>(null);
   useEffect(() => {
     if (!host) return;
@@ -60,7 +60,7 @@ function PopNumber({ value }: { value: number }) {
 /** "2,481 visits, counted without cookies" once the total has loaded; nothing before or on failure. */
 export function VisitorCount() {
   useGoatCounter();
-  const total = useTotal();
+  const total = useVisitTotal();
   if (!total) return null;
   return (
     <>

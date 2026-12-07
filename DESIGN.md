@@ -44,7 +44,7 @@ Links are `--fg` with an underline in `--rule`; on hover the underline and text 
 - **Shipped list**: numbered `01`, `02`, `03` in `--muted`. Each row: name (link), one line on what it does, and one hard metric or proof (stars, users, MRR, PR merged). If there is no metric, show the raw URL instead. Never a vague adjective.
 - **Recent on github**: after Shipped. Up to 6 latest-pushed public repos (no forks), fetched at build time by `scripts/fetch-repos.mjs` and refreshed by a daily rebuild. Same row layout as Writing: push date (muted), repo link, `★ n` only if n > 0, description in muted small text. Hidden if the fetch fails or returns nothing.
 - **Writing list**: date (`YYYY-MM-DD`, muted) then title. Newest first.
-- **Footer**: one muted line. Last updated date and where the site is hosted.
+- **Footer**: one muted line on a hairline: last updated, and the visit count delivered by the second line figure. No credits on the page; credits live in the README.
 - **Article page**: same column, title, date, body. Code blocks use `--rule` background tint, no syntax-theme rainbow.
 
 ## 6. Motion
@@ -73,3 +73,29 @@ First person, short sentences, concrete. Every claim points at an artifact: a UR
 ## 9. Accessibility
 
 Contrast at least 4.5:1 for all text in both themes. Visible focus ring (`2px solid var(--accent)`). Semantic HTML: one `h1`, sections with `h2`, lists as `ol`/`ul`.
+
+
+## 10. The line figure: his story
+
+A small pencil figure lives on the hairlines (`src/components/line-figure`). Original drawing code, inspired by Benji Taylor's site. Every line is drawn live and re-jittered about 8 times a second, so he always looks hand-drawn and never repeats exactly.
+
+**Where he lives.** On the header hairline, just before the date. A second one lives on the footer hairline, just before the visit count (shown once GoatCounter is on).
+
+**His job: delivering the text.** He looks after the piece of text beside him.
+
+1. **The text is new** (a new day, a new visit count, or your first look in this browser session): the slot beside him is empty. He is sitting on the line.
+2. **He gets up** (0.9s pause, then 0.65s to stand), feet on the line.
+3. **He walks off to the right**, past the end of the line, at a stroll (about 42px a second), stepping as he goes.
+4. **He reaches out** (0.45s) for the text waiting just beyond the edge.
+5. **He walks back, pulling it in** with both hands. The text rides at his hands and slides in from the edge: the first letters appear, then the rest, until it settles exactly in its place. He looks at what he is carrying.
+6. **He lets go and sits down** in his spot (0.7s). The text stays.
+7. His browser storage remembers the text and the session, so on the next visit he is already sitting there and the text is already in place. Tomorrow, or when the count changes, he delivers again.
+
+**While he sits.**
+
+- His legs swing slowly below the line.
+- His eyes and head follow your cursor; he blinks now and then.
+- Every 9 to 17 seconds he leans back on his arms for 4 to 7 seconds, then sits up. If your cursor comes near, he sits up straight away.
+- **The paper plane** (header only): 2.5 to 5 seconds after he has settled, a paper plane glides in from the top right, dips, flares and lands on the line to his left, where it stays. He watches it fly.
+
+**Manners.** He pauses when he is off screen or the tab is in the background. With reduced motion turned on, he is simply sitting, with the text already in place. His seat is measured from the real hairline on load, not assumed, so he sits on the line in the header and the footer alike.

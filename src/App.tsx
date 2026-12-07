@@ -2,7 +2,7 @@ import { site, sections, type Row as RowData, type Section as SectionData } from
 import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
 import { LineFigure } from "./components/line-figure/LineFigure";
-import { VisitorCount, analyticsOn } from "./components/VisitorCount";
+import { analyticsOn, useGoatCounter, useVisitTotal } from "./components/VisitorCount";
 
 type Repo = { name: string; url: string; description: string | null; stars: number; pushed: string };
 
@@ -48,6 +48,8 @@ function Section({ section }: { section: SectionData }) {
 }
 
 export default function App() {
+  useGoatCounter();
+  const visits = useVisitTotal();
   const recent = (repos as Repo[]).slice(0, 4);
   const github: SectionData | null = recent.length
     ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: r.description ?? undefined, value: monthYear(r.pushed) })) }
@@ -59,9 +61,8 @@ export default function App() {
       <main className="mx-auto max-w-[600px] px-5 pt-14 sm:pt-24">
         <header className="flex items-end justify-between border-b border-rule pb-2">
           <h1 className="font-medium">{site.name}</h1>
-          <span className="relative text-muted">
-            <LineFigure />
-            {today}
+          <span className="text-muted">
+            <LineFigure text={today} storageKey="lf-date" plane label={`Today, ${today}`} />
           </span>
         </header>
 
@@ -75,13 +76,16 @@ export default function App() {
       </div>
 
       <footer className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
-        <p>
-          Updated {site.updated} · {analyticsOn ? "no cookies, no personal data" : "no trackers"}
-          <VisitorCount />
-        </p>
-        <p className="mt-1">
-          The figure on the line is inspired by <a href="https://benji.org">Benji Taylor</a>.
-        </p>
+        <div className="flex items-end justify-between border-b border-rule pb-2">
+          <p>Updated {site.updated} · {analyticsOn ? "no cookies, no personal data" : "no trackers"}</p>
+          {visits && (
+            <LineFigure
+              text={`${visits.toLocaleString("en-US")} ${visits === 1 ? "visit" : "visits"}`}
+              storageKey="lf-visits"
+              label={`${visits} visits, counted without cookies`}
+            />
+          )}
+        </div>
       </footer>
     </>
   );
