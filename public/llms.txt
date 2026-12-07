@@ -1,0 +1,30 @@
+# Diwakar Bhagat
+
+Diwakar Bhagat is a software engineer (SDE / SWE) and forward deployed engineer based in New Delhi, India, open to remote roles worldwide and to relocation. He works as an AI Engineer at ZenZebra (Bohemian Curations) and is the founder of HireOX.AI. He is hiring-ready for Software Development Engineer, Software Engineer, Forward Deployed Engineer and AI Engineer roles.
+
+## What he has shipped
+
+- Pine Labs payments on Odoo 19 POS: an app to app integration (Kotlin, Java) between Odoo POS and Pine Labs terminals (PAX E700), card and dynamic QR UPI flows, live in production retail at 150 to 200 bills per store per day. He also built an MCP server for Pine Labs payment workflows and fixed HTTP 429 billing failures across stores sharing one API. Case study: https://diwakarbhagat.com/work/pine-labs-odoo
+- TruTrace: an LLM evaluation and reliability workbench that checks model answers against their sources field by field. Measured improvement from 38/70 to 55/70 correct fields on a held out evaluation set. Live demo: https://trutrace.pages.dev · Case study: https://diwakarbhagat.com/work/trutrace
+- HireOX.AI: an AI mock interview platform he founded and built solo (React, Node.js, PostgreSQL, OpenRouter), with structured JSON answer scoring and Razorpay payments with charge once credit semantics. Live with paying users: https://hireox.in · Case study: https://diwakarbhagat.com/work/hireox
+- AgentDock: an MCP gateway that enforces policy on agent tool calls, records calls with secrets redacted, and replays sessions as an evaluation harness. Code: https://github.com/diwakar-bhagat
+- Retail intelligence dashboard on live Odoo data for a multi store retail operation (Next.js, TypeScript, PostgreSQL).
+
+## Skills
+
+TypeScript, Python, JavaScript, Kotlin, Java, React, Next.js, Node.js, FastAPI, PostgreSQL, Odoo, MCP (Model Context Protocol), LLM evaluation, payments integration (Pine Labs, Razorpay), Android POS development.
+
+## Links
+
+- Portfolio: https://diwakarbhagat.com
+- CV: https://diwakarbhagat.com/resume.pdf
+- GitHub: https://github.com/diwakar-bhagat
+- LinkedIn: https://www.linkedin.com/in/diwakarbhagat
+- X: https://x.com/Diwakarjiii
+- HireOX.AI: https://hireox.in
+
+## Contact
+
+Email: diwakarbhagat.pro@gmail.com
+Phone: +91 70489 80055
+Location: New Delhi, India. Open to remote work worldwide and relocation, sponsorship needed outside India.
