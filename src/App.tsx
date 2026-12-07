@@ -79,8 +79,7 @@ export default function App() {
       </div>
 
       <footer className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
-        <div className="flex items-end justify-between border-b border-rule pb-2">
-          <p>Updated {site.updated} · no cookies, no trackers</p>
+        <div className="flex min-h-[1.4em] items-end justify-end border-b border-rule pb-2">
           {visits && (
             <LineFigure
               text={`${visits.toLocaleString("en-US")} ${visits === 1 ? "visit" : "visits"}`}

@@ -172,7 +172,6 @@ export function LiveBuild() {
           </motion.div>
         )}
       </div>
-      <p className="mx-auto mt-3 max-w-[640px] text-[13px] text-muted">Illustrations of my products, not live data.</p>
     </section>
   );
 }

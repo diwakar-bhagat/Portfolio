@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./line-figure.css";
+import { BOIL, FRAME_MS, gaitFeet, knee } from "./gait";
 
 // The figure's story on the homepage. Original drawing code; the storyline follows Benji Taylor's
 // site (benji.org), timed from recordings of it. Everything is drawn live in one overlay over the
@@ -30,7 +31,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const ease = (t: number) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
 const fmt = (pts: P[]) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L");
-function scribble(pts: P[], amp = 0.32, steps = 3): string {
+function scribble(pts: P[], amp = BOIL, steps = 3): string {
   const out: P[] = [];
   for (let i = 0; i < pts.length - 1; i++)
     for (let s = 0; s < steps; s++) {
@@ -41,7 +42,7 @@ function scribble(pts: P[], amp = 0.32, steps = 3): string {
   out.push([z[0] + jit(amp), z[1] + jit(amp)]);
   return fmt(out);
 }
-function loop([cx, cy]: P, r: number, amp = 0.28): string {
+function loop([cx, cy]: P, r: number, amp = 0.12): string {
   const pts: P[] = [];
   const s0 = rand() * Math.PI * 2;
   for (let i = 0; i <= 14; i++) {
@@ -79,16 +80,18 @@ function kneesUpPose(): J { // sitting with feet on the line, knees up
   const hip: P = [0, -1.5], neck = up(hip, 14, -0.12), shoulder = up(hip, 11.5, -0.12);
   return { hip, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [shoulder[0] + 3.5, shoulder[1] + 3], hand: [6, -6.5], k1: [6, -7], f1: [10, 0], k2: [5, -6.4], f2: [9, 0] };
 }
-function standPose(walk: number, walking: boolean, reach: number): J {
-  const hip: P = [1, -13], bob = walking ? Math.abs(Math.sin(walk)) * 0.6 : 0;
-  const h: P = [hip[0], hip[1] - bob];
+function standPose(dist: number, walking: boolean, reach: number): J {
+  // walking: planted-foot gait over `dist` px walked; knees solved by two-bone IK
+  const [a, b] = walking ? gaitFeet(dist) : [{ dx: 1.8, lift: 0 }, { dx: -0.6, lift: 0 }];
+  const bob = walking ? Math.max(a.lift, b.lift) * 0.18 : 0; // a slight rise as a foot passes under him
+  const h: P = [1, -13 - bob];
   const neck = up(h, 14, -0.04), shoulder = up(h, 11.5, -0.04);
-  const rest: P = [h[0] + 1.5, h[1] - 1], out: P = [shoulder[0] + 8.5, shoulder[1] + 4];
+  const swingArm = walking ? (a.dx - b.dx) * 0.35 : 0; // arm swings opposite the near leg
+  const rest: P = [h[0] + 1.5 - swingArm, h[1] - 1], out: P = [shoulder[0] + 8.5, shoulder[1] + 4];
   const hand: P = [lerp(rest[0], out[0], reach), lerp(rest[1], out[1], reach)];
-  const st = (ph: number) => (walking ? Math.sin(walk + ph) : 0);
-  const lift = (ph: number) => (walking ? Math.max(0, Math.cos(walk + ph)) * 1.6 : 0);
+  const f1: P = [a.dx, -a.lift], f2: P = [b.dx, -b.lift];
   return { hip: h, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [(shoulder[0] + hand[0]) / 2 + lerp(1, -0.4, reach), (shoulder[1] + hand[1]) / 2 + 1.2], hand,
-    k1: [h[0] + st(0) * 1.6 + 1, -6.2], f1: [h[0] + st(0) * 3.6, -lift(0)], k2: [h[0] + st(Math.PI) * 1.6 + 1, -6.2], f2: [h[0] + st(Math.PI) * 3.6, -lift(Math.PI)] };
+    k1: knee(h, f1), f1, k2: knee(h, f2), f2 };
 }
 function crouchPose(): J {
   const hip: P = [-1.5, -5.5], neck = up(hip, 13.5, 0.55), shoulder = up(hip, 11, 0.55);
@@ -190,12 +193,20 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     const set = (n: string, d: string) => { parts[n]?.setAttribute("d", d); parts[n + "In"]?.setAttribute("d", d); };
 
     // geometry, in px relative to the column; refreshed on resize
-    let G = { lineY: 0, colR: 0, dateL: 0, dateW: 0, rowY: 0, newX: 0, w: 0, h: 0 };
+    let G = { lineY: 0, colR: 0, dateL: 0, dateW: 0, rowY: 0, newX: 0, w: 0, h: 0, rows: [] as number[] };
     const measure = () => {
       const m = main.getBoundingClientRect(), l = line.getBoundingClientRect(), d = date.getBoundingClientRect();
       const n = newAt?.getBoundingClientRect();
       const tx = new DOMMatrix(getComputedStyle(date).transform === "none" ? undefined : getComputedStyle(date).transform).m41;
-      G = { lineY: l.bottom - m.top - 1, colR: l.right - m.left, dateL: d.left - m.left - tx, dateW: d.width, rowY: n ? n.bottom - m.top - 3 : 0, newX: n ? n.left - m.left + 6 : 0, w: m.width, h: m.height };
+      const lineY = l.bottom - m.top - 1, rowY = n ? n.bottom - m.top - 3 : 0;
+      // the rows between the header and the newest item: the steps he hops down, on the right side
+      const rowLine = newAt?.closest("li")?.firstElementChild?.getBoundingClientRect();
+      const targetY = rowLine ? rowLine.bottom - m.top - 3 : rowY;
+      const rows = Array.from(main.querySelectorAll("li > div:first-child"))
+        .map((el) => el.getBoundingClientRect().bottom - m.top - 3)
+        .filter((y) => y > lineY + 10 && y < targetY - 4)
+        .sort((a, b) => a - b);
+      G = { lineY, colR: l.right - m.left, dateL: d.left - m.left - tx, dateW: d.width, rowY, newX: n ? n.left - m.left + 6 : 0, w: m.width, h: m.height, rows: [...rows, targetY] };
       svg.setAttribute("viewBox", `0 0 ${G.w} ${G.h}`);
       svg.setAttribute("width", String(G.w));
       svg.setAttribute("height", String(G.h));
@@ -254,12 +265,12 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
         const d = ambleDist(), n = Math.max(1, Math.round(d / 6)), f = k * n, i = Math.floor(f), sub = f - i;
         const pausing = i % 4 === 3; // a little stop every few steps
         s.x = startX() + Math.min(d, (i + (pausing ? 0 : ease(sub))) * (d / n)); s.y = G.lineY;
-        s.poses = [[standPose(pausing ? 0 : f * Math.PI, !pausing, 0), 1]];
+        s.poses = [[standPose(s.x - startX(), !pausing, 0), 1]];
       } };
       const pull = steps.findIndex((st, idx) => st.ms === 0 && idx > amble);
       steps[pull] = { ms: Math.max(2200, (pullDist() / 17) * 1000), run: (k, s) => {
         const d = pullDist(); s.x = endX() - d * k; s.y = G.lineY; s.face = 1; s.reach = 1;
-        s.poses = [[standPose(-d * k * 0.12, true, 1), 1]];
+        s.poses = [[standPose(d * k, true, 1), 1]];
         const dx = Math.max(0, s.x + HANDS - G.dateL);
         s.date = dx; s.look = [40, -10];
       } };
@@ -267,33 +278,42 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     }
     if (markNew) {
       // down to the newest item: along the line to the edge, down the margin, along its row, write, and back
-      const edge = () => G.colR + 6;
       const walkTo = (from: () => number, to: () => number, y: () => number, speed = 30): Step => ({
-        ms: 0, run: (k, s) => { const a = from(), b = to(); s.x = lerp(a, b, k); s.y = y(); s.face = b >= a ? 1 : -1; s.poses = [[standPose(Math.abs(b - a) * k * 0.12, true, 0), 1]]; s.date = 0; },
+        ms: 0, run: (k, s) => { const a = from(), b = to(); s.x = lerp(a, b, k); s.y = y(); s.face = b >= a ? 1 : -1; s.poses = [[standPose(Math.abs(b - a) * k, true, 0), 1]]; s.date = 0; },
       });
       const timed = (st: Step, dist: () => number, speed: number) => ({ ...st, ms: Math.max(500, (dist() / speed) * 1000) });
       const fromX = () => (deliver ? G.dateL - HANDS : seatX());
       if (!deliver) steps.push({ ms: 600, run: (k, s) => { s.x = seatX(); s.y = G.lineY; s.poses = [[sitPose(0, 0), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; } });
-      steps.push(timed(walkTo(fromX, edge, () => G.lineY), () => Math.abs(edge() - fromX()), 30));
-      steps.push({ ms: 500, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.lineY; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [hangPose(swingT, 0.3), ease(k)]]; s.date = 0; } }); // lowers himself over the edge
-      steps.push({ ms: 0, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = lerp(G.lineY, G.rowY - HANG_DROP, k); s.poses = [[hangPose(swingT, 0.6), 1]]; s.date = 0; } }); // climbs down the margin
-      steps[steps.length - 1].ms = Math.max(800, ((G.rowY - HANG_DROP - G.lineY) / 55) * 1000);
-      steps.push({ ms: 350, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.rowY; s.poses = [[shift(hangPose(swingT, 0.3), -HANG_DROP), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; s.date = 0; } }); // drops onto the row
+      // the route: along the line to its end, then down the rows like stairs on the right side,
+      // a hop per row (anticipation squat, an arc, a landing squash), and back up the same way
+      const lineEnd = () => G.colR - 3, side = () => G.colR + 10;
+      const hop = (from: () => P, to: () => P, word: boolean): Step => ({ ms: 640, run: (k, s) => {
+        const a = from(), b = to(), air = clamp01((k - 0.2) / 0.6);
+        const goingUp = b[1] < a[1];
+        s.x = lerp(a[0], b[0], ease(air));
+        s.y = lerp(a[1], b[1], goingUp ? ease(air) : air * air) - (goingUp ? 9 : 5) * 4 * air * (1 - air);
+        s.face = -1; s.date = 0; s.newK = word ? 1 : 0;
+        const squat = k < 0.2 ? ease(k / 0.2) * 0.8 : k > 0.8 ? (1 - ease((k - 0.8) / 0.2)) * 0.8 : 0.3; // crouch, tuck, land
+        s.poses = [[standPose(0, false, 0), 1 - squat], [crouchPose(), squat]];
+      } });
+      const pause = (at: () => P, ms: number, word: boolean): Step => ({ ms, run: (_k, s) => { const p = at(); s.x = p[0]; s.y = p[1]; s.face = -1; s.date = 0; s.newK = word ? 1 : 0; s.poses = [[standPose(0, false, 0), 1]]; s.look = [-30, 10]; } });
+      steps.push(timed(walkTo(fromX, lineEnd, () => G.lineY), () => Math.abs(lineEnd() - fromX()), 30));
+      const stair = (i: number): P => (i < 0 ? [lineEnd(), G.lineY] : [side(), G.rows[Math.min(i, G.rows.length - 1)]]);
+      const n = Math.max(1, G.rows.length);
+      for (let i = 0; i < n; i++) { steps.push(hop(() => stair(i - 1), () => stair(i), false)); steps.push(pause(() => stair(i), 160, false)); }
+      const target = () => G.rows[G.rows.length - 1];
       const writeAt = () => G.newX - 12;
-      steps.push(timed(walkTo(() => edge(), writeAt, () => G.rowY), () => Math.abs(edge() - writeAt()), 42));
-      steps.push({ ms: 500, run: (k, s) => { s.x = writeAt(); s.y = G.rowY; s.face = 1; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [bendPose(0), ease(k)]]; s.date = 0; s.pencil = k > 0.5; } });
-      steps.push({ ms: 4200, run: (k, s) => { s.x = writeAt(); s.y = G.rowY; s.face = 1; s.poses = [[bendPose(k), 1]]; s.newK = k; s.date = 0; s.pencil = true; s.look = [30, 20]; } }); // writes "New"
-      steps.push({ ms: 600, run: (k, s) => { s.x = writeAt(); s.y = G.rowY; s.face = 1; s.poses = [[bendPose(1), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; s.newK = 1; s.date = 0; } });
-      steps.push(timed(walkTo(writeAt, () => edge(), () => G.rowY), () => Math.abs(edge() - writeAt()), 42));
-      steps.push({ ms: 400, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.rowY; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [shift(hangPose(swingT, 0.3), -HANG_DROP), ease(k)]]; s.newK = 1; s.date = 0; } }); // reaches up the margin
-      steps.push({ ms: 0, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = lerp(G.rowY - HANG_DROP, G.lineY, k); s.poses = [[hangPose(swingT, 0.8), 1]]; s.newK = 1; s.date = 0; } }); // climbs back up
-      steps[steps.length - 1].ms = Math.max(900, ((G.rowY - HANG_DROP - G.lineY) / 45) * 1000);
-      steps.push({ ms: 1100, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.lineY; s.poses = [[hangPose(swingT, 0.6), 1 - ease(k)], [crouchPose(), ease(k)]]; s.newK = 1; s.date = 0; } }); // pulls himself onto the line
-      steps.push({ ms: 500, run: (k, s) => { s.x = edge() + 3; s.face = -1; s.y = G.lineY; s.poses = [[crouchPose(), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; s.newK = 1; s.date = 0; } });
+      steps.push(timed(walkTo(side, writeAt, target), () => Math.abs(side() - writeAt()), 34));
+      steps.push({ ms: 500, run: (k, s) => { s.x = writeAt(); s.y = target(); s.face = 1; s.poses = [[standPose(0, false, 0), 1 - ease(k)], [bendPose(0), ease(k)]]; s.date = 0; s.pencil = k > 0.5; } });
+      steps.push({ ms: 4200, run: (k, s) => { s.x = writeAt(); s.y = target(); s.face = 1; s.poses = [[bendPose(k), 1]]; s.newK = k; s.date = 0; s.pencil = true; s.look = [30, 20]; } }); // writes "New"
+      steps.push({ ms: 600, run: (k, s) => { s.x = writeAt(); s.y = target(); s.face = 1; s.poses = [[bendPose(1), 1 - ease(k)], [standPose(0, false, 0), ease(k)]]; s.newK = 1; s.date = 0; } });
+      steps.push(timed(walkTo(writeAt, side, target), () => Math.abs(side() - writeAt()), 34));
+      for (let i = n - 1; i >= 0; i--) { steps.push(pause(() => stair(i), 180, true)); steps.push(hop(() => stair(i), () => stair(i - 1), true)); }
+      const edge = lineEnd;
       steps.push(timed(walkTo(() => edge(), seatX, () => G.lineY), () => Math.abs(edge() - seatX()), 30));
     } else if (deliver) {
       const from = () => G.dateL - HANDS;
-      steps.push({ ms: 0, run: (k, s) => { s.x = lerp(from(), seatX(), k); s.y = G.lineY; s.face = -1; s.poses = [[standPose(k * 4, true, 0), 1]]; s.date = 0; } });
+      steps.push({ ms: 0, run: (k, s) => { s.x = lerp(from(), seatX(), k); s.y = G.lineY; s.face = -1; s.poses = [[standPose(Math.abs(from() - seatX()) * k, true, 0), 1]]; s.date = 0; } });
       steps[steps.length - 1].ms = Math.max(500, (Math.abs(from() - seatX()) / 30) * 1000);
     }
     if (deliver || markNew) {
@@ -314,7 +334,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     if (newDoneBefore || reduced) set("newWord", newPartial([G.newX, G.rowY], 1));
 
     let lean = 0, leanTarget = 0, nextLean = storyMs + 9000 + Math.random() * 6000, leanUntil = 0;
-    let look: P = [40, -10], raf = 0, prev = performance.now(), clock = 0, done = !deliver && !markNew;
+    let look: P = [40, -10], raf = 0, prev = performance.now(), clock = 0, lastFrame = -1, done = !deliver && !markNew;
     const planeStart = storyMs + 2500 + Math.random() * 2500;
     if (done) finish();
 
@@ -323,8 +343,12 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
       // cap a frame at 64ms so a stalled tab doesn't jump the story; #story-test lifts it for testing
       const dt = Math.min(location.hash === "#story-test" ? 5000 : 64, now - prev); prev = now;
       if (!onScreen || document.hidden) return; // the story waits while nobody is looking
-      clock += dt; swingT += dt;
-      const t = clock;
+      clock += dt;
+      const fi = Math.floor(clock / FRAME_MS);
+      if (fi === lastFrame) return; // drawn on twos: 12 drawings a second, like hand-drawn animation
+      const step = (fi - lastFrame) * FRAME_MS; lastFrame = fi;
+      swingT += step;
+      const t = fi * FRAME_MS;
 
       const s: Scene = { x: seatX(), y: G.lineY, face: 1, poses: [[sitPose((swingT / 1000) * 3.5, lean), 1]], reach: 0, pencil: false, date: null, newK: newDoneBefore ? 1 : 0, look: null };
       if (t < storyMs) {
@@ -337,7 +361,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
         const near = cursor && Math.hypot(cursor[0] - s.x, cursor[1] - (s.y - 20)) < 70;
         if (t > nextLean && leanTarget === 0 && !near) { leanTarget = 1; leanUntil = t + 4000 + Math.random() * 3000; }
         if (leanTarget === 1 && (t > leanUntil || near)) { leanTarget = 0; nextLean = t + 9000 + Math.random() * 8000; }
-        lean += (leanTarget - lean) * (1 - Math.exp(-dt / 420));
+        lean += (leanTarget - lean) * (1 - Math.exp(-step / 420));
         s.poses = [[sitPose((swingT / 1000) * 3.5, lean), 1]];
       }
 
@@ -352,13 +376,13 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
 
       // gaze: what the scene asks for, else the cursor, else the page
       const target: P = s.look ?? (cursor ? [cursor[0] - s.x, cursor[1] - (s.y - 20)] : [40, -6]);
-      const g = 1 - Math.exp(-dt / 160);
+      const g = 1 - Math.exp(-step / 160);
       look = [look[0] + (target[0] * s.face - look[0]) * g, look[1] + (target[1] - look[1]) * g];
 
       if (s.date !== null || done) setDate(s.date ?? 0, s.date ? 16 * clamp01((s.date ?? 0) / 16) : 0);
       if (s.newK > 0 && !newDoneBefore) set("newWord", newPartial([G.newX, G.rowY], s.newK));
 
-      seed = (Math.floor(t / 125) % 997) * 7919 + 13; // the boil: same jitter for 125ms
+      seed = (fi % 997) * 7919 + 13; // the boil: a fresh, small wobble each drawing
       let j = mix(s.poses);
       if (s.reach > 0) { const st = standPose(0, false, s.reach); j = { ...j, hand: st.hand, elbow: st.elbow }; }
       const f = draw({ x: s.x, y: s.y, face: s.face, j, look, t, pencil: s.pencil });

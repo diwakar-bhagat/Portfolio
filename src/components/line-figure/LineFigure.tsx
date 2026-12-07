@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./line-figure.css";
+import { BOIL, FRAME_MS, gaitFeet, knee } from "./gait";
 
 // A small pencil figure living on a hairline, next to a piece of text he looks after
 // (the date in the header, the visit count in the footer). Original drawing code.
@@ -29,7 +30,7 @@ const polar = (len: number, ang: number): P => [Math.sin(ang) * len, Math.cos(an
 const fmt = (pts: P[]) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L");
 
 /** A hand-drawn polyline: subdivided, every vertex nudged, so no two strokes match. */
-function scribble(pts: P[], amp = 0.32, steps = 3): string {
+function scribble(pts: P[], amp = BOIL, steps = 3): string {
   const out: P[] = [];
   for (let i = 0; i < pts.length - 1; i++) {
     for (let s = 0; s < steps; s++) {
@@ -41,7 +42,7 @@ function scribble(pts: P[], amp = 0.32, steps = 3): string {
   out.push([z[0] + jitter(amp), z[1] + jitter(amp)]);
   return fmt(out);
 }
-function loop([cx, cy]: P, r: number, amp = 0.28): string {
+function loop([cx, cy]: P, r: number, amp = 0.12): string {
   const pts: P[] = [];
   const start = rand() * Math.PI * 2;
   for (let i = 0; i <= 14; i++) {
@@ -62,7 +63,9 @@ function figure({ x, stand, walk, swing, reach, lean, look, t }: Pose) {
 
   // hips: on the line when sitting, a leg's length above it when standing
   const hip = lerpP([0.5, -1.5], [1, -13], ease(stand));
-  const torsoAng = Math.PI + lerp(-0.08, 0.5, lean * (1 - stand)) + (walking ? Math.sin(walk * 2) * 0.03 : 0);
+  const torsoAng = Math.PI + lerp(-0.08, 0.5, lean * (1 - stand));
+  // walking: planted-foot gait over `walk` px walked (feet don't slide); knees by two-bone IK
+  const [ga, gb] = walking ? gaitFeet(walk) : [{ dx: 1.8, lift: 0 }, { dx: -0.6, lift: 0 }];
   const neck = add(hip, polar(14, torsoAng));
   const shoulder = add(hip, polar(11.5, torsoAng));
   const lx = Math.max(-1, Math.min(1, look[0] / 120));
@@ -73,9 +76,9 @@ function figure({ x, stand, walk, swing, reach, lean, look, t }: Pose) {
   // with a walking stride. Blend between them while he gets up or sits down.
   const leg = (phase: number, sitKnee: P): P[] => {
     const sitFoot = add(sitKnee, polar(10.5, -(0.18 + 0.32 * Math.sin(swing + phase))));
-    const stride = walking ? Math.sin(walk + phase) : 0;
-    const standFoot: P = [hip[0] + stride * 3.6, Math.min(0, -Math.max(0, Math.cos(walk + phase)) * 1.6 * (walking ? 1 : 0))];
-    const standKnee: P = [hip[0] + stride * 1.6 + 1, -6.2];
+    const g = phase === 0 ? ga : gb;
+    const standFoot: P = [g.dx, -g.lift];
+    const standKnee = knee([1, -13], standFoot);
     const k = ease(stand);
     return [lerpP([sitKnee[0] - 7.5, sitKnee[1] - 1.5], hip, k), lerpP(sitKnee, standKnee, k), lerpP(sitFoot, standFoot, k)];
   };
@@ -129,7 +132,6 @@ function plane({ pos, ang }: { pos: P; ang: number }, landed: boolean): string {
 // He sits 26px before his text: seat at 0, the text's leading edge at +26.
 const SLOT_X = 26;
 const WALK_SPEED = 0.042; // px per ms, an unhurried stroll
-const STEP = 0.016; // gait radians per px walked
 const HANDS = 9.5; // how far in front of his seat his hands are when he reaches out
 
 export function LineFigure({ text, storageKey, plane: withPlane = false, label }: Props) {
@@ -218,23 +220,27 @@ export function LineFigure({ text, storageKey, plane: withPlane = false, label }
     const planeAtMs = deliveryEnd + 2500 + Math.random() * 2500;
     let lean = 0, leanTarget = 0, nextLean = deliveryEnd + 8000 + Math.random() * 6000, leanUntil = 0;
     let look: P = [40, -10];
-    let raf = 0, prev = t0, remembered = !deliver;
+    let raf = 0, prev = t0, remembered = !deliver, clock = 0, lastFrame = -1;
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(64, now - prev); prev = now;
+      const elapsed = Math.min(64, now - prev); prev = now;
       if (!onScreen || document.hidden) return;
-      const t = now - t0;
+      clock += elapsed;
+      const fi = Math.floor(clock / FRAME_MS);
+      if (fi === lastFrame) return; // drawn on twos: 12 drawings a second, like hand-drawn animation
+      const dt = (fi - lastFrame) * FRAME_MS; lastFrame = fi;
+      const t = fi * FRAME_MS;
 
       // where he is in the delivery
       let x = 0, stand = 0, walk = 0, reach = 0;
       if (deliver && t < total) {
         const { name, k } = phaseAt(t);
         if (name === "stand") stand = ease(k);
-        if (name === "out") { stand = 1; x = farX * k; walk = x * STEP * Math.PI * 2; }
+        if (name === "out") { stand = 1; x = farX * k; walk = x; }
         if (name === "grab") { stand = 1; x = farX; reach = ease(k); }
         if (name === "pull") {
-          stand = 1; reach = 1; x = farX * (1 - k); walk = -x * STEP * Math.PI * 2;
+          stand = 1; reach = 1; x = farX * (1 - k); walk = farX * k;
           // the text rides in front of his hands until it reaches its place, then stays
           setText(Math.max(0, x + HANDS - SLOT_X));
         }
@@ -259,7 +265,7 @@ export function LineFigure({ text, storageKey, plane: withPlane = false, label }
       const g = 1 - Math.exp(-dt / 160);
       look = [look[0] + (target[0] - look[0]) * g, look[1] + (target[1] - look[1]) * g];
 
-      seed = (Math.floor(t / 125) % 997) * 7919 + 13; // same jitter for 125ms: the boil
+      seed = (fi % 997) * 7919 + 13; // the boil: a fresh, small wobble each drawing
       const f = figure({ x, stand, walk, swing: (t / 1000) * Math.PI * 1.1 * (1 - lean * 0.6), reach, lean, look, t });
       for (const [k, d] of Object.entries(f)) if (typeof d === "string") set(k, d);
       if (ps) set("plane", plane(ps, pp >= 1));
