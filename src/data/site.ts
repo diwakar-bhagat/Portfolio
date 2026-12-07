@@ -54,6 +54,8 @@ export const sections: Section[] = [
     rows: [
       { name: "GitHub", href: "https://github.com/diwakar-bhagat", what: "@diwakar-bhagat" },
       { name: "LinkedIn", href: "https://www.linkedin.com/in/diwakarbhagat", what: "diwakarbhagat" },
+      { name: "X", href: "https://x.com/Diwakarjiii", what: "@Diwakarjiii" },
+      { name: "Reddit", href: "https://www.reddit.com/user/D_SLimSHady/", what: "u/D_SLimSHady" },
       { name: "Email", href: "mailto:diwakarbhagat.pro@gmail.com", what: "diwakarbhagat.pro@gmail.com" },
       { name: "CV", href: "/resume.pdf", what: "one page, PDF" },
     ],
