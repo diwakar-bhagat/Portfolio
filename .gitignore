@@ -1,4 +1,8 @@
 node_modules/
 dist/
-.astro/
 .DS_Store
+src/data/repos.json
+kylon-report/
+.astro/
+*.local
+*.tsbuildinfo

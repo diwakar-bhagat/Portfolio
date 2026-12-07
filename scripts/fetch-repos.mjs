@@ -1,0 +1,32 @@
+// Fetches my latest public repos once, at build time, into src/data/repos.json.
+// The page ships them as static data: no GitHub calls from visitors' browsers.
+// Any error writes an empty list, so a GitHub outage never breaks the build.
+import { writeFileSync } from "node:fs";
+
+const user = "diwakar-bhagat";
+const limit = 6;
+const out = new URL("../src/data/repos.json", import.meta.url);
+
+const headers = { Accept: "application/vnd.github+json", "User-Agent": "portfolio-build" };
+if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+
+let repos = [];
+try {
+  const res = await fetch(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=${limit + 10}`, { headers });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  const data = await res.json();
+  repos = data
+    .filter((r) => !r.fork && !r.archived)
+    .slice(0, limit)
+    .map((r) => ({
+      name: r.name,
+      url: r.html_url,
+      description: r.description,
+      stars: r.stargazers_count ?? 0,
+      pushed: String(r.pushed_at).slice(0, 10),
+    }));
+} catch (err) {
+  console.warn(`[repos] skipping recent repos: ${err.message}`);
+}
+writeFileSync(out, JSON.stringify(repos, null, 2) + "\n");
+console.log(`[repos] wrote ${repos.length} repos`);

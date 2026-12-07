@@ -1,0 +1,29 @@
+/* The figure lives in an svg anchored just before the date. Its seat, (0,0) in the viewBox,
+   is 40px in from the svg's right edge and 20px up from its bottom. The date's bottom edge is
+   8px above the hairline (the header's padding), so the svg sits 28px below the date: seat on the line. */
+.line-figure {
+  --lf-ink: #4a494a;
+  --lf-paper: var(--bg);
+  position: absolute;
+  inset-inline-end: calc(100% + 14px - 28px); /* the shoes' tips land ~14px before the date */
+  bottom: -28px;
+  overflow: visible;
+  pointer-events: none;
+}
+@media (prefers-color-scheme: dark) {
+  .line-figure { --lf-ink: #b4b4ae; }
+}
+.line-figure path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Outlined limbs: a thick ink stroke with a paper stroke inside it, so arms and legs read as
+   drawn tubes rather than sticks, like a pencil sketch. */
+.line-figure .lf-limb { stroke: var(--lf-ink); stroke-width: 3.3; paint-order: stroke; }
+.line-figure .lf-torso { stroke: var(--lf-ink); stroke-width: 6.4; }
+.line-figure .lf-head { stroke: var(--lf-ink); stroke-width: 1.1; fill: var(--lf-paper); }
+.line-figure .lf-hair { stroke: var(--lf-ink); stroke-width: 1.6; }
+.line-figure .lf-eye { stroke: var(--lf-ink); stroke-width: 1.1; }
+.line-figure .lf-plane { stroke: var(--lf-ink); stroke-width: 0.9; fill: var(--lf-paper); }
+
+/* inner passes: paper-coloured strokes inside the ink, leaving a pencil outline */
+.line-figure .lf-in { stroke: var(--lf-paper); stroke-width: 1.5; }
+.line-figure .lf-torso-in { stroke: var(--lf-paper); stroke-width: 4.4; }

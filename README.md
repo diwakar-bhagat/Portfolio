@@ -1,40 +1,34 @@
 # portfolio
 
-A personal site in the "hacker minimalist" style: one narrow column, system monospace, cream or terminal-dark theme, zero client JavaScript. Built with [Astro](https://astro.build).
+Source of https://diwakarbhagat.com. A builder's notebook in one monospace column, with one moving part: a live build where an agent draws the products I run in production.
 
-Design rules live in [`DESIGN.md`](./DESIGN.md). Read it before changing anything visual, and point your AI agent at it too.
+Stack: Vite, React, TypeScript, Tailwind CSS v4, framer-motion. Design rules live in [`DESIGN.md`](./DESIGN.md); read it before changing anything visual, and point your AI agent at it too.
 
 ## Edit content
 
-- Home page text: `src/data/site.ts` (everything in `[brackets]` is a placeholder).
-- Writing: add a `.md` file in `src/pages/writing/`.
+- Home page text: `src/data/site.ts`.
+- Live build cards: `src/components/ProductCards.tsx`. Their story (steps and the final line): `PROJECTS` in `src/components/LiveBuild.tsx`.
 
 ## Run
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # static output in dist/
+npm run dev      # http://localhost:5173
+npm run build    # fetches recent repos, type-checks, writes static output to dist/
 ```
 
-## Deploy (GitHub Pages)
+## Give visual feedback (Agentation)
 
-Live at **https://diwakar-bhagat.github.io/Portfolio/** (if the account has a Pages custom domain, GitHub serves it there instead, e.g. `diwakarbhagat.me/Portfolio/`).
+`npm run dev` shows the [Agentation](https://agentation.com) toolbar in the bottom-right corner (dev server only, never in the build). Click it, click any element or drag over an area, write what should change, then copy the notes and paste them to your coding agent. It records the exact selector and position of each element, so the agent edits the right code.
 
-1. Merge into `main`. `.github/workflows/deploy.yml` builds and deploys on every push to `main`, once a day at 03:00 UTC (so "recent on github" stays fresh), and on demand from the Actions tab.
-2. One-time: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Internal links must stay base-aware (`import.meta.env.BASE_URL`), because the site lives under `/Portfolio/`.
+For direct sync instead of copy and paste: `claude mcp add agentation -- npx -y agentation-mcp server`, restart Claude Code, and put `VITE_AGENTATION_ENDPOINT=http://localhost:4747` in `.env.local`.
 
-## Optional later: Cloudflare Pages + diwakarbhagat.com
+## Deploy
 
-First follow the "switch to your own domain" comment in `astro.config.mjs` (set `site`, remove `base`). Then:
+`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`, once a day at 03:00 UTC (so "recent on github" stays fresh), and on demand from the Actions tab. Repo **Settings → Pages → Source** must be **GitHub Actions**.
 
-1. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**, pick `diwakar-bhagat/Portfolio`.
-2. Production branch: `main` (use `portfolio-site` until that PR is merged).
-3. Framework preset **Astro**, build command `npm run build`, output directory `dist`.
-4. Environment variable `NODE_VERSION` = `22`. Optional: `GITHUB_TOKEN` (a read-only token) to avoid GitHub API rate limits.
-5. Save and deploy. Every push to the production branch redeploys.
-6. Daily refresh: create a deploy hook in the Pages project (**Settings → Builds → Deploy hooks**) and call it from a scheduled GitHub workflow (`curl -X POST <hook URL>`, URL stored as a repo secret).
-7. Custom domain: in the Pages project open **Custom domains → Set up a custom domain**, enter `diwakarbhagat.com`, then add `www.diwakarbhagat.com` too and redirect it to the apex (**Rules → Redirect Rules**, or a Bulk Redirect `www.diwakarbhagat.com/*` → `https://diwakarbhagat.com/$1`, 301).
-   - DNS already on Cloudflare: Cloudflare creates the records for you; it's one click.
-   - DNS at another registrar: either move the domain's nameservers to Cloudflare (add the site under **Websites**, then change nameservers at the registrar), or keep the registrar's DNS and add a `CNAME` for `www` pointing to `<project>.pages.dev`. The apex (`diwakarbhagat.com`) needs CNAME flattening or ALIAS support at the registrar; most don't have it, so moving nameservers is the simpler route.
+## Credits
+
+The figure on the header line (`src/components/line-figure`) is original drawing code, inspired by [Benji Taylor](https://benji.org).
+
+The generation effect is the transitions.dev UI generation skill by Jakub Antalik, in `src/vendor/transitions` under its own license (`LICENSE.txt` there): free to use in your own products, not to repackage as an animation library.

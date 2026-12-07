@@ -42,19 +42,29 @@ Links are `--fg` with an underline in `--rule`; on hover the underline and text 
 - **Header**: name, one-sentence current focus, a row of plain-text links (`github`, `x`, `email`, `cv`), separated by ` / `.
 - **Now building**: one block. Project name, a status dot (`--accent`), one sentence on the problem, live link, stack written as plain text (`astro · cloudflare · postgres`).
 - **Shipped list**: numbered `01`, `02`, `03` in `--muted`. Each row: name (link), one line on what it does, and one hard metric or proof (stars, users, MRR, PR merged). If there is no metric, show the raw URL instead. Never a vague adjective.
-- **Recent on github**: after Shipped. Up to 6 latest-pushed public repos (no forks), fetched at build time and refreshed by a daily rebuild. Same row layout as Writing: push date (muted), repo link, `★ n` only if n > 0, description in muted small text. Hidden if the fetch fails or returns nothing.
+- **Recent on github**: after Shipped. Up to 6 latest-pushed public repos (no forks), fetched at build time by `scripts/fetch-repos.mjs` and refreshed by a daily rebuild. Same row layout as Writing: push date (muted), repo link, `★ n` only if n > 0, description in muted small text. Hidden if the fetch fails or returns nothing.
 - **Writing list**: date (`YYYY-MM-DD`, muted) then title. Newest first.
 - **Footer**: one muted line. Last updated date and where the site is hosted.
 - **Article page**: same column, title, date, body. Code blocks use `--rule` background tint, no syntax-theme rainbow.
 
 ## 6. Motion
 
-None, except link color transitions of `120ms`. Respect `prefers-reduced-motion` anyway.
+The page itself stays still: link color transitions of `120ms` and nothing else.
+
+The one exception is the **live build** under the header (`src/components/LiveBuild.tsx`): an agent draws one of my products on a dotted canvas with the transitions.dev UI generation effect, then a cursor named "Diwakar" clicks the next project tab and the card morphs into it. Rules for it:
+
+- It plays once the canvas is in view, then autoplays. Any real click on a tab or "rebuild" stops the autoplay; the visitor drives from then on.
+- The cursor's targets are measured from the real elements, never hard-coded. It moves on `cubic-bezier(.45,0,.15,1)` over `700ms` and presses at `scale(.86)`.
+- Do not retune the generation runtime in `src/vendor/transitions`; its timings are tuned together.
+- `prefers-reduced-motion: reduce`: no cursor, no autoplay, the effect falls back to a `200ms` fade.
+- The product cards are illustrations: real words only where the story is, and a visible caption says they are not live data.
 
 ## 7. Performance budget
 
-- Total page weight under 100 KB, zero client JavaScript by default.
-- CSS is inlined. No images above the fold. Any image must be under 80 KB and have width and height set.
+- Stack: Vite, React, TypeScript, Tailwind CSS v4, framer-motion. The same stack as the design engineers whose skills this site follows (transitions.dev, libraries.dev, Stageshow).
+- The generation runtime loads on demand, when the canvas scrolls into view.
+- No images above the fold. Any image must be under 80 KB and have width and height set.
+- GitHub repos are fetched once at build time (`scripts/fetch-repos.mjs`), never from visitors' browsers.
 
 ## 8. Voice
 

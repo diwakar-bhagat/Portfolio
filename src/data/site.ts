@@ -4,43 +4,53 @@ export const site = {
   name: "Diwakar Bhagat",
   description:
     "AI Engineer at ZenZebra. Diwakar Bhagat took Pine Labs payments live on Odoo 19 POS, built a Pine Labs MCP, and founded HireOX.AI, an AI mock interview platform.",
-  focus:
-    "AI Engineer at ZenZebra. I build AI native systems that keep D2C retail running, and I took Pine Labs payments live in production on Odoo 19 POS.",
-  links: [
-    { label: "github", href: "https://github.com/diwakar-bhagat" },
-    { label: "linkedin", href: "https://www.linkedin.com/in/diwakarbhagat" },
-    { label: "email", href: "mailto:diwakarbhagat.pro@gmail.com" },
-    { label: "cv", href: "/resume.pdf" },
-  ],
-  updated: "2026-11-12",
+  updated: "2026-12-08",
 };
 
-export const building = {
-  name: "HireOX.AI",
-  status: "live", // or "building"
-  problem:
-    "People prepare for interviews alone and freeze when it counts. HireOX gives them AI mock interviews with structured scoring on every answer, so practice feels like the real thing.",
-  url: "https://hireox.in",
-  stack: ["react", "node.js", "postgres", "openrouter"],
-};
+// A row: the name (dark), a short description (grey), and one right-aligned value.
+// `children` hang under it with a └ glyph. Values are facts only: no invented dates or numbers.
+export type Row = { name: string; href?: string; what?: string; value?: string; children?: Row[] };
+export type Section = { label: string; rows: Row[] };
 
-export const shipped: { name: string; url: string; what: string; proof: string }[] = [
+export const sections: Section[] = [
   {
-    name: "ZenZebra payments",
-    url: "https://zenzebra.in",
-    what: "Pine Labs payments on Odoo 19 POS: terminal and dynamic QR flows, with results written straight back into the POS.",
-    proof: "live in production stores",
+    label: "Work",
+    rows: [
+      {
+        name: "ZenZebra",
+        href: "https://zenzebra.in",
+        what: "AI Engineer",
+        value: "Present",
+        children: [
+          { name: "Payments", href: "https://zenzebra.in", what: "Pine Labs terminal and QR on Odoo 19 POS", value: "live in stores" },
+          { name: "D2C shop", href: "https://shop.zenzebra.in", what: "storefront and retail dashboard on live Odoo data", value: "live" },
+        ],
+      },
+      { name: "HireOX.AI", href: "https://hireox.in", what: "Founder, AI mock interviews with scored answers", value: "live" },
+    ],
   },
   {
-    name: "Pine Labs MCP",
-    url: "https://github.com/diwakar-bhagat",
-    what: "An MCP server that brings Pine Labs payment workflows to AI agents.",
-    proof: "built and in use",
+    label: "Software",
+    rows: [
+      { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
+      { name: "Live build", href: "#live-build", what: "an agent drawing what I ship, below", value: "↓" },
+    ],
   },
   {
-    name: "ZenZebra D2C shop",
-    url: "https://shop.zenzebra.in",
-    what: "The direct to consumer storefront for ZenZebra, built and run end to end alongside a retail intelligence dashboard on live Odoo data.",
-    proof: "live",
+    label: "Elsewhere",
+    rows: [
+      { name: "GitHub", href: "https://github.com/diwakar-bhagat", what: "@diwakar-bhagat" },
+      { name: "LinkedIn", href: "https://www.linkedin.com/in/diwakarbhagat", what: "diwakarbhagat" },
+      { name: "Email", href: "mailto:diwakarbhagat.pro@gmail.com", what: "diwakarbhagat.pro@gmail.com" },
+      { name: "CV", href: "/resume.pdf", what: "one page, PDF" },
+    ],
   },
 ];
+
+// Visit counting (src/components/VisitorCount.tsx). Create a free site at
+// https://www.goatcounter.com, enable "Allow adding visitor counts on your
+// website" in its settings, and put the site code here, e.g. "diwakarbhagat".
+// Empty = no analytics script and no counter.
+export const analytics = {
+  goatcounter: "",
+};
