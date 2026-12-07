@@ -18,7 +18,9 @@ export function useVisitTotal() {
         if (!counted) { try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* ignore */ } }
         if (typeof d.count === "number" && d.count > 0) setTotal(d.count);
       })
-      .catch(() => {}); // the counter is a nicety: on any failure it stays hidden
+      // the counter is a nicety: on any failure it stays hidden. The local dev server has no
+      // /api/visits, so there it shows a sample number to preview the footer (never in the build).
+      .catch(() => { if (import.meta.env.DEV) setTotal(128); });
     return () => ctrl.abort();
   }, []);
   return total;
