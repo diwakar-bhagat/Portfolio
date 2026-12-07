@@ -21,17 +21,19 @@ import { BOIL, cadence, gaitFeet, knee } from "./gait";
 // The page marks the pieces he works with: data-story="line" (the header with the hairline),
 // "date" (the date text), "new" (where "New" goes), "main" (the column the overlay covers).
 
-type P = [number, number];
+export type P = [number, number];
 
 // ---------- pencil helpers ----------
 let seed = 1;
+/** Seed the pencil wobble (each drawing gets its own). Shared by every figure on the page. */
+export const setSeed = (n: number) => { seed = n; };
 const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const jit = (a: number) => (rand() - 0.5) * 2 * a;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-const ease = (t: number) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+export const ease = (t: number) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
 const fmt = (pts: P[]) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L");
-function scribble(pts: P[], amp = BOIL, steps = 3): string {
+export function scribble(pts: P[], amp = BOIL, steps = 3): string {
   const out: P[] = [];
   for (let i = 0; i < pts.length - 1; i++)
     for (let s = 0; s < steps; s++) {
@@ -42,7 +44,7 @@ function scribble(pts: P[], amp = BOIL, steps = 3): string {
   out.push([z[0] + jit(amp), z[1] + jit(amp)]);
   return fmt(out);
 }
-function loop([cx, cy]: P, r: number, amp = 0.12): string {
+export function loop([cx, cy]: P, r: number, amp = 0.12): string {
   const pts: P[] = [];
   const s0 = rand() * Math.PI * 2;
   for (let i = 0; i <= 14; i++) {
@@ -54,8 +56,8 @@ function loop([cx, cy]: P, r: number, amp = 0.12): string {
 
 // ---------- the body: a few key poses, blended ----------
 // Local coordinates, facing right, (0,0) = the point on the line under him; +y is down.
-type J = { hip: P; neck: P; head: P; shoulder: P; elbow: P; hand: P; k1: P; f1: P; k2: P; f2: P };
-const mix = (poses: [J, number][]): J => {
+export type J = { hip: P; neck: P; head: P; shoulder: P; elbow: P; hand: P; k1: P; f1: P; k2: P; f2: P };
+export const mix = (poses: [J, number][]): J => {
   const total = poses.reduce((a, [, w]) => a + w, 0) || 1;
   const out = {} as J;
   for (const key of Object.keys(poses[0][0]) as (keyof J)[]) {
@@ -67,7 +69,7 @@ const mix = (poses: [J, number][]): J => {
 };
 const up = (hip: P, len: number, back: number): P => [hip[0] - Math.sin(back) * len, hip[1] - Math.cos(back) * len];
 
-function sitPose(swing: number, lean: number): J {
+export function sitPose(swing: number, lean: number): J {
   const hip: P = [0.5, -1.5], back = lerp(0.08, -0.5, lean);
   const neck = up(hip, 14, -back), shoulder = up(hip, 11.5, -back);
   const hand: P = lean > 0.5 ? [-7.5, -0.6] : [7.5, -2.2];
@@ -76,11 +78,11 @@ function sitPose(swing: number, lean: number): J {
   return { hip, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [(shoulder[0] + hand[0]) / 2 + 2, (shoulder[1] + hand[1]) / 2 + 1.2], hand,
     k1, f1: [k1[0] + Math.sin(sw(0)) * 10.5, k1[1] + Math.cos(sw(0)) * 10.5], k2, f2: [k2[0] + Math.sin(sw(2.1)) * 10.5, k2[1] + Math.cos(sw(2.1)) * 10.5] };
 }
-function kneesUpPose(): J { // sitting with feet on the line, knees up
+export function kneesUpPose(): J { // sitting with feet on the line, knees up
   const hip: P = [0, -1.5], neck = up(hip, 14, -0.12), shoulder = up(hip, 11.5, -0.12);
   return { hip, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [shoulder[0] + 3.5, shoulder[1] + 3], hand: [6, -6.5], k1: [6, -7], f1: [10, 0], k2: [5, -6.4], f2: [9, 0] };
 }
-function standPose(dist: number, walking: boolean, reach: number): J {
+export function standPose(dist: number, walking: boolean, reach: number): J {
   // walking: planted-foot gait over `dist` px walked; knees solved by two-bone IK
   const [a, b] = walking ? gaitFeet(dist) : [{ dx: 1.8, lift: 0 }, { dx: -0.6, lift: 0 }];
   const bob = walking ? Math.max(a.lift, b.lift) * 0.18 : 0; // a slight rise as a foot passes under him
@@ -93,17 +95,17 @@ function standPose(dist: number, walking: boolean, reach: number): J {
   return { hip: h, neck, head: [neck[0] + 1.2, neck[1] - 4.6], shoulder, elbow: [(shoulder[0] + hand[0]) / 2 + lerp(1, -0.4, reach), (shoulder[1] + hand[1]) / 2 + 1.2], hand,
     k1: knee(h, f1), f1, k2: knee(h, f2), f2 };
 }
-function crouchPose(): J {
+export function crouchPose(): J {
   const hip: P = [-1.5, -5.5], neck = up(hip, 13.5, 0.55), shoulder = up(hip, 11, 0.55);
   return { hip, neck, head: [neck[0] + 1.8, neck[1] - 4.2], shoulder, elbow: [shoulder[0] + 2.5, shoulder[1] + 3.5], hand: [3.5, -6], k1: [3, -8.5], f1: [2, 0], k2: [2.2, -8], f2: [0.4, 0] };
 }
-function hangPose(t: number, effort: number): J { // hanging by his hands from the line above him
+export function hangPose(t: number, effort: number): J { // hanging by his hands from the line above him
   const bob = Math.sin(t / 220) * 0.8 * effort;
   const hip: P = [0.3, 19 + bob], neck: P = [0.2, 7 + bob], shoulder: P = [0.2, 8.5 + bob];
   return { hip, neck, head: [1, 3.2 + bob], shoulder, elbow: [1.8, 4.2 + bob * 0.5], hand: [1.2, -0.3],
     k1: [1.4, 26.5 + bob], f1: [2.2, 34 + bob + Math.sin(t / 300) * 0.8], k2: [-0.4, 27 + bob], f2: [-0.6, 35 + bob - Math.sin(t / 300) * 0.8] };
 }
-function bendPose(write: number): J { // standing, bent over, writing on the row in front of him
+export function bendPose(write: number): J { // standing, bent over, writing on the row in front of him
   const hip: P = [0, -12.5], neck = up(hip, 13.5, 0.95), shoulder = up(hip, 11, 0.95);
   const tip: P = [10.5 + Math.sin(write * 9) * 1.4, -1.5 + Math.cos(write * 13) * 0.8];
   return { hip, neck, head: [neck[0] + 3, neck[1] - 2.4], shoulder, elbow: [(shoulder[0] + tip[0]) / 2, (shoulder[1] + tip[1]) / 2 + 1.5], hand: tip, k1: [0.8, -6.2], f1: [0.2, 0], k2: [-0.5, -6.2], f2: [-1.6, 0] };
@@ -113,7 +115,7 @@ const HANG_DROP = 35; // hanging by his hands, his feet are this far below them
 const shift = (j: J, dy: number): J => Object.fromEntries(Object.entries(j).map(([k, p]) => [k, [p[0], p[1] + dy]])) as J;
 
 type Body = { x: number; y: number; face: number; j: J; look: P; t: number; pencil: boolean };
-function draw({ x, y, face, j, look, t, pencil }: Body) {
+export function draw({ x, y, face, j, look, t, pencil }: Body) {
   const o = (p: P): P => [x + face * p[0], y + p[1]];
   const lx = Math.max(-1, Math.min(1, look[0] / 120)), ly = Math.max(-1, Math.min(1, look[1] / 120));
   const head: P = [j.head[0] + lx * 0.8 * face, j.head[1] + ly * 0.4];
@@ -171,7 +173,7 @@ function plane(pos: P, ang: number): string {
 // ---------- the butterfly ----------
 // Two pairs of wings that fold toward the body as they beat (flap 0 open → 1 closed), a body
 // and two antennae, tilted by `ang`. Drawn with the same pencil as the figure.
-function butterfly(pos: P, flap: number, ang: number): string {
+export function butterfly(pos: P, flap: number, ang: number): string {
   const r = (x: number, y: number): P => [pos[0] + x * Math.cos(ang) - y * Math.sin(ang), pos[1] + x * Math.sin(ang) + y * Math.cos(ang)];
   const open = 1 - 0.78 * flap;
   const wing = (cx: number, cy: number, rx: number, ry: number) => {

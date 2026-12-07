@@ -46,3 +46,13 @@
 .line-story .lf-word { stroke: var(--lf-ink); stroke-width: 1.15; }
 .line-story .lf-pencil { stroke: var(--lf-ink); stroke-width: 1.4; }
 .line-story .lf-bfly { stroke: var(--lf-ink); stroke-width: 0.8; fill: var(--lf-paper); }
+
+/* the footer story: horse, the orange bot, the lasso, the count being carried */
+.foot-story { --lf-bot: #d97757; --lf-bot-ink: #a8492b; }
+.line-story .lf-horse { stroke: var(--lf-ink); stroke-width: 1; }
+.line-story .lf-horse.lf-fill { fill: var(--lf-paper); }
+.line-story .lf-bot { stroke: var(--lf-bot-ink); stroke-width: 0.9; fill: var(--lf-bot); }
+.line-story .lf-bot-line { stroke: var(--lf-bot-ink); stroke-width: 1.1; }
+.line-story .lf-bot-eye { stroke: var(--lf-paper); stroke-width: 1; fill: var(--lf-paper); }
+.line-story .lf-rope { stroke: var(--lf-ink); stroke-width: 0.8; }
+.foot-story .lf-carried { fill: var(--muted); font: 13px/1 var(--font-sans); font-variant-numeric: tabular-nums; }

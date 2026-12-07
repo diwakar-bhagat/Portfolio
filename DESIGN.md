@@ -90,6 +90,16 @@ A small pencil figure lives on the page (`src/components/line-figure/HeaderStory
 
 **Then, and on every later visit:** he is sitting there. His legs swing; his eyes follow your cursor; he blinks; every 9 to 17 seconds he leans back on his arms (he sits up if your cursor comes near). A few seconds after he settles, **a paper plane glides in** from the top right and lands on the line to his left. He watches it fly. A few seconds after that, **a butterfly** flutters in from the left, wanders in loops above the line, **lands on his head** for a few seconds and flutters off to the right; he watches it the whole time. It comes back about once a minute.
 
-**The footer** has a second, simpler figure on its hairline who pulls in the **visit count** the same way (the count comes from `/api/visits`, a Cloudflare Pages Function with one number in KV).
+**The footer: the cowboy story** (`src/components/line-figure/FooterStory.tsx`). The visit count sits at the right end of the footer hairline (it comes from `/api/visits`, a Cloudflare Pages Function with one number in KV). Once per browser session, when the footer row is fully on screen:
 
-**Manners.** He pauses when he is off screen or the tab is in the background, so nobody misses the story. With reduced motion turned on, he is simply sitting, the date and "New" already in place. Positions are measured from the real page (the header hairline, the date, the row), so he lands on the lines at every width. For testing, `#story-test` in the URL lets the story run in a throttled background tab.
+1. He climbs out of the footer line, just before the count, the same way as in the header.
+2. **A small orange bot** (an original robot drawn in a warm orange, not anyone's logo) pops up out of the line at the far right, runs to the count, **grabs it and runs off left** holding it over its head.
+3. **A horse gallops in** from the right and stops beside him. He hops on and they **chase the bot the whole length of the footer**, him swinging a lasso overhead.
+4. He **throws the lasso**: it arcs out and closes around the bot. A yank, the count **flies out of the bot's hands into his**, and he holds it up overhead.
+5. The horse turns and **rides back to the right, dragging the bot** on the rope.
+6. He lets go. The bot shakes off the loop, sulks, and **dives back into the line**.
+7. He hops down, **lowers the count back into its slot**, the horse trots off the right edge, and he sits beside the count, legs swinging.
+
+The count's text is never covered: whoever holds it keeps it above their head and inside the row.
+
+**Manners.** He pauses when he is off screen or the tab is in the background, so nobody misses the story. With reduced motion turned on, he is simply sitting, the date, "New" and the count already in place. Positions are measured from the real page (the header hairline, the date, the row), so he lands on the lines at every width. For testing, `#story-test` in the URL lets the story run in a throttled background tab.

@@ -1,7 +1,7 @@
 import { site, sections, type Row as RowData, type Section as SectionData } from "./data/site";
 import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
-import { LineFigure } from "./components/line-figure/LineFigure";
+import { FooterStory } from "./components/line-figure/FooterStory";
 import { HeaderStory } from "./components/line-figure/HeaderStory";
 import { useVisitTotal } from "./components/VisitorCount";
 
@@ -79,11 +79,10 @@ export default function App() {
       </div>
 
       <footer data-in style={{ ["--i" as string]: 4 + all.length * 2 }} className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
-        <div className="flex min-h-[1.4em] items-end justify-end border-b border-rule pb-2">
+        <div data-story="foot" className="relative flex min-h-[1.4em] items-end justify-end border-b border-rule pb-2">
           {visits && (
-            <LineFigure
+            <FooterStory
               text={`${visits.toLocaleString("en-US")} ${visits === 1 ? "visit" : "visits"}`}
-              storageKey="lf-visits"
               label={`${visits} visits, counted without cookies`}
             />
           )}
