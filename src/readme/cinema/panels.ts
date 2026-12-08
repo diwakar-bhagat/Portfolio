@@ -194,3 +194,10 @@ export function madeHeader(): string {
   return doc(W, H, panel(2, 2, W - 7, H - 7, 78) +
     `<text class="en" x="${(W - 4) / 2}" y="19" text-anchor="middle" style="font-size:12px;letter-spacing:.14em">COOKED STUFF</text><text class="ja" x="${(W - 4) / 2}" y="30" text-anchor="middle" style="font-size:8px">作ったもの</text>`, "Cooked stuff");
 }
+
+/** The small header over the direct links. */
+export function findHeader(): string {
+  const W = 200, H = 40;
+  return doc(W, H, panel(2, 2, W - 7, H - 7, 79) +
+    `<text class="en" x="${(W - 4) / 2}" y="19" text-anchor="middle" style="font-size:12px;letter-spacing:.14em">FIND ME</text><text class="ja" x="${(W - 4) / 2}" y="30" text-anchor="middle" style="font-size:8px">連絡先</text>`, "Find me");
+}

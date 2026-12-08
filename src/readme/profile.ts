@@ -78,6 +78,11 @@ export function profileReadme(): string {
 </picture></a>`;
   const slug = (en: string) => en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   // buttons, three to a row, centred: every row shares the same edges
+  const links = (list: [string, string, string][]) => {
+    const rows: string[] = [];
+    for (let i = 0; i < list.length; i += 4) rows.push(list.slice(i, i + 4).map(([en, , href]) => `<a href="${href}">${img(`chip-${slug(en)}.svg`, en, 128, 38)}</a>`).join(" "));
+    return `<p align="center">${rows.join("<br>")}</p>`;
+  };
   const buttons = (list: [string, string, string][]) => {
     const rows: string[] = [];
     for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3).map(([en, , href]) => `<a href="${href}">${img(`chip-${slug(en)}.svg`, en, 128, 38)}</a>`).join(" "));
@@ -106,9 +111,8 @@ ${rest.map(([id, h, alt]) => (id === "footer" ? snake + "\n\n" : "") + picture(i
 <p align="center">${img("made.svg", "Cooked stuff", 200, 40)}</p>
 <p align="center">${MADE_LINKS.map(([key, href, alt]) => `<a href="${href}">${img(`made-${key}.svg`, alt, 420, 80)}</a>`).join("<br>")}</p>
 
-${section("about", "He waves: nice to meet you!", ABOUT)}
-${section("work", "He points at his work pinned on the wall", WORK)}
-${section("connect", "He sends paper planes off: let's connect!", CONNECT)}
+<p align="center">${img("find.svg", "Find me", 200, 40)}</p>
+${links(LINKS)}
 
 <!-- The Secret Life of Diwakar Bhagat. Generated from github.com/diwakar-bhagat/Portfolio (src/readme). Edit there, not here. -->
 `;
@@ -125,6 +129,11 @@ const MADE_LINKS: [string, string, string][] = [
 /** Where each section's scene leads when clicked: about → LinkedIn, work → the portfolio. */
 const SCENE_LINK: Record<string, string> = { about: LINKEDIN, work: SITE, connect: "https://github.com/diwakar-bhagat" };
 const CARDS: [string, string, string][] = [["linkedin", LINKEDIN, "LinkedIn: Diwakar Bhagat"], ["github", "https://github.com/diwakar-bhagat", "GitHub: Diwakar Bhagat"], ["x", "https://x.com/Diwakarjiii", "X: Diwakar Bhagat"]];
+/** The direct links at the end of the README: English, Japanese, address. Four to a row. */
+export const LINKS: [string, string, string][] = [
+  ["LinkedIn", "リンクトイン", LINKEDIN], ["X", "エックス", "https://x.com/Diwakarjiii"], ["Reddit", "レディット", "https://www.reddit.com/user/D_SLimSHady/"], ["YouTube", "ユーチューブ", "https://www.youtube.com/@Dipu-2005"],
+  ["GitHub", "ギットハブ", "https://github.com/diwakar-bhagat"], ["Email", "メール", "mailto:diwakarbhagat.pro@gmail.com"], ["Website", "ウェブサイト", SITE], ["Resume", "履歴書", `${SITE}/resume.pdf`],
+];
 /** The buttons in each section: English, Japanese, address. */
 export const ABOUT: [string, string, string][] = [["About me", "自己紹介", LINKEDIN], ["Resume", "履歴書", `${SITE}/resume.pdf`], ["The film", "映画", `${SITE}/movie`]];
 export const WORK: [string, string, string][] = [["Portfolio", "ポートフォリオ", SITE], ["HireOX", "ハイヤーオックス", "https://hireox.in"], ["TruTrace", "トゥルートレース", "https://trutrace.pages.dev"], ["Insee", "インシー", "https://insee.in"],

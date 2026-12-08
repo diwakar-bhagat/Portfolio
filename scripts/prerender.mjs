@@ -104,7 +104,8 @@ for (const key of ["about", "work", "connect"]) {
   writeFileSync(new URL(`scene-${key}.svg`, readme), ssr.navScene(key));
 }
 const slug = (en) => en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-for (const [en, ja] of [...ssr.ABOUT, ...ssr.WORK, ...ssr.CONNECT]) writeFileSync(new URL(`chip-${slug(en)}.svg`, readme), ssr.navChip(en, ja));
+writeFileSync(new URL("find.svg", readme), ssr.findHeader());
+for (const [en, ja] of [...ssr.ABOUT, ...ssr.WORK, ...ssr.CONNECT, ...ssr.LINKS]) writeFileSync(new URL(`chip-${slug(en)}.svg`, readme), ssr.navChip(en, ja));
 for (const kind of ["linkedin", "github", "x"]) writeFileSync(new URL(`card-${kind}.svg`, readme), ssr.profileCard(kind));
 writeFileSync(new URL("made.svg", readme), ssr.madeHeader());
 for (const key of ["hireox", "trutrace", "insee", "pinelabs", "film"]) writeFileSync(new URL(`made-${key}.svg`, readme), ssr.madeCard(key));

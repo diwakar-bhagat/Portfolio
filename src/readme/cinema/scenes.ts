@@ -1,10 +1,10 @@
 // The four scenes of 鉛筆劇場 (Pencil Theatre), as written in drafts/readme-cinema.md.
 // Each beat follows the screenplay: anticipation before the lead action, an impact frame, then
 // follow-through. Times are in ms; positions in scene units (the site's px) unless marked panel px.
-import { type J, type P, crouchPose, ease, mix, standPose } from "../../components/line-figure/HeaderStory";
+import { type J, type P, crouchPose, ease, mix, setSeed, standPose } from "../../components/line-figure/HeaderStory";
 import { pStand, pHang, mixPanda } from "../panda";
 import {
-  type Lang, type Theme, PAL, tr, armour, botSvg, bubble, burst, cinema, cloak, coat, ellipse, flash, gun, hat, headband, hero, inset, ironMask, katana,
+  type Lang, type Theme, PAL, tr, r1, armour, botSvg, bubble, burst, cinema, cloak, coat, ellipse, flash, gun, hat, headband, hero, inset, ironMask, katana,
   lerp, loop, pandaSvg, poncho, pth, ropeGear, scabbard, scribble, sfx, streaks, toPanel, topknot, tumbleweed,
 } from "./kit";
 import { cup as cupParts } from "../panda";
@@ -42,15 +42,42 @@ function leanPose(a: number): J {
 export function sceneWestern(theme: Theme, ln: Lang = "ja"): string {
   const W = 830, H = 220, lineY = 190, S = 2.8, CX = 205, px = toPanel(W, lineY, S, CX);
   const hx = 100, bx = 312;
-  const backdrop = `<g class="mv" style="animation:drift 30s ease-in-out infinite alternate">` +
-    // a mesa on the horizon, a water tower, a saloon front with a blank sign
-    pth(scribble([[0, 150], [120, 150], [150, 120], [260, 118], [285, 150], [830, 152]], 0.6, 4), "fa") +
-    pth(scribble([[90, 190], [92, 120], [128, 120], [130, 190]], 0.5, 3) + scribble([[84, 120], [110, 98], [136, 120]], 0.5, 2) + scribble([[95, 150], [125, 160]], 0.4, 2), "so") +
-    pth(scribble([[560, 190], [560, 92], [640, 92], [640, 70], [720, 70], [720, 92], [800, 92], [800, 190]], 0.5, 4) +
-      scribble([[650, 78], [710, 78], [710, 90], [650, 90], [650, 78]], 0.4, 2) + scribble([[660, 190], [660, 140], [700, 140], [700, 190]], 0.4, 2) +
-      scribble([[580, 110], [620, 110], [620, 135], [580, 135], [580, 110]], 0.4, 2) + scribble([[740, 110], [780, 110], [780, 135], [740, 135], [740, 110]], 0.4, 2), "so") +
-    pth(scribble([[470, 190], [470, 150], [471, 140]], 0.4, 3) + scribble([[470, 165], [458, 160], [458, 148]], 0.4, 2) + scribble([[470, 158], [482, 152], [482, 142]], 0.4, 2), "so") + `</g>`;
-  const front = [0, 1, 2, 3].map((i) => `<g class="mv" style="animation:wind ${4 + i}s linear ${-i * 1.3}s infinite">${pth(scribble([[500 + i * 60, 60 + i * 28], [560 + i * 60, 60 + i * 28 - 2]], 0.5, 3), "sp")}</g>`).join("");
+  const P = PAL[theme];
+  const town = theme === "dark" ? { sky: "#1d1a16", sun: "#3a3226", wood: "#26221d", woodDark: "#1a1714", glare: "#4a3f2c" } : { sky: "#f7f0e3", sun: "#fff6dc", wood: "#efe4d2", woodDark: "#e2d3bc", glare: "#fffaf0" };
+  setSeed(1849);
+  const box = (x0: number, y0: number, x1: number, y1: number, fill: string, cls = "so") =>
+    `<path d="${r1(scribble([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], 0.5, 3))}" style="fill:${fill};stroke-width:1" class="${cls}"/>`;
+  const planks = (x0: number, x1: number, y0: number, y1: number, gap = 7) => pth(Array.from({ length: Math.floor((y1 - y0) / gap) }, (_, i) => scribble([[x0 + 2, y0 + (i + 1) * gap], [x1 - 2, y0 + (i + 1) * gap + (i % 2 ? 0.6 : -0.4)]], 0.35, 3)).join(""), "fa");
+  const boarded = (x: number, y: number, w: number, h: number) => box(x, y, x + w, y + h, town.woodDark) + pth(scribble([[x - 3, y + 4], [x + w + 3, y + h - 4]], 0.3, 2) + scribble([[x - 3, y + h - 5], [x + w + 3, y + 5]], 0.3, 2), "so");
+  // far: the mesa and a small church down the end of the street (its bell rings in the frames)
+  const far = pth(scribble([[0, 150], [120, 150], [150, 122], [262, 120], [288, 150], [830, 152]], 0.6, 4), "fa") +
+    box(404, 128, 436, 172, town.wood) + `<path d="${r1(scribble([[400, 128], [420, 104], [440, 128]], 0.4, 2))}" class="so" style="fill:${town.woodDark}"/>` + pth(scribble([[420, 104], [420, 94]], 0.2, 1) + scribble([[415, 98], [425, 98]], 0.2, 1), "so") +
+    box(412, 150, 428, 172, town.woodDark);
+  // left: a general store and a bank, peeling, boarded up
+  const left = box(-6, 96, 120, 190, town.wood) + box(-6, 84, 92, 96, town.wood) + planks(-6, 120, 96, 190) + boarded(14, 116, 30, 26) + boarded(64, 116, 30, 26) +
+    box(126, 110, 236, 190, town.wood) + box(140, 98, 222, 110, town.wood) + planks(126, 236, 110, 190, 8) + boarded(144, 128, 26, 24) + boarded(190, 128, 26, 24) +
+    `<rect x="-6" y="150" width="244" height="6" style="fill:${P.ink};opacity:.12"/>` + pth(scribble([[-6, 150], [238, 150]], 0.3, 4) + [20, 80, 130, 200].map((x) => scribble([[x, 150], [x, 190]], 0.25, 2)).join(""), "so") +
+    pth(scribble([[30, 102], [26, 110], [36, 112]], 0.3, 2) + scribble([[170, 160], [176, 170]], 0.3, 1), "fa"); // peeling paint
+  // right: the saloon, batwing doors, a false front with a blank board
+  const saloon = box(560, 92, 830, 190, town.wood) + box(620, 66, 760, 92, town.wood) + planks(560, 830, 92, 190, 8) +
+    box(656, 72, 724, 88, town.woodDark) + box(580, 112, 620, 138, town.woodDark) + box(760, 112, 800, 138, town.woodDark) +
+    `<path d="${r1(scribble([[668, 150], [688, 150], [690, 176], [668, 176], [668, 150]], 0.3, 2) + scribble([[692, 150], [712, 150], [712, 176], [690, 176]], 0.3, 2))}" class="so" style="fill:${town.woodDark}"/>` +
+    `<rect x="560" y="142" width="270" height="6" style="fill:${P.ink};opacity:.12"/>` + pth(scribble([[556, 142], [830, 142]], 0.3, 4) + [568, 640, 740, 820].map((x) => scribble([[x, 142], [x, 190]], 0.25, 2)).join(""), "so");
+  // the rusted sign over the porch, creaking on its chains
+  const sign = `<style>@keyframes creak{0%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}100%{transform:rotate(-4deg)}}</style>` +
+    `<g class="mv" style="transform-origin:526px 112px;animation:creak 3.4s ease-in-out infinite">${pth(scribble([[514, 112], [514, 124]], 0.1, 1) + scribble([[538, 112], [538, 124]], 0.1, 1), "so")}${box(504, 124, 548, 140, town.woodDark)}${pth(scribble([[510, 132], [520, 130]], 0.2, 1) + scribble([[530, 134], [540, 131]], 0.2, 1), "fa")}</g>` +
+    pth(scribble([[500, 112], [560, 112]], 0.2, 3), "so");
+  // the ground: cracked dirt, a road running into the distance
+  const ground = pth([[40, 198, 70, 206], [150, 202, 190, 214], [260, 196, 300, 208], [420, 204, 470, 196], [600, 200, 640, 214], [720, 196, 770, 206]].map(([x0, y0, x1, y1]) =>
+    scribble([[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 + 3], [x1, y1]], 0.5, 2) + scribble([[(x0 + x1) / 2, (y0 + y1) / 2 + 3], [(x0 + x1) / 2 + 6, y1 + 6]], 0.3, 1)).join(""), "fa");
+  // the sun, white-hot, and heat rising off the street
+  const sun = `<circle cx="760" cy="34" r="40" style="fill:${town.glare};opacity:.8"/><circle cx="760" cy="34" r="22" style="fill:${town.sun};stroke:${P.ink};stroke-opacity:.25"/>`;
+  const shimmer = `<style>@keyframes heat{0%,100%{transform:translateX(0) skewX(0deg)}50%{transform:translateX(-6px) skewX(4deg)}}</style>` +
+    [0, 1, 2].map((i) => `<g class="mv" style="opacity:.35;animation:heat ${1.6 + i * 0.5}s ease-in-out ${-i * 0.4}s infinite">${pth(Array.from({ length: 9 }, (_, k) => scribble([[k * 96 + i * 30, 176 - i * 5], [k * 96 + 18 + i * 30, 174 - i * 5], [k * 96 + 36 + i * 30, 177 - i * 5]], 0.2, 2)).join(""), "fa")}</g>`).join("");
+  const backdrop = `<rect x="0" y="0" width="${W}" height="${H}" style="fill:${town.sky}"/>` + sun +
+    `<g class="mv" style="animation:drift 40s ease-in-out infinite alternate">${far}</g>` + left + saloon + sign + ground + shimmer;
+  const dust = Array.from({ length: 14 }, (_, i) => `<g class="mv" style="animation:wind ${5 + (i % 5)}s linear ${-i * 0.7}s infinite"><circle cx="${520 + (i * 37) % 300}" cy="${120 + (i * 23) % 80}" r="${0.8 + (i % 3) * 0.5}" style="fill:${P.ink};opacity:.3"/></g>`).join("");
+  const front = dust + [0, 1, 2, 3].map((i) => `<g class="mv" style="animation:wind ${4 + i}s linear ${-i * 1.3}s infinite">${pth(scribble([[500 + i * 60, 60 + i * 28], [560 + i * 60, 60 + i * 28 - 2]], 0.5, 3), "sp")}</g>`).join("");
 
   const frame = (t: number) => {
     let sc = "", ov = "";
@@ -99,12 +126,20 @@ export function sceneWestern(theme: Theme, ln: Lang = "ja"): string {
     // --- the hands over the holsters
     if (on(t, 4200, 5000)) {
       const tw = on(t, 4580, 4700) ? -3 : 0;
+      const sweep = ease(seg(t, 4250, 4520)), drip = seg(t, 4380, 4760);
+      const ponchoEdge = pth(scribble([[22 + sweep * 50, 8], [70 + sweep * 50, 8], [64 + sweep * 50, 66], [18 + sweep * 50, 66], [22 + sweep * 50, 8]], 0.4, 2), "kf") + pth(scribble([[28 + sweep * 50, 40], [66 + sweep * 50, 40]], 0.3, 2), "acl");
+      const oil = drip < 1 ? `<ellipse cx="214" cy="${(36 + drip * drip * 30).toFixed(1)}" rx="1.8" ry="${(2.2 + drip * 1.2).toFixed(1)}" style="fill:${P.accInk}"/>` : `<ellipse cx="214" cy="66" rx="4" ry="1" style="fill:${P.accInk};opacity:.7"/>`;
       const inner = pth(scribble([[30, 62], [36, 40], [58, 40], [62, 62]], 0.4, 2), "kk") + // holster
         pth(scribble([[38, 30], [42, 18 + tw]], 0.3, 2) + scribble([[46, 30], [48, 16]], 0.3, 2) + scribble([[54, 30], [54, 18]], 0.3, 2) + scribble([[34, 30], [60, 30]], 0.3, 2), "k3") +
         pth(scribble([[200, 62], [204, 44], [222, 44], [226, 62]], 0.4, 2), "kk") + pth(scribble([[204, 32], [224, 32], [224, 20], [204, 20], [204, 32]], 0.3, 2), "ac") +
-        pth(scribble([[150, 4], [150, 66]], 0.4, 2), "k2");
+        pth(scribble([[150, 4], [150, 66]], 0.4, 2), "k2") + ponchoEdge + oil;
       ov += inset(265, 16, 300, 70, inner, seg(t, 4200, 4320));
     }
+    // --- the church bell down the street tolls once, then the draw
+    { const k = seg(t, 4600, 5200), swing = Math.sin(k * Math.PI * 3) * 0.5 * (1 - k);
+      const bell = `<g transform="rotate(${(swing * 57).toFixed(1)} 420 112)"><path d="M414 112 Q414 106 420 106 Q426 106 426 112 L428 120 L412 120 Z" style="fill:${P.ink};opacity:.75"/></g>`;
+      ov += bell; }
+    if (on(t, 4640, 5000)) ov += sfx([470, 96], "ゴーン", seg(t, 4640, 4760), 4, true, "CLANG");
     // --- the draw: impact frame
     if (on(t, 5000, 5250)) ov += flash(W, H, lerp(0.95, 0.4, seg(t, 5000, 5250))) + burst([415, 120], 60, 520, 44);
     if (on(t, 5000, 6200)) ov += sfx([415, 92], "バン！", seg(t, 5000, 5150), -10, false, "BANG");
@@ -112,7 +147,7 @@ export function sceneWestern(theme: Theme, ln: Lang = "ja"): string {
     return { scene: sc, over: ov };
   };
   return cinema({ theme, lang: ln, tc: 12800, turn: true, W, H, lineY, S, cx: CX, action: 7300, hold: 2600, frame, backdrop, front,
-    label: "A pencil-drawn western standoff: a tumbleweed rolls between a cowboy and an orange robot, they draw, the robot's hat flies off." });
+    label: "High noon on a ghost-town street: heat shimmer, boarded storefronts, a creaking saloon sign. A tumbleweed rolls between a cowboy and an orange robot; a church bell tolls once; they draw; the robot's hat flies off." });
 }
 
 // =========================================================================================
