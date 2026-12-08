@@ -10,17 +10,17 @@ const SITE = "https://diwakarbhagat.com";
 const REPO = "https://github.com/diwakar-bhagat/diwakar-bhagat";
 // page id, height, alt text — in reading order
 const ORDER: [string, number, string][] = [
-  ["header", FRAME_H, "Diwakar Bhagat, hand-lettered in pencil, with a small sketched man sitting on the B"],
-  ["cold", FRAME_H, "He kneels in tall grass under a huge sky, a panda's paw on his shoulder"],
-  ["title", FRAME_H, "The Secret Life of Diwakar Bhagat. 72 hours earlier"],
-  ["ch1", FRAME_H, "Chapter 1, Showdown at noon: a standoff with an orange robot; another robot runs off with his pencil"],
-  ["ch2", FRAME_H, "Chapter 2, Bullet time: he bends back as slow bullets pass; an agent drops a cherry petal"],
-  ["ch3", FRAME_H, "Chapter 3, The duel: a katana duel with a panda samurai under a cherry branch"],
-  ["sea", FRAME_H, "Dusk: he sits alone on a rock by the sea"],
+  ["header", FRAME_H, "Diwakar Bhagat, AI engineer in New Delhi: his name hand-lettered in pencil, a small sketched man sitting on the B, a katana in the line, cherry petals blowing"],
+  ["cold", FRAME_H, "Cold open, a thunderstorm: he kneels in the rain and wishes he were stronger; a subtitle answers, I can fix you"],
+  ["title", FRAME_H, "Title card: The Secret Life of Diwakar Bhagat, a Diwakar Bhagat production. 72 hours earlier"],
+  ["ch1", FRAME_H, "Chapter 1, Showdown at noon: a ghost town, a church bell, a standoff with an orange robot while another runs off with his pencil"],
+  ["ch2", FRAME_H, "Chapter 2, Bullet time: a rooftop under a green storm sky; he bends back as slow bullets pass and one shatters a concrete pillar"],
+  ["ch3", FRAME_H, "Chapter 3, The duel: a shoreline at dawn, his wooden oar against a panda samurai's katana; the reeds fall where the blade went"],
+  ["sea", FRAME_H, "A wind-swept sea cliff: the gang comes at him with axes and swords, and he shows open, empty hands"],
   ["ch4", FRAME_H, "Chapter 4, The battle of steel: beam against beam with Iron Mask, who is erasing the line"],
   ["face", FRAME_H, "The iron mask cracks: under it is his own face, half in shadow"],
-  ["answer", FRAME_H, "He gives his shadow self the pencil; the line redraws itself; a panda brings tea"],
-  ["credits", FRAME_H, "Credits: Diwakar Bhagat bows, Claude sensei bows"],
+  ["answer", FRAME_H, "An anime impact frame: he and his shadow self hold the pencil, a giant red kanji for draw, a white flash redraws the line; then a panda brings tea"],
+  ["credits", FRAME_H, "Credits: Diwakar Bhagat bows, Claude sensei bows, then Mr Mac, the panda, Rope, Iron Mask and the gang"],
   ["footer", FRAME_H, "After the credits: iron horns push up through the line again. To be continued"],
 ];
 export const PAGES = ORDER.map(([id]) => id);
