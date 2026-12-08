@@ -156,3 +156,41 @@ export function profileCard(kind: Card): string {
     `<text x="52" y="64" style="font:700 8.5px ${JP};fill:${c.ink}">${esc(i.stat ?? i.line)}</text>` + btn,
     `${i.site}: Diwakar Bhagat, ${i.handle}`);
 }
+
+// ---------- cooked stuff: what he made, as cards in the same style as the profile cards ----------
+// Wide and short (420 x 80), stacked in one column: they read like a list and never wrap unevenly.
+export type Made = "hireox" | "trutrace" | "insee" | "pinelabs" | "film";
+export const MADE_W = 420, MADE_H = 80;
+const MADE: Record<Made, { name: string; ja: string; line: string; proof: string; cta: string }> = {
+  hireox: { name: "HireOX", ja: "ハイヤーオックス", line: "AI mock interviews with scored answers", proof: "~10 paying users", cta: "Open" },
+  trutrace: { name: "TruTrace", ja: "トゥルートレース", line: "Checks LLM answers against their sources", proof: "55/70 correct", cta: "Open" },
+  insee: { name: "Insee", ja: "インシー", line: "Scribes for visually impaired students", proof: "in progress", cta: "Open" },
+  pinelabs: { name: "Pine Labs × Odoo", ja: "パインラボ", line: "Card and QR payments live on Odoo 19 POS", proof: "150–200 bills / store / day", cta: "Read" },
+  film: { name: "The Secret Life", ja: "映画", line: "A hand-drawn manga film on my GitHub", proof: "12 pages, English + 日本語", cta: "Watch" },
+};
+/** A small pencil icon for each thing (drawn on a 48 x 48 grid). */
+function madeIcon(key: Made): string {
+  const sq = (x0: number, y0: number, x1: number, y1: number) => scribble([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], 0.25, 3);
+  if (key === "hireox") return pth(sq(8, 6, 40, 42), "kf") + pth(scribble([[14, 14], [34, 14]], 0.2, 2) + scribble([[14, 20], [30, 20]], 0.2, 2), "k2") + pth(scribble([[15, 31], [20, 36], [33, 25]], 0.2, 2), "beamB");
+  if (key === "trutrace") return pth(scribble([[8, 10], [30, 10]], 0.2, 2) + scribble([[8, 17], [26, 17]], 0.2, 2) + scribble([[8, 24], [22, 24]], 0.2, 2), "k2") + pth(loop([30, 28], 8, 0.2), "kf") + pth(scribble([[36, 34], [42, 41]], 0.2, 2), "k3");
+  if (key === "insee") return pth(scribble([[4, 24], [14, 14], [24, 11], [34, 14], [44, 24], [34, 34], [24, 37], [14, 34], [4, 24]], 0.25, 2), "kf") + pth(loop([24, 24], 7, 0.15), "kf") + pth(loop([24, 24], 3, 0.06), "kk");
+  if (key === "pinelabs") return pth(sq(12, 4, 36, 44), "kf") + pth(sq(16, 9, 32, 20), "kk") + pth([0, 1, 2].map((r) => [0, 1, 2].map((cc) => loop([18 + cc * 6, 27 + r * 5.5], 1.3, 0.04)).join("")).join(""), "kk");
+  return pth(sq(4, 10, 44, 38), "kf") + pth([8, 16, 24, 32, 40].map((x) => scribble([[x - 2, 13], [x + 1, 13]], 0.1, 1) + scribble([[x - 2, 35], [x + 1, 35]], 0.1, 1)).join(""), "k2") + pth(scribble([[19, 18], [30, 24], [19, 30], [19, 18]], 0.15, 2), "kk");
+}
+export function madeCard(key: Made): string {
+  const W = MADE_W, H = MADE_H, m = MADE[key];
+  setSeed(seedOf(key) + 29);
+  const bar = `<rect x="2" y="2" width="${W - 7}" height="20" style="fill:${c.ink}"/><text x="10" y="16" style="font:900 11px ${JP};fill:${c.paper};letter-spacing:.04em">${esc(m.name)}</text>` +
+    `<text x="${W - 12}" y="16" text-anchor="end" style="font:700 8px ${JP};fill:${c.paper};opacity:.8;letter-spacing:.1em">${esc(m.ja)}</text>`;
+  const btnW = 54, btnX = W - btnW - 16, btnY = 40;
+  const btn = `<rect x="${btnX + 2}" y="${btnY + 2}" width="${btnW}" height="18" style="fill:${c.ink}"/><rect x="${btnX}" y="${btnY}" width="${btnW}" height="18" style="fill:${c.paper};stroke:${c.ink};stroke-width:1.4"/>` +
+    `<text x="${btnX + btnW / 2}" y="${btnY + 12.5}" text-anchor="middle" style="font:900 9.5px ${JP};fill:${c.ink}">${esc(m.cta)}</text>`;
+  return doc(W, H, panel(2, 2, W - 7, H - 7, seedOf(key)) + bar + `<g transform="translate(12 25) scale(.98)">${madeIcon(key)}</g>` +
+    `<text x="68" y="42" style="font:700 11px ${JP};fill:${c.ink}">${esc(m.line)}</text>` +
+    `<text x="68" y="58" style="font:900 10px ${JP};fill:${c.acc}">${esc(m.proof)}</text>` + btn, `${m.name}: ${m.line} (${m.proof})`);
+}
+export function madeHeader(): string {
+  const W = 200, H = 40;
+  return doc(W, H, panel(2, 2, W - 7, H - 7, 78) +
+    `<text class="en" x="${(W - 4) / 2}" y="19" text-anchor="middle" style="font-size:12px;letter-spacing:.14em">COOKED STUFF</text><text class="ja" x="${(W - 4) / 2}" y="30" text-anchor="middle" style="font-size:8px">作ったもの</text>`, "Cooked stuff");
+}

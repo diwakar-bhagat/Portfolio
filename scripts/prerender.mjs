@@ -106,10 +106,13 @@ for (const key of ["about", "work", "connect"]) {
 const slug = (en) => en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 for (const [en, ja] of [...ssr.ABOUT, ...ssr.WORK, ...ssr.CONNECT]) writeFileSync(new URL(`chip-${slug(en)}.svg`, readme), ssr.navChip(en, ja));
 for (const kind of ["linkedin", "github", "x"]) writeFileSync(new URL(`card-${kind}.svg`, readme), ssr.profileCard(kind));
-writeFileSync(new URL("cooked.svg", readme), ssr.cookedHeader());
-for (const key of ["americano", "claude", "llm", "hireox", "insee"]) writeFileSync(new URL(`cooked-${key}.svg`, readme), ssr.cooked(key));
+writeFileSync(new URL("made.svg", readme), ssr.madeHeader());
+for (const key of ["hireox", "trutrace", "insee", "pinelabs", "film"]) writeFileSync(new URL(`made-${key}.svg`, readme), ssr.madeCard(key));
 // the garden: the real contribution calendar, watered by the panda (replaces the snake)
-for (const theme of ["light", "dark"]) writeFileSync(new URL(`garden-${theme}.svg`, readme), ssr.renderGarden(theme, ssr.contribs));
+for (const theme of ["light", "dark"]) {
+  writeFileSync(new URL(`garden-${theme}.svg`, readme), ssr.renderGarden(theme, ssr.contribs));
+  writeFileSync(new URL(`snake-${theme}.svg`, readme), ssr.renderSnake(theme, ssr.contribs)); // the snake, no GitHub Action needed
+}
 writeFileSync(new URL("README.md", readme), ssr.profileReadme());
 
 // every README image must be well-formed XML: GitHub shows a broken image for a single stray quote

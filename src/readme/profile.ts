@@ -93,16 +93,18 @@ ${buttons(list)}
 </details></div>`;
   // shown at 124 x 147 (drawn at 148 x 176, so they stay crisp): five fit on one row even in a narrow column
   // connect: profile cards that open each profile (an embed cannot run in a README; these show what one would)
-  const cards = () => `<p align="center">${CARDS.map(([kind, href, alt]) => `<a href="${href}">${img(`card-${kind}.svg`, alt, 216, 104)}</a>`).join(" ")}</p>`;
+  const cards = () => `<p align="center">${CARDS.map(([kind, href, alt]) => `<a href="${href}">${img(`card-${kind}.svg`, alt, 216, 104)}</a>`).join("<br>")}</p>`; // stacked: they never wrap unevenly
   const cook = (key: string, alt: string, href: string) => `<a href="${href}">${img(`cooked-${key}.svg`, alt, 100, 118)}</a>`;
   const [head, ...rest] = ORDER;
   const garden = picture("garden", 167, "A panda waters a garden grown from a year of GitHub contributions, then falls asleep", "https://github.com/diwakar-bhagat");
+  // the contribution snake, drawn by the site's build from the real calendar (src/readme/snake.ts)
+  const snake = picture("snake", 133, "An orange snake eats its way through a year of GitHub contributions", "https://github.com/diwakar-bhagat");
   return `${picture(head[0], head[1], head[2])}
 
-${rest.map(([id, h, alt]) => (id === "footer" ? garden + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
+${rest.map(([id, h, alt]) => (id === "footer" ? garden + "\n\n" + snake + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
 
-<p align="center">${img("cooked.svg", "Cooked by", 180, 40)}</p>
-<p align="center">${cook("americano", "Americano", SITE)} ${cook("claude", "Claude", "https://claude.ai")} ${cook("llm", "An LLM", SITE)} ${cook("hireox", "HireOX", "https://hireox.in")} ${cook("insee", "Insee", "https://insee.in")}</p>
+<p align="center">${img("made.svg", "Cooked stuff", 200, 40)}</p>
+<p align="center">${MADE_LINKS.map(([key, href, alt]) => `<a href="${href}">${img(`made-${key}.svg`, alt, 420, 80)}</a>`).join("<br>")}</p>
 
 ${section("about", "He waves: nice to meet you!", ABOUT)}
 ${section("work", "He points at his work pinned on the wall", WORK)}
@@ -112,6 +114,14 @@ ${section("connect", "He sends paper planes off: let's connect!", CONNECT)}
 `;
 }
 const LINKEDIN = "https://www.linkedin.com/in/diwakarbhagat";
+/** Cooked stuff: what he made, in reading order, each card opening the thing itself. */
+const MADE_LINKS: [string, string, string][] = [
+  ["hireox", "https://hireox.in", "HireOX: AI mock interviews with scored answers, about 10 paying users"],
+  ["trutrace", "https://trutrace.pages.dev", "TruTrace: checks LLM answers against their sources, 55 of 70 correct"],
+  ["insee", "https://insee.in", "Insee: verified scribes for visually impaired exam candidates"],
+  ["pinelabs", `${SITE}/work/pine-labs-odoo`, "Pine Labs on Odoo 19 POS: payments live, 150 to 200 bills per store per day"],
+  ["film", `${SITE}/movie`, "The Secret Life of Diwakar Bhagat: a hand-drawn manga film"],
+];
 /** Where each section's scene leads when clicked: about → LinkedIn, work → the portfolio. */
 const SCENE_LINK: Record<string, string> = { about: LINKEDIN, work: SITE, connect: "https://github.com/diwakar-bhagat" };
 const CARDS: [string, string, string][] = [["linkedin", LINKEDIN, "LinkedIn: Diwakar Bhagat"], ["github", "https://github.com/diwakar-bhagat", "GitHub: Diwakar Bhagat"], ["x", "https://x.com/Diwakarjiii", "X: Diwakar Bhagat"]];
