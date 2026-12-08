@@ -101,7 +101,7 @@ ${buttons(list)}
   const snake = picture("snake", 133, "An orange snake eats its way through a year of GitHub contributions", "https://github.com/diwakar-bhagat");
   return `${picture(head[0], head[1], head[2])}
 
-${rest.map(([id, h, alt]) => (id === "footer" ? garden + "\n\n" + snake + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
+${rest.map(([id, h, alt]) => (id === "footer" ? snake + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
 
 <p align="center">${img("made.svg", "Cooked stuff", 200, 40)}</p>
 <p align="center">${MADE_LINKS.map(([key, href, alt]) => `<a href="${href}">${img(`made-${key}.svg`, alt, 420, 80)}</a>`).join("<br>")}</p>
