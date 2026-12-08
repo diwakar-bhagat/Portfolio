@@ -105,7 +105,16 @@ for (const key of ["about", "work", "connect"]) {
   writeFileSync(new URL(`nav-${key}.svg`, readme), label);
   writeFileSync(new URL(`nav-${key}-scene.svg`, readme), ssr.navScene(key));
 }
-for (const kind of ["in", "x", "gh", "site", "film", "case"]) writeFileSync(new URL(`icon-${kind}.svg`, readme), ssr.navIcon(kind));
+// the chalk link buttons under each scene
+for (const [word] of [...ssr.ABOUT, ...ssr.WORK, ...ssr.CONNECT]) {
+  const chip = ssr.navChip(word);
+  ssr.CHIP_W[word] = Number(/width="(\d+)"/.exec(chip)[1]);
+  writeFileSync(new URL(`chip-${word.replace(/ /g, "-")}.svg`, readme), chip);
+}
+writeFileSync(new URL("fuel.svg", readme), ssr.fuelHeader());
+for (const key of ["americano", "claude", "llm", "hireox", "insee"]) writeFileSync(new URL(`fuel-${key}.svg`, readme), ssr.fuelTile(key));
+// the garden: the real contribution calendar, watered by the panda (replaces the snake)
+for (const theme of ["light", "dark"]) writeFileSync(new URL(`garden-${theme}.svg`, readme), ssr.renderGarden(theme, ssr.contribs));
 writeFileSync(new URL("README.md", readme), ssr.profileReadme());
 
 // every README image must be well-formed XML: GitHub shows a broken image for a single stray quote

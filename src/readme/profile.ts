@@ -83,18 +83,32 @@ export function profileReadme(): string {
 ${img(`nav-${key}-scene.svg`, alt, 830, 280)}
 ${extra}
 </details>`;
-  const link = (href: string, file: string, alt: string) => `<a href="${href}">${img(file, alt, 64, 64)}</a>`;
+  const link = (href: string, file: string, alt: string, size = 64) => `<a href="${href}">${img(file, alt, size, size)}</a>`;
+  // the garden: a year of commits, grown and watered by the panda (after the credits, before the cliffhanger)
+  const garden = picture("garden", 167, "A panda waters a garden grown from a year of GitHub contributions, then falls asleep", "https://github.com/diwakar-bhagat");
+  const chips = (list: [string, string][]) => `<p>${list.map(([word, href]) => `<a href="${href}">${img(`chip-${word.replace(/ /g, "-")}.svg`, word, CHIP_W[word] ?? 120, 52)}</a>`).join(" ")}</p>`;
   const [head, ...rest] = ORDER;
   return `${picture(head[0], head[1], head[2])}
 
-${nav("about", NAV_W.about, "about: the sketch man waves, sparkles around him", `<p>${link(SITE, "icon-site.svg", "diwakarbhagat.com")}</p>`)}
-${nav("work", NAV_W.work, "work: the sketch man's portrait taped up, a cursor clicking it", `<p>${link(`${SITE}/movie`, "icon-film.svg", "The Secret Life of Diwakar Bhagat")} ${link(`${SITE}/work/pine-labs-odoo`, "icon-case.svg", "Case studies")}</p>`)}
-${nav("connect", NAV_W.connect, "connect: LinkedIn, X and GitHub pop up beside the sketch man", `<p>${link("https://www.linkedin.com/in/diwakarbhagat", "icon-in.svg", "LinkedIn")} ${link("https://x.com/Diwakarjiii", "icon-x.svg", "X")} ${link("https://github.com/diwakar-bhagat", "icon-gh.svg", "GitHub")} ${link(SITE, "icon-site.svg", "diwakarbhagat.com")}</p>`)}
+${nav("about", NAV_W.about, "about: the sketch man waves, sparkles around him", chips(ABOUT))}
+${nav("work", NAV_W.work, "work: the sketch man's portrait taped up, a cursor clicking it", chips(WORK))}
+${nav("connect", NAV_W.connect, "connect: LinkedIn, X and GitHub pop up beside the sketch man", chips(CONNECT))}
 
-${rest.map(([id, h, alt]) => picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
+<p align="center">${img("fuel.svg", "fuelled by", 830, 58)}</p>
+<p align="center">${link(SITE, "fuel-americano.svg", "americano", 160)} ${link("https://claude.ai", "fuel-claude.svg", "claude", 160)} ${link(SITE, "fuel-llm.svg", "llm", 160)} ${link("https://hireox.in", "fuel-hireox.svg", "hireox", 160)} ${link("https://insee.in", "fuel-insee.svg", "insee", 160)}</p>
+
+${rest.map(([id, h, alt]) => (id === "footer" ? garden + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
 
 <!-- The Secret Life of Diwakar Bhagat. Generated from github.com/diwakar-bhagat/Portfolio (src/readme). Edit there, not here. -->
 `;
 }
+/** The links under each scene (word, address). */
+export const ABOUT: [string, string][] = [["about me", SITE], ["resume", `${SITE}/resume.pdf`], ["the film", `${SITE}/movie`]];
+export const WORK: [string, string][] = [["hireox", "https://hireox.in"], ["trutrace", "https://trutrace.pages.dev"], ["insee", "https://insee.in"],
+  ["pine labs", `${SITE}/work/pine-labs-odoo`], ["zenzebra", "https://zenzebra.in"], ["the film", `${SITE}/movie`]];
+export const CONNECT: [string, string][] = [["linkedin", "https://www.linkedin.com/in/diwakarbhagat"], ["x", "https://x.com/Diwakarjiii"], ["github", "https://github.com/diwakar-bhagat"],
+  ["reddit", "https://www.reddit.com/user/D_SLimSHady/"], ["email", "mailto:diwakarbhagat.pro@gmail.com"], ["website", SITE]];
+/** Chip widths, filled in by the build (each chip is as wide as its word). */
+export const CHIP_W: Record<string, number> = {};
 /** Label widths (the nav label images are as wide as their word). */
 export const NAV_W: Record<string, number> = { about: 0, work: 0, connect: 0 };

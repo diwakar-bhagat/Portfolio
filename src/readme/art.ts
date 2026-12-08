@@ -41,7 +41,7 @@ function css(c: Record<string, string>) {
 .pp{stroke:${c.ink};stroke-width:.8;fill:${c.ink}}.py{stroke:${c.paper};stroke-width:.7;fill:${c.paper}}.pm{stroke:${c.ink};stroke-width:.6}
 .cu{stroke:${c.ink};stroke-width:.9;fill:${c.paper}}.cs{stroke:${c.ink};stroke-width:.5;opacity:.55}
 .sk{stroke:${c.sky};stroke-width:1}.sf{stroke:${c.skyFar};stroke-width:1}.kt{stroke:${c.ink};stroke-width:.8;fill:${c.kite}}.ks{stroke:${c.sky};stroke-width:.6}
-.soil{stroke:${c.soil};stroke-width:1.2}.lf{stroke:${c.leaf};stroke-width:1.1}.lff{stroke:${c.leaf};stroke-width:.8;fill:${c.leaf};fill-opacity:.35}
+.soil{stroke:${c.soil};stroke-width:1.2}.lf{stroke:${c.leaf};stroke-width:1.6}.lff{stroke:${c.leaf};stroke-width:1;fill:${c.leaf};fill-opacity:.55}
 .bl{stroke:${c.ink};stroke-width:.6;fill:${c.bloom}}.wt{stroke:${c.water};stroke-width:1.1}.can{stroke:${c.ink};stroke-width:.9;fill:${c.paper}}
 .f{visibility:hidden}.st{visibility:hidden}
 @keyframes show{0%,100%{visibility:visible}}
@@ -248,7 +248,7 @@ export function renderGarden(theme: Theme, days: Day[]): string {
     plants += `<g class="gr" style="transform-origin:${cx}px ${base}px;transform:scale(0);animation:grow 520ms cubic-bezier(.34,1.56,.64,1) ${delay}ms forwards">${p}</g>`;
   });
   // the walk: a waddle cycle that moves along the top edge, watering can pouring
-  const endX = x0 + gridW + 16, walkMs = ((endX - startX) / SPEED) * 1000;
+  const endX = x0 + gridW - 40, walkMs = ((endX - startX) / SPEED) * 1000; // he stops before the edge
   const cycle: string[] = [];
   for (let n = 0; n < 8; n++) {
     setSeed(500 + n * 7919);
@@ -265,7 +265,7 @@ export function renderGarden(theme: Theme, days: Day[]): string {
   kf.set("gone", `@keyframes gone{0%,99.9%{visibility:visible}100%{visibility:hidden}}`);
   kf.set("asleep", `@keyframes asleep{0%{visibility:hidden}100%{visibility:visible}}`);
   // asleep at the end: sitting on the edge, breathing, little scribbled curls rising
-  const sleepX = endX + 6, sleepFrames: string[] = [];
+  const sleepX = endX + 14, sleepFrames: string[] = [];
   for (let n = 0; n < 24; n++) {
     setSeed(900 + n * 7919);
     const pp = pSit(0.4); pp.eyes = "shut"; const br = Math.sin((n / 24) * Math.PI * 2);

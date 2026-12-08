@@ -99,3 +99,53 @@ export function navIcon(kind: "in" | "x" | "gh" | "site" | "film" | "case"): str
   const body = kind === "site" ? face(c, 17) : cp(d, 2.8);
   return svg(64, 64, body, kind);
 }
+
+// ---------- "fuelled by": five chalk tiles, like the logos before a film opens ----------
+export type FuelKey = "americano" | "claude" | "llm" | "hireox" | "insee";
+/** The line above the tiles. */
+export function fuelHeader(): string {
+  setSeed(4711);
+  const k = 2.6, w = chalkWord("fuelled by", 0, 0, k).w;
+  const W = 830, H = 58, x = (W - w) / 2;
+  return svg(W, H, cp(chalkWord("fuelled by", x, 40, k).d, 2.4, CHALK.dim) +
+    cp(scribble([[x - 120, 30], [x - 24, 30]], 0.6, 4) + scribble([[x + w + 24, 30], [x + w + 120, 30]], 0.6, 4), 1.6, CHALK.dim), "fuelled by");
+}
+/** One tile (160 x 160): a chalk drawing that moves a little, and its name. */
+export function fuelTile(key: FuelKey): string {
+  setSeed(key.length * 7919 + key.charCodeAt(0));
+  const W = 160, H = 160, c: P = [80, 66];
+  let art = "", css = "";
+  if (key === "americano") { // a mug, steam curling up
+    css = `@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-14px)}}`;
+    art = cp(scribble([[52, 50], [104, 50], [100, 98], [56, 98], [52, 50]], 0.8, 3) + scribble(ellipse([110, 70], 10, 13, 12).filter((p) => p[0] > 104), 0.6, 1) + scribble([[46, 104], [112, 104]], 0.6, 3), 2.8) +
+      [62, 78, 94].map((x, i) => `<g style="animation:steam 2.4s ease-in-out ${i * 0.6}s infinite">${cp(scribble([[x, 42], [x - 4, 34], [x + 3, 26], [x - 2, 18]], 0.5, 2), 2, CHALK.dim)}</g>`).join("");
+  } else if (key === "claude") { // Claude sensei, the orange bot, waving its antenna light
+    css = `@keyframes blink{0%,90%,100%{opacity:1}94%{opacity:.1}}@keyframes hop{50%{transform:translateY(-4px)}}`;
+    art = `<g style="animation:hop 1.6s ease-in-out infinite">` + cp(scribble([[56, 44], [104, 44], [106, 84], [54, 84], [56, 44]], 0.6, 3), 2.8, CHALK.red) +
+      cp(scribble([[66, 84], [94, 84], [94, 102], [66, 102], [66, 84]], 0.5, 2) + scribble([[72, 102], [70, 112]], 0.4, 1) + scribble([[88, 102], [90, 112]], 0.4, 1) + scribble([[80, 44], [80, 32]], 0.4, 1), 2.4, CHALK.red) +
+      `<g style="animation:blink 3s infinite">${cp(loop([70, 62], 4, 0.3) + loop([90, 62], 4, 0.3), 3)}</g>` + cp(loop([80, 28], 4, 0.3), 2.6, CHALK.red) + `</g>`;
+  } else if (key === "llm") { // a chip, tokens flickering on it
+    css = `@keyframes flick{0%,100%{opacity:.2}50%{opacity:1}}`;
+    const pins = [52, 64, 76, 88, 100].map((v) => scribble([[v + 4, 36], [v + 4, 28]], 0.3, 1) + scribble([[v + 4, 100], [v + 4, 108]], 0.3, 1) + scribble([[48, v], [40, v]], 0.3, 1) + scribble([[112, v], [120, v]], 0.3, 1)).join("");
+    art = cp(scribble([[48, 36], [112, 36], [112, 100], [48, 100], [48, 36]], 0.6, 3) + pins, 2.6) +
+      [[60, 56], [80, 50], [96, 64], [64, 80], [88, 84]].map(([x, y], i) => `<g style="animation:flick ${1 + (i % 3) * 0.4}s ease-in-out ${i * 0.25}s infinite">${cp(loop([x, y], 2.6, 0.3), 2.4, i % 2 ? CHALK.blue : CHALK.chalk)}</g>`).join("");
+  } else if (key === "hireox") { // an interview card with a score tick
+    css = `@keyframes tick{0%,40%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}`;
+    art = cp(scribble([[46, 34], [114, 34], [114, 102], [46, 102], [46, 34]], 0.6, 3) + scribble([[56, 50], [100, 50]], 0.4, 2) + scribble([[56, 62], [92, 62]], 0.4, 2), 2.6) +
+      `<path d="${r1(scribble([[60, 82], [70, 92], [96, 70]], 0.4, 2))}" pathLength="1" style="fill:none;stroke:${CHALK.red};stroke-width:3.4;stroke-linecap:round;stroke-dasharray:1;animation:tick 2.6s ease-in-out infinite" filter="url(#chalk)"/>`;
+  } else { // insee: an eye, blinking, for exams read aloud
+    css = `@keyframes lid{0%,86%,100%{transform:scaleY(1)}92%{transform:scaleY(.1)}}`;
+    art = `<g style="transform-origin:${c[0]}px ${c[1]}px;animation:lid 3.2s ease-in-out infinite">` + cp(scribble([[40, 66], [60, 46], [80, 40], [100, 46], [120, 66], [100, 86], [80, 92], [60, 86], [40, 66]], 0.6, 2), 2.8) + cp(loop(c, 12, 0.4), 3) + cp(loop(c, 4, 0.2), 4) + `</g>`;
+  }
+  const lw = chalkWord(key, 0, 0, 2.2).w;
+  return svg(W, H, art + cp(chalkWord(key, (W - lw) / 2, 144, 2.2).d, 2.2, CHALK.dim), key, css);
+}
+
+/** A chalk button for a link: the word in a scribbled pill (height 52, width by word). */
+export function navChip(word: string): string {
+  setSeed([...word].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 99991);
+  const k = 2.3, w = chalkWord(word, 0, 0, k).w;
+  const W = Math.ceil(w + 44), H = 52;
+  const pill = scribble([[16, 9], [W - 16, 9], [W - 6, 26], [W - 16, 43], [16, 43], [6, 26], [16, 9]], 0.6, 3);
+  return svg(W, H, cp(pill, 2, CHALK.dim) + cp(chalkWord(word, 22, 36, k).d, 2.4), word);
+}
