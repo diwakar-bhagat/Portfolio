@@ -84,14 +84,15 @@ export function profileReadme(): string {
     return `<p align="center">${rows.join("<br>")}</p>`;
   };
   // a section: a manga-panel tab that opens its scene and its buttons (GitHub's <details>, no JavaScript)
-  const section = (key: string, alt: string, list: [string, string, string][]) => `<details>
+  const section = (key: string, alt: string, list: [string, string, string][]) => `<div align="center"><details>
 <summary>${img(`tab-${key}.svg`, key, 240, 76)}</summary>
 
 <p align="center">${img(`scene-${key}.svg`, alt, 830, 280)}</p>
 
 ${buttons(list)}
-</details>`;
-  const cook = (key: string, alt: string, href: string) => `<a href="${href}">${img(`cooked-${key}.svg`, alt, 148, 176)}</a>`;
+</details></div>`;
+  // shown at 124 x 147 (drawn at 148 x 176, so they stay crisp): five fit on one row even in a narrow column
+  const cook = (key: string, alt: string, href: string) => `<a href="${href}">${img(`cooked-${key}.svg`, alt, 124, 147)}</a>`;
   const [head, ...rest] = ORDER;
   const garden = picture("garden", 167, "A panda waters a garden grown from a year of GitHub contributions, then falls asleep", "https://github.com/diwakar-bhagat");
   return `${picture(head[0], head[1], head[2])}
