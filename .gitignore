@@ -7,3 +7,4 @@ kylon-report/
 *.local
 *.tsbuildinfo
 dist-ssr
+src/data/contribs.json

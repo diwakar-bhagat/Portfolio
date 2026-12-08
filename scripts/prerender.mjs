@@ -64,6 +64,11 @@ mkdirSync(readme, { recursive: true });
 for (const theme of ["light", "dark"]) {
   writeFileSync(new URL(`header-${theme}.svg`, readme), ssr.renderHeader(theme, "Diwakar Bhagat"));
   writeFileSync(new URL(`foot-${theme}.tpl.svg`, readme), ssr.renderFooter(theme));
+  writeFileSync(new URL(`scene-${theme}.svg`, readme), ssr.renderScene(theme));
+  writeFileSync(new URL(`garden-${theme}.svg`, readme), ssr.renderGarden(theme, ssr.contribs));
+  // 鉛筆劇場 (Pencil Theatre): the four scenes of drafts/readme-cinema.md
+  const reel = [ssr.sceneWestern, ssr.sceneBulletTime, ssr.sceneDuel, ssr.sceneSteel];
+  reel.forEach((scene, i) => writeFileSync(new URL(`cinema-${i + 1}-${theme}.svg`, readme), scene(theme)));
 }
 writeFileSync(new URL("README.md", readme), ssr.profileReadme());
 

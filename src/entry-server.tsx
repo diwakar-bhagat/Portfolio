@@ -3,6 +3,10 @@ import App from "./App";
 import { CaseStudy } from "./pages/CaseStudy";
 import { cases } from "./data/cases";
 export { renderHeader, renderFooter } from "./readme/render";
+export { renderScene, renderGarden } from "./readme/art";
+export { sceneWestern, sceneBulletTime, sceneDuel, sceneSteel } from "./readme/cinema/scenes";
+import contribs from "./data/contribs.json";
+export { contribs };
 export { profileReadme } from "./readme/profile";
 
 // Build-time render of the pages, so search engines and link previews get the real text in the HTML.
