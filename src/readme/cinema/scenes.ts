@@ -4,7 +4,7 @@
 import { type J, type P, crouchPose, ease, mix, standPose } from "../../components/line-figure/HeaderStory";
 import { pStand, pHang, mixPanda } from "../panda";
 import {
-  type Theme, armour, botSvg, bubble, burst, cinema, cloak, coat, ellipse, flash, gun, hat, headband, hero, inset, ironMask, katana,
+  type Lang, type Theme, PAL, tr, armour, botSvg, bubble, burst, cinema, cloak, coat, ellipse, flash, gun, hat, headband, hero, inset, ironMask, katana,
   lerp, loop, pandaSvg, poncho, pth, ropeGear, scabbard, scribble, sfx, streaks, toPanel, topknot, tumbleweed,
 } from "./kit";
 import { cup as cupParts } from "../panda";
@@ -39,7 +39,7 @@ function leanPose(a: number): J {
 // =========================================================================================
 // Scene 1: 荒野の決闘 (Showdown at noon)
 // =========================================================================================
-export function sceneWestern(theme: Theme): string {
+export function sceneWestern(theme: Theme, ln: Lang = "ja"): string {
   const W = 830, H = 220, lineY = 190, S = 2.8, CX = 205, px = toPanel(W, lineY, S, CX);
   const hx = 100, bx = 312;
   const backdrop = `<g class="mv" style="animation:drift 30s ease-in-out infinite alternate">` +
@@ -75,12 +75,15 @@ export function sceneWestern(theme: Theme): string {
       sc += hat([x, Math.min(lineY - 3, y)], -1, k * 9, true);
     }
     if (on(t, 4950, 5400)) sc += gun([bx - 7, lineY - 11], -1);
+    // the twist of chapter 1: while everyone watched the duel, a second bot ran off with his pencil
+    if (t >= 6300) { const k = seg(t, 6300, 7300), tx = lerp(262, 372, k), ty = lineY - Math.abs(Math.sin(k * 18)) * 2;
+      sc += bigBot(tx, ty, 1, k * 30, true, t, 0, 1.1) + pth(scribble([[tx - 6, ty - 21], [tx + 6, ty - 22.5]], 0.05, 2), "k3") + pth(scribble([[tx + 6, ty - 22.5], [tx + 8, ty - 22.8]], 0.05, 1), "ac"); }
     // --- the tumbleweed crossing between them
     if (on(t, 800, 2600)) {
       const k = seg(t, 800, 2600), x = lerp(380, 30, k), r = 8, bounce = Math.abs(Math.sin(k * Math.PI * 3.2)) * 9;
       sc += tumbleweed([x, lineY - r - bounce], r, -x / r);
     }
-    if (on(t, 800, 2000)) ov += sfx([px([230, 0])[0], 70], "ヒュウウ…", seg(t, 800, 1000), -4, true);
+    if (on(t, 800, 2000)) ov += sfx([px([230, 0])[0], 70], "ヒュウウ…", seg(t, 800, 1000), -4, true, "WHOOSH");
     // --- the close-up of the eyes
     if (on(t, 2600, 4200)) {
       const k = seg(t, 2600, 2800), narrow = ease(seg(t, 2900, 3800));
@@ -92,7 +95,7 @@ export function sceneWestern(theme: Theme): string {
       const inner = streaks(0, 400, 6, 64, 10) + eye(100, 36, false, 1) + eye(300, 36, true, -1) + pth(scribble([[200, 2], [200, 68]], 0.4, 2), "k2");
       ov += inset(215, 16, 400, 70, inner, k);
     }
-    if (on(t, 2800, 4200)) ov += bubble([300, 122], "日が沈む前に、決めようか。", px([hx + 3, lineY - 24]), seg(t, 2800, 3000), 14);
+    if (on(t, 2800, 4200)) ov += bubble([300, 122], tr("日が沈む前に、決めようか。", "Shall we settle this\nbefore sundown?"), px([hx + 3, lineY - 24]), seg(t, 2800, 3000), 14);
     // --- the hands over the holsters
     if (on(t, 4200, 5000)) {
       const tw = on(t, 4580, 4700) ? -3 : 0;
@@ -104,18 +107,18 @@ export function sceneWestern(theme: Theme): string {
     }
     // --- the draw: impact frame
     if (on(t, 5000, 5250)) ov += flash(W, H, lerp(0.95, 0.4, seg(t, 5000, 5250))) + burst([415, 120], 60, 520, 44);
-    if (on(t, 5000, 6200)) ov += sfx([415, 92], "バン！", seg(t, 5000, 5150), -10);
-    if (t >= 5650) ov += bubble([px([bx, 0])[0] - 20, 78], "…まいった。", px([bx, lineY - 18]), seg(t, 5650, 5850), 14);
+    if (on(t, 5000, 6200)) ov += sfx([415, 92], "バン！", seg(t, 5000, 5150), -10, false, "BANG");
+    if (t >= 5650) ov += bubble([px([bx, 0])[0] - 20, 78], tr("…まいった。", "…I give up."), px([bx, lineY - 18]), seg(t, 5650, 5850), 14);
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, W, H, lineY, S, cx: CX, action: 7300, hold: 2600, frame, backdrop, front,
+  return cinema({ theme, lang: ln, tc: 12800, turn: true, W, H, lineY, S, cx: CX, action: 7300, hold: 2600, frame, backdrop, front,
     label: "A pencil-drawn western standoff: a tumbleweed rolls between a cowboy and an orange robot, they draw, the robot's hat flies off." });
 }
 
 // =========================================================================================
 // Scene 2: 弾丸の時間 (Bullet time)
 // =========================================================================================
-export function sceneBulletTime(theme: Theme): string {
+export function sceneBulletTime(theme: Theme, ln: Lang = "ja"): string {
   const W = 830, H = 230, lineY = 200, S = 2.7, CX = 225, px = toPanel(W, lineY, S, CX);
   const hx = 100, agents = [292, 322, 352];
   const stars = Array.from({ length: 18 }, (_, i) => `<g class="mv" style="animation:twinkle ${2 + (i % 4)}s ease-in-out ${-(i % 3)}s infinite alternate">${pth(loop([30 + ((i * 131) % 780), 14 + ((i * 53) % 70)], 0.8, 0.1), "kk")}</g>`).join("");
@@ -169,20 +172,21 @@ export function sceneBulletTime(theme: Theme): string {
         pth(scribble([[x + 4, y], [x + 30, y]], 0.15, 3), "sp") +
         pth(scribble(ellipse([x + 9, y], 1.2, 3.6, 10), 0.08, 1) + scribble(ellipse([x + 16, y], 1.6, 5.2, 10), 0.1, 1), "kt");
     });
-    if (on(t, 200, 1300)) ov += bubble(px([322, lineY - 52]), "動くな。", px([322, lineY - 20]), seg(t, 200, 400));
-    if (on(t, 1200, 2400)) ov += sfx(px([322, lineY - 62]), "ドドドッ", seg(t, 1200, 1350), -6);
-    if (on(t, 5450, 6300)) ov += sfx(px([hx + 22, lineY - 10]), "カラン", seg(t, 5450, 5600), 6, true);
-    if (t >= 5700) ov += bubble(px([hx + 26, lineY - 50]), "遅いな。", px([hx + 3, lineY - 30]), seg(t, 5700, 5900));
+    if (t >= 6500) { const k = seg(t, 6500, 7000); sc += petal([agents[1] - 2 + Math.sin(k * 6) * 2, lerp(lineY - 18, lineY - 1, k)], k * 7); }
+    if (on(t, 200, 1300)) ov += bubble(px([322, lineY - 52]), tr("動くな。", "Don't move."), px([322, lineY - 20]), seg(t, 200, 400));
+    if (on(t, 1200, 2400)) ov += sfx(px([322, lineY - 62]), "ドドドッ", seg(t, 1200, 1350), -6, false, "RATATAT");
+    if (on(t, 5450, 6300)) ov += sfx(px([hx + 22, lineY - 10]), "カラン", seg(t, 5450, 5600), 6, true, "CLINK");
+    if (t >= 5700) ov += bubble(px([hx + 26, lineY - 50]), tr("遅いな。", "Too slow."), px([hx + 3, lineY - 30]), seg(t, 5700, 5900));
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, W, H, lineY, S, cx: CX, action: 7000, hold: 2600, frame, backdrop,
+  return cinema({ theme, lang: ln, tc: 22700, turn: true, W, H, lineY, S, cx: CX, action: 7000, hold: 2600, frame, backdrop,
     label: "Bullet time on a night rooftop: three orange robots fire, a figure in a long coat bends back as slow bullets pass over him, then catches one." });
 }
 
 // =========================================================================================
 // Scene 3: 刀の決闘 (The duel)
 // =========================================================================================
-export function sceneDuel(theme: Theme): string {
+export function sceneDuel(theme: Theme, ln: Lang = "ja"): string {
   const W = 830, H = 240, lineY = 205, S = 3, CX = 207, px = toPanel(W, lineY, S, CX);
   const hA = 125, pA = 290, hB = 300, pB = 112; // before and after they pass each other
   const branch = (cut: boolean) => { // the cherry branch over where the panda ends up
@@ -213,15 +217,15 @@ export function sceneDuel(theme: Theme): string {
       sc += pandaSvg(pA, lineY, -1, pp) + headband([pA - 1.2, lineY - 17.6], -1, t) + scabbard([pA - 2, lineY - 4], -1);
     }
     if (on(t, 1500, 2000)) { const k = seg(t, 1500, 2000); sc += petal([207 + Math.sin(k * 5) * 4, lerp(140, lineY - 1, k)], k * 6); }
-    if (on(t, 1550, 2000)) ov += sfx(px([207, lineY - 50]), "ひら…", seg(t, 1550, 1700), 0, true);
+    if (on(t, 1550, 2000)) ov += sfx(px([207, lineY - 50]), "ひら…", seg(t, 1550, 1700), 0, true, "FLUTTER");
     if (on(t, 2000, 2300)) { // the dash: speed lines and two streaks crossing
       const k = seg(t, 2000, 2300);
       ov += streaks(0, W, 70, 200, 24) + pth(scribble([px([lerp(hA, hB, k) - 40, lineY - 14]), px([lerp(hA, hB, k), lineY - 14])], 0.3, 3), "k3") +
         pth(scribble([px([lerp(pA, pB, k), lineY - 10]), px([lerp(pA, pB, k) + 40, lineY - 10])], 0.3, 3), "k3");
-      ov += sfx([415, 70], "ザッ！", seg(t, 2000, 2100), -8);
+      ov += sfx([415, 70], "ザッ！", seg(t, 2000, 2100), -8, false, "DASH");
     }
     if (on(t, 2300, 2650)) ov += flash(W, H, lerp(0.95, 0.2, seg(t, 2300, 2650))) + `<path d="M210 30 L640 210" class="k3" style="stroke-width:7px"/>`;
-    if (on(t, 2300, 3300)) ov += sfx([430, 80], "シャキン", seg(t, 2300, 2420), -12);
+    if (on(t, 2300, 3300)) ov += sfx([430, 80], "シャキン", seg(t, 2300, 2420), -12, false, "SHING");
     if (crossed) {
       // back to back, swords out; he sheathes 3800-4000; both bow from 5200
       const bow = ease(seg(t, 5200, 5800));
@@ -241,19 +245,19 @@ export function sceneDuel(theme: Theme): string {
       if (t < 4300) sc += headband([pB - 1.2 - bow, lineY - 17.6], -1, t);
       else { const k = seg(t, 4300, 4900); sc += pth(scribble([[pB - 6 + k * 3, lerp(lineY - 20, lineY - 1, k * k)], [pB + 4 + k * 3, lerp(lineY - 20, lineY - 1, k * k) + 0.4]], 0.1, 2), "acl"); }
     }
-    if (on(t, 3950, 4700)) ov += sfx(px([hB + 22, lineY - 12]), "チン", seg(t, 3950, 4050), 4, true);
-    if (t >= 4600) ov += bubble(px([pB + 34, lineY - 58]), "…見事。", px([pB + 2, lineY - 24]), seg(t, 4600, 4800));
-    if (t >= 5500) ov += bubble(px([hB - 40, lineY - 62]), "また会おう。", px([hB + 2, lineY - 28]), seg(t, 5500, 5700));
+    if (on(t, 3950, 4700)) ov += sfx(px([hB + 22, lineY - 12]), "チン", seg(t, 3950, 4050), 4, true, "CLICK");
+    if (t >= 4600) ov += bubble(px([pB + 34, lineY - 58]), tr("…見事。", "…Splendid."), px([pB + 2, lineY - 24]), seg(t, 4600, 4800));
+    if (t >= 5500) ov += bubble(px([hB - 40, lineY - 62]), tr("案内しよう。", "I'll take you\nto it."), px([hB + 2, lineY - 28]), seg(t, 5500, 5700));
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, W, H, lineY, S, cx: CX, action: 5900, hold: 3000, frame, backdrop, front,
+  return cinema({ theme, lang: ln, tc: 32300, turn: true, W, H, lineY, S, cx: CX, action: 5900, hold: 3000, frame, backdrop, front,
     label: "A manga katana duel under a cherry branch: a ronin and a panda samurai dash past each other; he sheathes his sword and the branch above the panda splits." });
 }
 
 // =========================================================================================
 // Scene 4: 鋼の決戦 (The battle of steel)
 // =========================================================================================
-export function sceneSteel(theme: Theme): string {
+export function sceneSteel(theme: Theme, ln: Lang = "ja"): string {
   const W = 830, H = 260, lineY = 228, S = 2.4, CX = 250, px = toPanel(W, lineY, S, CX);
   const tx = 315, army = [332, 350, 368, 386, 404];
   const anchor: P = [250, 40], L = 170;
@@ -261,8 +265,13 @@ export function sceneSteel(theme: Theme): string {
     `<g class="mv" style="animation:drift 30s ease-in-out infinite alternate">` +
     pth([20, 90, 150, 230, 300, 380, 460, 520, 600, 690, 760].map((x, i) => { const hh = 50 + ((i * 41) % 70), br = (i * 13) % 9; return scribble([[x, lineY], [x, lineY - hh], [x + 20, lineY - hh - br], [x + 46, lineY - hh + 4], [x + 50, lineY]], 0.6, 3); }).join(""), "fa") + `</g>`;
 
+  const paper = PAL[theme].paper;
   const frame = (t: number) => {
     let sc = "", ov = "";
+    // --- the line under him is being rubbed out, wider and wider (it heals on the last page)
+    const er = ease(seg(t, 0, 5200)), eA = lerp(335, 250, er);
+    sc += `<rect x="${eA}" y="${lineY - 1.2}" width="${430 - eA}" height="2.4" fill="${paper}"/>` +
+      pth(Array.from({ length: 6 }, (_, i) => scribble([[eA + 4 + i * 9, lineY + 2 + (i % 2)], [eA + 6 + i * 9, lineY + 3 + (i % 2)]], 0.3, 1)).join(""), "kt");
     // --- Iron Mask: hovers, beams, gets wrapped, falls and sinks into the line
     const fallK = seg(t, 5200, 5700), sinkK = seg(t, 5700, 6400);
     const hover = lineY - 26 + Math.sin(t / 300) * 1.5;
@@ -317,23 +326,18 @@ export function sceneSteel(theme: Theme): string {
       const R = hero(rx, ry, -1, rj, [-60, -4], t, rhand, true);
       sc += R.svg + ropeGear(R.head, -1);
     }
-    // --- the panda pops up between them with chai
-    if (t >= 6800) { const k = ease(seg(t, 6800, 7200)); const ppx = 192;
-      const pp = mixPanda(pHang(2), pStand(), k); pp.eyes = "happy"; pp.hands = [pp.hands[0], [6.5, -13]];
-      sc += `<g clip-path="url(#above)">${pandaSvg(ppx, lineY, 1, pp)}${cupSvg([ppx + 6.8, lineY - 11.5 + (1 - k) * 20], t)}</g>`; }
     // --- comic panels and words
     if (t < 2400) { const fade = 1 - seg(t, 2000, 2400); ov += `<g opacity="${fade.toFixed(2)}">${pth(scribble([[520, 4], [300, 256]], 0.6, 5), "panel")}</g>`; }
-    if (on(t, 200, 1500)) ov += bubble(px([tx + 30, lineY - 66]), "降伏しろ。", px([tx - 2, lineY - 50]), seg(t, 200, 400));
-    if (on(t, 1500, 2000)) ov += sfx(px([hx0, lineY - 20]), "ドン", seg(t, 1500, 1600), -6, true);
-    if (on(t, 1800, 2700)) ov += bubble(px([hx0 + 22, lineY - 58]), "断る。", px([hx0 + 2, lineY - 28]), seg(t, 1800, 2000));
-    if (on(t, 2600, 4200)) ov += sfx([420, 60], "ゴゴゴゴ", seg(t, 2600, 2750), -4);
-    if (on(t, 4100, 5100)) ov += bubble([560, 40], "待たせたな！", px([anchor[0] + 60, lineY - 60]), seg(t, 4100, 4300));
+    if (on(t, 200, 1500)) ov += bubble(px([tx + 30, lineY - 66]), tr("降伏しろ。", "Surrender."), px([tx - 2, lineY - 50]), seg(t, 200, 400));
+    if (on(t, 1500, 2000)) ov += sfx(px([hx0, lineY - 20]), "ドン", seg(t, 1500, 1600), -6, true, "THUD");
+    if (on(t, 1800, 2700)) ov += bubble(px([hx0 + 22, lineY - 58]), tr("断る。", "No."), px([hx0 + 2, lineY - 28]), seg(t, 1800, 2000));
+    if (on(t, 2600, 4200)) ov += sfx([420, 60], "ゴゴゴゴ", seg(t, 2600, 2750), -4, false, "RUMBLE");
+    if (on(t, 4100, 5100)) ov += bubble([560, 40], tr("待たせたな！", "Sorry I'm late!"), px([anchor[0] + 60, lineY - 60]), seg(t, 4100, 4300));
     if (on(t, 4800, 5100)) ov += flash(W, H, lerp(0.95, 0.3, seg(t, 4800, 5100))) + burst(px([tx - 8, lineY - 40]), 30, 600, 48);
-    if (on(t, 4800, 5800)) ov += sfx(px([tx - 30, lineY - 64]), "ドォン！", seg(t, 4800, 4950), -10);
-    if (on(t, 5400, 6400)) ov += bubble(px([tx + 2, lineY - 44]), "まだ…終わって…ない…", px([tx, lineY - 6]), seg(t, 5400, 5600), 13);
-    if (t >= 7200) ov += bubble(px([205, lineY - 62]), "お茶にしよう。", px([194, lineY - 24]), seg(t, 7200, 7400));
+    if (on(t, 4800, 5800)) ov += sfx(px([tx - 30, lineY - 64]), "ドォン！", seg(t, 4800, 4950), -10, false, "BOOM");
+    if (on(t, 5400, 6400)) ov += bubble(px([tx + 2, lineY - 44]), tr("まだ…終わって…ない…", "It's… not… over…"), px([tx, lineY - 6]), seg(t, 5400, 5600), 13);
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, W, H, lineY, S, cx: CX, action: 7500, hold: 3000, frame, backdrop,
+  return cinema({ theme, lang: ln, tc: 60500, turn: true, W, H, lineY, S, cx: CX, action: 7500, hold: 3000, frame, backdrop,
     label: "A comic battle: a masked tyrant with an orange robot army fights an armoured hero, beam against beam, until a rope acrobat swings in; a panda brings tea." });
 }

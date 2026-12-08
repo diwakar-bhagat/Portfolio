@@ -10,6 +10,11 @@ import { bot, ellipse } from "../../components/line-figure/footerScene";
 import { panda, type PandaPose } from "../panda";
 
 export type Theme = "light" | "dark";
+export type Lang = "en" | "ja";
+let LANG: Lang = "ja";
+/** Pick the line for the edition being drawn (set by cinema()). */
+export const tr = (ja: string, en: string) => (LANG === "en" ? en : ja);
+export const lang = () => LANG;
 export const DT = 83;
 export const PAL: Record<Theme, Record<string, string>> = {
   light: { ink: "#3d3c3d", paper: "#ffffff", soft: "#c9cdd2", faint: "#e4e7ea", rule: "#d1d9e0", acc: "#d97757", accInk: "#a8492b", vio: "#7b5ea7", petal: "#f2b8c6", glow: "#ffd2b8", tone: "#d6d9dd", night: "#eef0f4" },
@@ -36,6 +41,10 @@ function css(c: Record<string, string>) {
 .jp{font:700 15px ${JP};fill:${c.ink}}
 .sfx{font:900 34px ${JP};fill:${c.ink};stroke:${c.paper};stroke-width:5px;paint-order:stroke;font-style:italic}
 .sfxs{font:900 22px ${JP};fill:${c.ink};stroke:${c.paper};stroke-width:4px;paint-order:stroke}
+.gloss{font:800 11px ${JP};fill:${c.ink};stroke:${c.paper};stroke-width:3px;paint-order:stroke;letter-spacing:.06em}
+.tc{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:${c.ink};opacity:.62}
+.title{font:900 30px ${JP};fill:${c.ink};letter-spacing:.04em}.titles{font:700 13px ${JP};fill:${c.ink};letter-spacing:.32em}
+.cred{font:700 15px ${JP};fill:${c.paper}}.creds{font:600 10px ${JP};fill:${c.paper};opacity:.7;letter-spacing:.24em}
 .bub{stroke:${c.ink};stroke-width:1.4;fill:${c.paper}}.flash{fill:${c.paper}}.panel{stroke:${c.ink};stroke-width:1.8}
 .inset{stroke:${c.ink};stroke-width:1.6;fill:${c.paper}}
 .f{visibility:hidden}.st{visibility:hidden}
@@ -44,7 +53,10 @@ function css(c: Record<string, string>) {
 @keyframes fall{from{transform:translate(0,-30px) rotate(0deg)}to{transform:translate(-60px,270px) rotate(340deg)}}
 @keyframes wind{from{transform:translateX(40px);opacity:0}30%{opacity:.6}to{transform:translateX(-260px);opacity:0}}
 @keyframes twinkle{from{opacity:.25}to{opacity:.9}}
-@media (prefers-reduced-motion:reduce){.f,.mv{animation:none!important}.f{visibility:hidden!important}.st{visibility:visible}}`;
+@keyframes turn{from{transform:translateX(0)}to{transform:translateX(-112%)}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(var(--roll))}}
+@media (prefers-reduced-motion:reduce){.f,.mv,.tcd{animation:none!important}.f{visibility:hidden!important}.st{visibility:visible}.turn{display:none}}`;
 }
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
@@ -59,12 +71,16 @@ export type CinemaSpec = {
   backdrop: string; // static and CSS-animated layers behind the action (panel px)
   front?: string; // CSS-animated layers in front (panel px), e.g. falling petals
   label: string;
+  lang?: Lang;
+  tc?: number; // film timecode at the start of this page (ms); omitted: no timecode
+  turn?: boolean; // arrive with a page turn (once, at load)
 };
 /** Map a scene point to panel pixels: the camera centres scene x `cx` and scales S about the line. */
 export const toPanel = (W: number, lineY: number, S: number, cx: number) => (p: P): P => [W / 2 + (p[0] - cx) * S, lineY + (p[1] - lineY) * S];
 
 export function cinema(spec: CinemaSpec): string {
   const { W, H, lineY, S, action, hold, cx } = spec;
+  LANG = spec.lang ?? "ja";
   const c = PAL[spec.theme];
   const cycle = Math.round((action + hold) / DT) * DT;
   const holdN = spec.holdDrawings ?? 6;
@@ -101,34 +117,73 @@ ${spec.backdrop}
 ${frames.join("\n")}
 <g class="st"><use href="#h0"/></g>
 ${spec.front ?? ""}
+${spec.tc !== undefined ? timecode(W, H, spec.tc) : ""}
 </g>
+${spec.turn ? pageTurn(W, H, c) : ""}
 ${border}
 </svg>
 `;
 }
 
+// ---------- film grammar ----------
+/**
+ * A film timecode (HH:MM:SS:FF, 24 frames a second) in the bottom-right corner, ticking with CSS
+ * only: each digit is a column of numbers that steps upward. Starts at `start` ms.
+ */
+function timecode(W: number, H: number, start: number): string {
+  const x = W - 16, y = H - 12, cw = 7, lh = 13;
+  const col = (vals: string[], periodS: number, cx: number, widthCh = 1) => {
+    const n = vals.length, delay = -((start / 1000) % periodS);
+    const items = vals.map((v, i) => `<text class="tc" x="${cx}" y="${y + i * lh}" text-anchor="end">${v}</text>`).join("");
+    return `<g clip-path="url(#tcclip${widthCh}-${cx})"><g class="tcd mv" style="animation:tcs${n} ${periodS}s steps(${n}) ${delay.toFixed(3)}s infinite">${items}</g></g>` +
+      `<clipPath id="tcclip${widthCh}-${cx}"><rect x="${cx - cw * widthCh - 1}" y="${y - lh + 3}" width="${cw * widthCh + 2}" height="${lh}"/></clipPath>`;
+  };
+  const digits = (n: number) => Array.from({ length: n }, (_, i) => String(i));
+  const ff = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+  const kf = [24, 10, 6].map((n) => `@keyframes tcs${n}{to{transform:translateY(${-n * lh}px)}}`).join("");
+  const mm = Math.floor(start / 60000);
+  return `<style>${kf}</style><g>` +
+    `<text class="tc" x="${x - cw * 9.6}" y="${y}" text-anchor="end">00:0${Math.min(9, mm)}:</text>` +
+    col(digits(6), 60, x - cw * 7.4) + col(digits(10), 10, x - cw * 6.4) +
+    `<text class="tc" x="${x - cw * 5.2}" y="${y}" text-anchor="end">:</text>` +
+    col(ff, 1, x, 2) + `</g>`;
+}
+/** A page turn at load: a sheet of paper with a curled, shadowed edge slides off to the left. */
+function pageTurn(W: number, H: number, c: Record<string, string>): string {
+  return `<defs><linearGradient id="curl" x1="0" x2="1"><stop offset="0" stop-color="${c.ink}" stop-opacity=".22"/><stop offset=".55" stop-color="${c.paper}"/><stop offset="1" stop-color="${c.soft}"/></linearGradient>` +
+    `<linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="${c.ink}" stop-opacity="0"/><stop offset="1" stop-color="${c.ink}" stop-opacity=".25"/></linearGradient></defs>` +
+    `<g class="turn mv" style="animation:turn 1100ms cubic-bezier(.6,.05,.3,1) 250ms both">` +
+    `<rect x="0" y="0" width="${W}" height="${H}" fill="${c.paper}"/>` +
+    `<rect x="${W - 60}" y="0" width="60" height="${H}" fill="url(#shade)"/>` +
+    `<path d="M${W} 0 L${W + 70} 0 Q${W + 30} ${H * 0.5} ${W + 6} ${H} L${W} ${H} Z" style="fill:url(#curl);stroke:${c.ink};stroke-width:1;stroke-opacity:.4"/></g>`;
+}
+
 // ---------- manga effects (panel px) ----------
 /** A scribbled speech bubble with a tail pointing at `to`; Japanese text inside. `pop` 0..1 scales it in. */
 export function bubble(at: P, text: string, to: P, pop = 1, size = 15): string {
-  if (pop <= 0) return "";
-  const w = text.length * size * 1.02 + 22, h = size + 18;
+  if (pop <= 0 || !text) return "";
+  const isCJK = (ch: string) => /[\u3000-\u9fff\uff00-\uffef]/.test(ch);
+  const lines = text.split("\n");
+  const lineW = (l: string) => [...l].reduce((a, ch) => a + (isCJK(ch) ? size * 1.02 : size * 0.56), 0);
+  const w = Math.max(...lines.map(lineW)) + 24, lh = size * 1.18, h = lines.length * lh + 16;
   const s = pop < 1 ? 0.6 + 0.4 * pop + Math.sin(pop * Math.PI) * 0.12 : 1; // a little overshoot
-  const pts = ellipse([0, 0], w / 2, h / 2, 18);
-  // the tail: from the bubble's edge toward the speaker
+  const pts = ellipse([0, 0], w / 2 + 2, h / 2 + 2, 18);
   const ang = Math.atan2(to[1] - at[1], to[0] - at[0]);
   const e1: P = [Math.cos(ang - 0.25) * w / 2 * 0.9, Math.sin(ang - 0.25) * h / 2 * 0.9];
   const e2: P = [Math.cos(ang + 0.25) * w / 2 * 0.9, Math.sin(ang + 0.25) * h / 2 * 0.9];
   const tipD = Math.min(26, Math.hypot(to[0] - at[0], to[1] - at[1]) - Math.max(w, h) / 2);
   const tip: P = [Math.cos(ang) * (Math.max(w, h) / 2 * 0.55 + tipD), Math.sin(ang) * (Math.max(w, h) / 2 * 0.55 + tipD)];
+  const y0 = -((lines.length - 1) * lh) / 2;
   return `<g transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) scale(${s.toFixed(3)})">` +
     pth(scribble([e1, tip, e2], 0.3, 2), "bub") + pth(scribble(pts, 0.35, 1), "bub") +
-    `<text class="jp" style="font-size:${size}px" text-anchor="middle" dominant-baseline="central" y="1">${esc(text)}</text></g>`;
+    lines.map((l, i) => `<text class="jp" style="font-size:${size}px" text-anchor="middle" dominant-baseline="central" y="${(y0 + i * lh + 1).toFixed(1)}">${esc(l)}</text>`).join("") + `</g>`;
 }
 /** A sound effect in bold, tilted, with a paper outline (manga onomatopoeia). */
-export function sfx(at: P, text: string, k = 1, rot = -8, small = false): string {
+export function sfx(at: P, text: string, k = 1, rot = -8, small = false, gloss = ""): string {
   if (k <= 0) return "";
   const s = k < 1 ? 0.5 + k * 0.6 : 1;
-  return `<text class="${small ? "sfxs" : "sfx"}" text-anchor="middle" transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${rot}) scale(${s.toFixed(2)})">${esc(text)}</text>`;
+  const g = LANG === "en" && gloss ? `<text class="gloss" text-anchor="middle" y="${small ? 15 : 20}">${esc(gloss)}</text>` : "";
+  return `<g transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${rot}) scale(${s.toFixed(2)})"><text class="${small ? "sfxs" : "sfx"}" text-anchor="middle">${esc(text)}</text>${g}</g>`;
 }
 /** Speed lines radiating from `c` (panel px), leaving a clear hole of radius r0. */
 export function burst(c: P, r0: number, r1: number, n = 36): string {

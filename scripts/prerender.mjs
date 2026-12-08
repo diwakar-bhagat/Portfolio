@@ -57,20 +57,21 @@ for (const c of ssr.cases) {
   writeFileSync(new URL(`../dist/work/${c.slug}.html`, import.meta.url), html);
 }
 
-// The GitHub profile README (drafts/readme-screenplay.md): the animated header, the footer templates
-// (functions/readme/[file].js fills in the live count) and the README text itself.
+// The GitHub profile README: "The Secret Life of Diwakar Bhagat" (drafts/the-secret-life.md), a
+// manga chapter of animated pages in two editions (English, 日本語), light and dark. Plus the live
+// visit-count footer template (functions/readme/[file].js fills in the count).
 const readme = new URL("../dist/readme/", import.meta.url);
 mkdirSync(readme, { recursive: true });
+const make = { header: ssr.header, cold: ssr.coldOpen, title: ssr.titleCard, ch1: ssr.sceneWestern, ch2: ssr.sceneBulletTime, ch3: ssr.sceneDuel,
+  sea: ssr.seaPage, ch4: ssr.sceneSteel, face: ssr.facePage, answer: ssr.answerPage, credits: ssr.credits, footer: ssr.footer };
 for (const theme of ["light", "dark"]) {
-  writeFileSync(new URL(`header-${theme}.svg`, readme), ssr.renderHeader(theme, "Diwakar Bhagat"));
   writeFileSync(new URL(`foot-${theme}.tpl.svg`, readme), ssr.renderFooter(theme));
-  writeFileSync(new URL(`scene-${theme}.svg`, readme), ssr.renderScene(theme));
-  writeFileSync(new URL(`garden-${theme}.svg`, readme), ssr.renderGarden(theme, ssr.contribs));
-  // 鉛筆劇場 (Pencil Theatre): the four scenes of drafts/readme-cinema.md
-  const reel = [ssr.sceneWestern, ssr.sceneBulletTime, ssr.sceneDuel, ssr.sceneSteel];
-  reel.forEach((scene, i) => writeFileSync(new URL(`cinema-${i + 1}-${theme}.svg`, readme), scene(theme)));
+  for (const [code, label] of [["en", "English"], ["ja", "日本語"]]) for (const on of [true, false])
+    writeFileSync(new URL(`tab-${code}-${on ? "on" : "off"}-${theme}.svg`, readme), ssr.tabSvg(label, on, theme));
+  for (const ln of ["en", "ja"]) for (const name of ssr.PAGES) writeFileSync(new URL(`${name}-${ln}-${theme}.svg`, readme), make[name](theme, ln));
 }
-writeFileSync(new URL("README.md", readme), ssr.profileReadme());
+writeFileSync(new URL("README.md", readme), ssr.profileReadme("en"));
+writeFileSync(new URL("README.ja.md", readme), ssr.profileReadme("ja"));
 
 rmSync(new URL("../dist-ssr", import.meta.url), { recursive: true, force: true });
-console.log(`[prerender] home + ${ssr.cases.length} case studies written to dist/`);
+console.log(`[prerender] home + ${ssr.cases.length} case studies + ${ssr.PAGES.length * 4} README pages written to dist/`);
