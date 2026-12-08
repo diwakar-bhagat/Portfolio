@@ -1,12 +1,12 @@
 // The new pages of "The Secret Life of Diwakar Bhagat" (drafts/the-secret-life.md): the header,
 // the cold open, the title card, the quiet page by the sea, the face, the answer, the credits and
 // the post-credits cliffhanger. Same pencil, same kit as the four action chapters (scenes.ts).
-import { type J, type P, butterfly, crouchPose, ease, mix, plane, sitPose, standPose } from "../../components/line-figure/HeaderStory";
+import { type J, type P, butterfly, crouchPose, ease, mix, plane, setSeed, sitPose, standPose } from "../../components/line-figure/HeaderStory";
 import { mixPanda, pHang, pStand } from "../panda";
 import { CHALK, chalkFilter } from "./chalk";
 import { cup as cupParts } from "../panda";
 import {
-  type Lang, type Theme, PAL, trLine, katana, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
+  type Lang, type Theme, PAL, trLine, katana, r1, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
 } from "./kit";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -159,19 +159,60 @@ export function header(theme: Theme, ln: Lang): string {
 export function coldOpen(theme: Theme, ln: Lang): string {
   const W = 830, H = 300, lineY = 262, S = 2.6, CX = 160;
   const px = toPanel(W, lineY, S, CX);
-  const backdrop = `<g class="mv" style="animation:drift 40s ease-in-out infinite alternate">${pth(cloud(60, 90, 220) + cloud(330, 60, 300) + cloud(560, 120, 200) + cloud(140, 150, 160), "so")}</g>` +
-    `<rect x="0" y="0" width="${W}" height="70" fill="url(#tone)" opacity=".5"/>` + grass(W, lineY, 90, 30);
-  const front = grass(W, H - 2, 46, 46, true);
+  const P = PAL[theme];
+  const storm = theme === "dark" ? { sky: "#1b2028", cloud: "#3a414c", cloudDark: "#262c35", rain: "#8a96a8", bolt: "#f4f7ff" } : { sky: "#d9dde2", cloud: "#9aa1aa", cloudDark: "#6f7680", rain: "#5d6673", bolt: "#ffffff" };
+  setSeed(424);
+  // storm clouds: heavy grey masses, hatched underneath like screentone, rolling slowly
+  const mass = (x: number, y: number, w: number, h: number, fill: string) => {
+    const pts: P[] = [];
+    for (let i = 0; i <= 18; i++) { const a = Math.PI + (i / 18) * Math.PI; const bump = 0.75 + 0.25 * Math.abs(Math.sin(i * 1.7 + x)); pts.push([x + w / 2 + Math.cos(a) * w / 2, y + Math.sin(a) * h * bump]); }
+    pts.push([x + w * 0.9, y + h * 0.18], [x + w * 0.1, y + h * 0.2], pts[0]);
+    const hatch = Array.from({ length: Math.floor(w / 9) }, (_, i) => scribble([[x + 8 + i * 9, y + h * 0.05], [x + 2 + i * 9, y + h * 0.24]], 0.4, 1)).join("");
+    return `<path d="${r1(scribble(pts, 1.2, 2))}" style="fill:${fill};stroke:${P.ink};stroke-width:1.4;stroke-opacity:.55"/>` + pth(hatch, "kt");
+  };
+  const clouds = `<rect x="0" y="0" width="${W}" height="${H}" style="fill:${storm.sky}"/>` +
+    `<g class="mv" style="animation:drift 30s ease-in-out infinite alternate">${mass(-40, 92, 360, 70, storm.cloudDark)}${mass(260, 70, 420, 84, storm.cloud)}${mass(600, 104, 300, 66, storm.cloudDark)}</g>` +
+    `<g class="mv" style="animation:drift2 22s ease-in-out infinite alternate">${mass(120, 128, 300, 48, storm.cloud)}${mass(470, 140, 280, 44, storm.cloudDark)}</g>`;
+  // lightning: a bolt from the clouds and a white flash, every 7 seconds (CSS, so it keeps striking in the hold)
+  const bolt = scribble([[560, 92], [540, 140], [562, 146], [530, 206], [552, 210], [512, lineY]], 0.6, 2);
+  const lightning = `<style>@keyframes strike{0%,86%,100%{opacity:0}87%,89%{opacity:1}88%{opacity:.2}90.5%{opacity:.9}92%{opacity:0}}` +
+    `@keyframes flashsky{0%,86%,100%{opacity:0}87%{opacity:.75}88%{opacity:.1}90.5%{opacity:.55}93%{opacity:0}}</style>` +
+    `<rect class="mv" width="${W}" height="${H}" style="fill:${storm.bolt};opacity:0;animation:flashsky 7s linear 1.2s infinite"/>` +
+    `<g class="mv" style="opacity:0;animation:strike 7s linear 1.2s infinite"><path d="${r1(bolt)}" style="fill:none;stroke:${storm.bolt};stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.6"/>` +
+    `<path d="${r1(bolt)}" style="fill:none;stroke:${P.ink};stroke-width:2.4;stroke-linejoin:round"/></g>`;
+  // rain: three depths of slanted streaks, each layer one moving pattern
+  const rainLayer = (n: number, len: number, w: number, dur: number, op: number, seed: number) => {
+    setSeed(seed); let d = "";
+    for (let i = 0; i < n; i++) { const x = (i * 97 + seed * 13) % (W + 200) - 100, y = (i * 53 + seed * 7) % (H + 80) - 80; d += `M${x} ${y} l${(-len * 0.28).toFixed(1)} ${len}`; }
+    return `<g class="mv" style="animation:rain${seed} ${dur}s linear infinite"><path d="${d}" style="fill:none;stroke:${storm.rain};stroke-width:${w};stroke-linecap:round;opacity:${op}"/><path d="${d}" transform="translate(${(H + 80) * 0.28} ${-(H + 80)})" style="fill:none;stroke:${storm.rain};stroke-width:${w};stroke-linecap:round;opacity:${op}"/></g>` +
+      `<style>@keyframes rain${seed}{to{transform:translate(${(-(H + 80) * 0.28).toFixed(1)}px,${H + 80}px)}}</style>`;
+  };
+  const backdrop = clouds + lightning + grass(W, lineY, 90, 30) + rainLayer(70, 16, 1, 1.4, 0.35, 1);
+  const front = rainLayer(60, 26, 1.4, 0.9, 0.55, 2) + rainLayer(26, 40, 1.8, 0.65, 0.5, 3) + grass(W, H - 2, 46, 46, true);
+  const line = tr("なおせるよ。", "I can fix you.");
   const frame = (t: number) => {
     const shake = on(t, 1800, 2600) ? Math.sin(t / 45) * 0.5 : 0;
     const h = hero(150, lineY, 1, kneelPose(shake), [20, 30], t);
     const pp = pStand(); pp.hands = [pp.hands[0], [9, -17]]; pp.eyes = "shut"; pp.head = [pp.head[0] + 1.2, pp.head[1] + 1.4];
     const sc = h.svg + pandaSvg(172, lineY, -1, pp);
-    const ov = t >= 2800 ? bubble(px([108, lineY - 58]), tr("…強くなりたい。", "…I want to be stronger."), px([156, lineY - 22]), seg(t, 2800, 3000), 14) : "";
+    let ov = "";
+    if (on(t, 1250, 2300)) ov += sfx([660, 70], "ゴロゴロ", seg(t, 1250, 1400), -6, true, "RUMBLE");
+    if (t >= 2600) ov += bubble(px([108, lineY - 58]), tr("…強くなりたい。", "…I want to be stronger."), px([156, lineY - 22]), seg(t, 2600, 2800), 14);
+    // the answer, typed out at the bottom like a film subtitle in the rain
+    if (t >= 3600) {
+      const parts = line.split("\n§"), ja = parts[0], en = parts[1] ?? "";
+      const k = seg(t, 3600, 5200), nJa = Math.ceil(k * 1.6 * [...ja].length), nEn = Math.max(0, Math.ceil((k * 1.6 - 0.6) * en.length));
+      const cursor = k < 1 && Math.floor(t / 250) % 2 ? "▍" : "";
+      const mono = `ui-monospace,'SF Mono',Menlo,Consolas,monospace`;
+      const sx = 610; // the right third, clear of the two of them
+      ov += `<rect x="${sx - 130}" y="${H - 62}" width="260" height="${en ? 46 : 30}" style="fill:#000;opacity:.62"/>` +
+        `<text x="${sx}" y="${H - 42}" text-anchor="middle" style="font:700 16px 'Hiragino Sans','Yu Gothic','Noto Sans CJK JP',sans-serif;fill:#fff;letter-spacing:.08em">${[...ja].slice(0, nJa).join("")}${nEn ? "" : cursor}</text>` +
+        (en ? `<text x="${sx}" y="${H - 24}" text-anchor="middle" style="font:600 13px ${mono};fill:#fff;letter-spacing:.06em">${en.slice(0, nEn)}${nEn ? cursor : ""}</text>` : "");
+    }
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 3400, hold: 4000, frame, backdrop, front, tc: 0, turn: true,
-    label: "Under a huge sky, a sketched man kneels in tall grass, a panda's paw on his shoulder." });
+  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 5600, hold: 4000, frame, backdrop, front, tc: 0, turn: true,
+    label: "A thunderstorm. Grey clouds, rain, lightning. A sketched man kneels in tall grass: I want to be stronger. Beside him the panda answers: I can fix you." });
 }
 
 // =========================================================================================
