@@ -6,7 +6,7 @@ import { mixPanda, pHang, pStand } from "../panda";
 import { CHALK, chalkFilter } from "./chalk";
 import { cup as cupParts } from "../panda";
 import {
-  type Lang, type Theme, PAL, trLine, katana, r1, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
+  type Lang, type Theme, DT, PAL, trLine, katana, r1, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
 } from "./kit";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -417,40 +417,105 @@ export function facePage(theme: Theme, ln: Lang): string {
 export function answerPage(theme: Theme, ln: Lang): string {
   const W = 830, H = 240, lineY = 200, S = 2.6, CX = 160, paper = PAL[theme].paper;
   const px = toPanel(W, lineY, S, CX);
+  const P = PAL[theme];
+  const RED = "#d7263d";
+  const JPS = `'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif`;
+  const BOOM = 3400, NEG0 = 2300; // the negative impact frame runs NEG0..BOOM; the stroke lands at BOOM
+  // the clouds overhead: drawn once, closed until the stroke lands, then parting in step with the
+  // film (same clock, same cycle). Left alone (reduced motion) they rest parted, like the last frame.
+  const clouds = (() => {
+    setSeed(77);
+    // puffs drawn twice: outlined first, then filled on top, so only the outer silhouette keeps a line
+    const mass = (x: number, w: number) => {
+      const puffs: string[] = [];
+      for (let px0 = x; px0 <= x + w; px0 += 34) { const r = 22 + 12 * Math.abs(Math.sin(px0 * 0.37)); puffs.push(loop([px0, 4 + 8 * Math.abs(Math.cos(px0 * 0.21))], r, 0.05)); }
+      const d = r1(puffs.join(" "));
+      return `<path d="${d}" style="fill:${P.soft};stroke:${P.ink};stroke-width:2.2;stroke-opacity:.5"/><path d="${d}" style="fill:${P.soft};stroke:none"/>`;
+    };
+    const cyc = Math.round((5600 + 3600) / DT) * DT, at = (ms: number) => ((Math.ceil(ms / DT) * DT) / cyc * 100).toFixed(2);
+    const kf = (name: string, dx: number) => `@keyframes ${name}{0%,${at(BOOM)}%{transform:translateX(0);animation-timing-function:cubic-bezier(.2,.7,.2,1)}${at(BOOM + 900)}%,100%{transform:translateX(${dx}px)}}`;
+    return `<style>${kf("cpl", -300)}${kf("cpr", 300)}</style>` +
+      `<g class="mv" style="transform:translateX(-300px);animation:cpl ${cyc}ms linear infinite">${mass(-30, 450)}</g>` +
+      `<g class="mv" style="transform:translateX(300px);animation:cpr ${cyc}ms linear infinite">${mass(420, 440)}</g>`;
+  })();
+  // panel px from scene units, for drawing a copy of a figure on top of everything
+  const sceneT = `translate(${W / 2} ${lineY}) scale(${S}) translate(${-CX} ${-lineY})`;
   const frame = (t: number) => {
     let sc = "", ov = "";
-    // the erased line: a gap that heals from left to right once he lets go of the pencil
-    const heal = ease(seg(t, 2600, 4200));
+    const neg = t >= NEG0 && t < BOOM;
+    // inside the negative the frame needs its own paper and ground line, so the inversion has
+    // something to invert (the strip is its own compositing group)
+    if (neg) sc += `<rect x="${CX - W}" y="${lineY - H * 2}" width="${W * 2}" height="${H * 3}" fill="${paper}"/><line x1="${CX - W}" y1="${lineY + 0.5 / S}" x2="${CX + W}" y2="${lineY + 0.5 / S}" stroke="${P.ink}" stroke-width="${(1.2 / S).toFixed(2)}" opacity=".55"/>`;
+    // the erased line: a gap until the stroke lands, then redrawn in one sweep
+    const heal = ease(seg(t, BOOM, BOOM + 260));
     const gapA = 40, gapB = 300;
     sc += `<rect x="${gapA + (gapB - gapA) * heal}" y="${lineY - 1.5}" width="${(gapB - gapA) * (1 - heal)}" height="3" fill="${paper}"/>`;
-    // him, holding out the pencil
-    const reach = ease(seg(t, 300, 1200));
-    const h = hero(135, lineY, 1, standPose(0, false, reach), [40, 4], t, reach > 0 ? [lerp(3, 10, reach), lerp(-12, -16, reach)] : undefined);
+    // him: he offers the pencil, then the two of them hold it and draw it back
+    const reach = ease(seg(t, 300, 1200)) * (1 - ease(seg(t, BOOM + 700, BOOM + 1500))), windup = ease(seg(t, 2400, 2900)) * (1 - seg(t, BOOM - 60, BOOM));
+    const hand: P = [lerp(3, 10, reach) - windup * 3, lerp(-12, -16, reach) + windup * 1.5];
+    const h = hero(135, lineY, 1, standPose(0, false, reach), [40, 4], t, reach > 0 ? hand : undefined);
     sc += h.svg;
-    const given = t >= 1900;
-    if (!given) sc += pth(scribble([[h.hand[0], h.hand[1] - 0.6], [h.hand[0] + 7, h.hand[1] - 1.4]], 0.05, 2), "k3");
-    // the shadow-him: kneeling, smudged (drawn twice, faint), takes the pencil, fades into the line
-    const fade = 1 - ease(seg(t, 2200, 3200)), sink = ease(seg(t, 2200, 3200)) * 18;
+    const pencilTip: P = [h.hand[0] + 9, h.hand[1] - 1.6];
+    if (t < BOOM + 200) sc += pth(scribble([[h.hand[0], h.hand[1] - 0.6], pencilTip], 0.05, 2), "k3") + pth(scribble([pencilTip, [pencilTip[0] + 1.6, pencilTip[1] - 0.2]], 0.03, 1), "kk");
+    // his shadow self: kneeling, smudged, rises to grip the pencil with him, and is gone in the flash
+    const fade = 1 - ease(seg(t, BOOM, BOOM + 300));
+    let s1svg = "";
     if (fade > 0) {
       const sj = mix([[kneelPose(0), 1 - seg(t, 1200, 1900)], [standPose(0, false, 0.8), seg(t, 1200, 1900) * 0.6]]);
-      const s1 = hero(166, lineY + sink, -1, sj, [-40, 0], t), s2 = hero(167.2, lineY + sink + 0.6, -1, sj, [-40, 0], t + 41);
-      sc += `<g clip-path="url(#above)" opacity="${(0.55 * fade).toFixed(2)}">${s1.svg}<g opacity=".5">${s2.svg}</g>` +
-        (given ? pth(scribble([[s1.hand[0], s1.hand[1] - 0.6], [s1.hand[0] - 7, s1.hand[1] - 1.4]], 0.05, 2), "k3") : "") + `</g>`;
+      const s1 = hero(166, lineY, -1, sj, [-40, 0], t, t >= 1900 ? [166 - (pencilTip[0] - 2), pencilTip[1] - lineY + 0.6] : undefined);
+      const s2 = hero(167.2, lineY + 0.6, -1, sj, [-40, 0], t + 41);
+      s1svg = s1.svg;
+      sc += `<g clip-path="url(#above)" opacity="${(0.55 * fade).toFixed(2)}">${s1.svg}<g opacity=".5">${s2.svg}</g></g>`;
     }
-    // the pencil drawing the line back, a bright tip running along it
-    if (heal > 0 && heal < 1) { const x = gapA + (gapB - gapA) * heal; sc += pth(scribble([[x, lineY], [x + 3, lineY - 8]], 0.05, 1), "k2"); }
     // Mr Mac watches from the end of the line
     sc += macSvg(232, lineY, t, Math.sin(t / 600) * 0.03);
-    // the panda arrives with chai at the end
+    // the panda pops up with chai: the deadpan after the storm
     if (t >= 4300) { const k = ease(seg(t, 4300, 4800)); const pp = mixPanda(pHang(4), pStand(), k); pp.eyes = "happy"; pp.hands = [pp.hands[0], [6.5, -13]];
       sc += `<g clip-path="url(#above)">${pandaSvg(198, lineY, -1, pp)}${cupSvg([198 - 6.8, lineY - 11.5 + (1 - k) * 20], t)}</g>`; }
-    if (t >= 600 && t < 2400) ov += bubble(px([120, lineY - 58]), tr("一緒に描こう。", "Let's draw it\ntogether."), px([137, lineY - 30]), seg(t, 600, 800), 14);
-    if (on(t, 2700, 4200)) ov += sfx(px([170, lineY - 30]), "シュッ", seg(t, 2700, 2850), -4, true, "SWISH");
+
+    // ---------- the impact frame ----------
+    const vp = px(pencilTip); // everything rushes at the pencil's point
+    // light through the gap as the clouds part
+    const open = ease(seg(t, BOOM + 150, BOOM + 1100));
+    if (open > 0) { let rays = ""; for (let i = 0; i < 9; i++) { const x0 = 415 + (i - 4) * 9, x1 = 415 + (i - 4) * 70; rays += `M${x0} 0 L${x1} ${H} `; }
+      ov += `<path d="${rays}" style="fill:none;stroke:${P.ink};stroke-width:.8;stroke-dasharray:2 5;opacity:${(0.22 * open).toFixed(2)}"/>`; }
+    if (neg) {
+      // drawn before the inversion, so they come out as light marks on the dark negative
+      ov += Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 97 + 31) % W}" cy="${18 + (i * 53) % (H - 36)}" r="${(0.7 + (i % 3) * 0.55).toFixed(2)}" style="fill:${P.ink};opacity:.7"/>`).join(""); // dust, frozen
+      if (t >= 2750) { setSeed(2750);
+        let cracks = "";
+        for (let i = 0; i < 11; i++) { const a = (i / 11) * Math.PI * 2 + 0.25; const pts: P[] = [vp]; let x = vp[0], y = vp[1];
+          for (let k = 1; k <= 5; k++) { const L = 16 + k * 5; x += Math.cos(a + (k % 2 ? 0.35 : -0.35)) * L; y += Math.sin(a + (k % 2 ? 0.35 : -0.35)) * L * 0.7; pts.push([x, y]); }
+          cracks += scribble(pts, 0.4, 1); }
+        ov += `<path d="${r1(cracks)}" style="fill:none;stroke:${P.ink};stroke-width:2.4;stroke-linejoin:miter"/>`;
+      }
+      if (t >= 3000) ov += sfx([vp[0] + 92, vp[1] - 92], "キーン", seg(t, 3000, 3100), -4, true, "RING");
+      // the world turns to a negative
+      ov += `<rect width="${W}" height="${H}" style="fill:#fff;mix-blend-mode:difference"/>`;
+      // red perspective lines: a tunnel to the pencil's point, pulling in as they draw it back
+      const g = seg(t, NEG0, NEG0 + 250), bend = 1 - windup * 0.3;
+      let grid = "";
+      for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; grid += `M${vp[0].toFixed(1)} ${vp[1].toFixed(1)} L${(vp[0] + Math.cos(a) * 900).toFixed(1)} ${(vp[1] + Math.sin(a) * 900).toFixed(1)} `; }
+      for (const r of [0.08, 0.17, 0.3, 0.47, 0.7, 1.0, 1.4]) { const w = W * r * bend, hh = H * r * bend * 1.5; grid += `M${(vp[0] - w / 2).toFixed(1)} ${(vp[1] - hh / 2).toFixed(1)} h${w.toFixed(1)} v${hh.toFixed(1)} h${(-w).toFixed(1)} Z `; }
+      ov += `<path d="${grid}" style="fill:none;stroke:${RED};stroke-width:1.1;opacity:${(g * 0.8).toFixed(2)}"/>`;
+      // the crimson sketch flash: both of them, misregistered in red, and a red border
+      if (t >= 2750 && t < 2950) ov += `<style>.rc path,.rc circle,.rc ellipse{stroke:${RED}!important;fill:none!important}</style><g class="rc" transform="translate(3 -2)"><g transform="${sceneT}">${h.svg}${s1svg}</g></g>` +
+        `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" style="fill:none;stroke:${RED};stroke-width:6"/>`;
+      // 描 (draw): a giant red brush kanji slams in behind them
+      if (t >= 2900) { const k = seg(t, 2900, 2980), shake = t < 3150 ? Math.sin(t / 14) * 5 * (1 - seg(t, 2980, 3150)) : 0, sz = 230 * (1.6 - 0.6 * k);
+        ov += `<text x="${(650 + shake).toFixed(1)}" y="${(122 + sz * 0.36).toFixed(1)}" text-anchor="middle" transform="rotate(-6 650 122)" style="font:900 ${sz.toFixed(0)}px ${JPS};fill:${RED};stroke:${paper};stroke-width:4;paint-order:stroke;opacity:${k.toFixed(2)}">描</text>`; }
+    }
+    // the stroke lands: white flash, a shockwave ring, the line redrawn
+    if (on(t, BOOM, BOOM + 500)) { const k = seg(t, BOOM, BOOM + 500);
+      ov += `<rect width="${W}" height="${H}" style="fill:${paper};opacity:${(1 - ease(k)).toFixed(2)}"/>` +
+        `<ellipse cx="${vp[0].toFixed(1)}" cy="${(vp[1] + 10).toFixed(1)}" rx="${(30 + ease(k) * 560).toFixed(0)}" ry="${(10 + ease(k) * 110).toFixed(0)}" style="fill:none;stroke:${P.ink};stroke-width:${(7 * (1 - k) + 0.8).toFixed(1)};opacity:${(1 - k).toFixed(2)}"/>`; }
+    if (on(t, BOOM, BOOM + 1000)) ov += sfx([vp[0] + 150, 92], "ドォン！", seg(t, BOOM, BOOM + 100), -8, false, "BOOM");
+    if (t >= 600 && t < NEG0) ov += bubble(px([120, lineY - 58]), tr("一緒に描こう。", "Let's draw it\ntogether."), px([137, lineY - 30]), seg(t, 600, 800), 14);
     if (t >= 4900) ov += bubble(px([214, lineY - 60]), tr("お茶にしよう。", "Tea?"), px([198, lineY - 24]), seg(t, 4900, 5100), 14);
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 5300, hold: 4000, frame, backdrop: "", tc: 91500, turn: true,
-    label: "He holds out the pencil. His shadow self takes it and fades into the line, which redraws itself. A panda brings tea." });
+  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 5600, hold: 3600, frame, backdrop: clouds, tc: 91500, turn: true,
+    label: "He and his shadow self hold the pencil together. The world flips to a negative, red lines rush at the pencil's point, a giant red 描 (draw) slams in, and the stroke lands: a white flash, a shockwave, the line redrawn, the clouds parting. Then a panda brings tea." });
 }
 
 // =========================================================================================
