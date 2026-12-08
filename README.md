@@ -27,8 +27,8 @@ For direct sync instead of copy and paste: `claude mcp add agentation -- npx -y 
 
 The site runs on Cloudflare Pages (project `portfolio`, domain diwakarbhagat.com), with one Pages Function for the visit count (`functions/api/visits.js`, KV binding in `wrangler.toml`).
 
-- **Automatic:** `.github/workflows/deploy.yml` builds and deploys on every push to `main`, once a day at 03:00 UTC (so "recent on github" stays fresh), and on demand from the Actions tab. It needs the repository secrets `CLOUDFLARE_API_TOKEN` (a token with Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
-- **By hand:** `npm run build && npx wrangler pages deploy --branch main`.
+- **Automatic:** the Cloudflare Pages project `portfolio-git` is connected to this repo and builds and deploys every push to `main` (build `npm run build`, output `dist`). Push and it is live in about 30 seconds.
+- Don't use `wrangler pages deploy`: it uploads to the old `portfolio` project, which no longer serves the domain.
 
 ## Credits
 
