@@ -86,7 +86,8 @@ for (const c of ssr.cases) {
 }
 
 // The GitHub profile README: "The Secret Life of Diwakar Bhagat" (drafts/the-secret-life.md), a
-// manga chapter of animated pages in two editions (English, 日本語), light and dark. Plus the live
+// manga chapter of animated pages, Japanese with English beneath, light and dark, and the clickable
+// about / work / connect panel. Plus the live
 // visit-count footer template (functions/readme/[file].js fills in the count).
 const readme = new URL("../dist/readme/", import.meta.url);
 mkdirSync(readme, { recursive: true });
@@ -94,12 +95,18 @@ const make = { header: ssr.header, cold: ssr.coldOpen, title: ssr.titleCard, ch1
   sea: ssr.seaPage, ch4: ssr.sceneSteel, face: ssr.facePage, answer: ssr.answerPage, credits: ssr.credits, footer: ssr.footer };
 for (const theme of ["light", "dark"]) {
   writeFileSync(new URL(`foot-${theme}.tpl.svg`, readme), ssr.renderFooter(theme));
-  for (const [code, label] of [["en", "English"], ["ja", "日本語"]]) for (const on of [true, false])
-    writeFileSync(new URL(`tab-${code}-${on ? "on" : "off"}-${theme}.svg`, readme), ssr.tabSvg(label, on, theme));
-  for (const ln of ["en", "ja"]) for (const name of ssr.PAGES) writeFileSync(new URL(`${name}-${ln}-${theme}.svg`, readme), make[name](theme, ln));
+  // one edition: Japanese with the English beneath it, like a translated manga
+  for (const name of ssr.PAGES) writeFileSync(new URL(`${name}-${theme}.svg`, readme), make[name](theme, "both"));
 }
-writeFileSync(new URL("README.md", readme), ssr.profileReadme("en"));
-writeFileSync(new URL("README.ja.md", readme), ssr.profileReadme("ja"));
+// the clickable panel: chalk on a blackboard in both themes
+for (const key of ["about", "work", "connect"]) {
+  const label = ssr.navLabel(key);
+  ssr.NAV_W[key] = Number(/width="(\d+)"/.exec(label)[1]);
+  writeFileSync(new URL(`nav-${key}.svg`, readme), label);
+  writeFileSync(new URL(`nav-${key}-scene.svg`, readme), ssr.navScene(key));
+}
+for (const kind of ["in", "x", "gh", "site", "film", "case"]) writeFileSync(new URL(`icon-${kind}.svg`, readme), ssr.navIcon(kind));
+writeFileSync(new URL("README.md", readme), ssr.profileReadme());
 
 // every README image must be well-formed XML: GitHub shows a broken image for a single stray quote
 const { readdirSync } = await import("node:fs");
@@ -110,4 +117,4 @@ for (const f of readdirSync(readme).filter((n) => n.endsWith(".svg"))) {
 }
 
 rmSync(new URL("../dist-ssr", import.meta.url), { recursive: true, force: true });
-console.log(`[prerender] home + ${ssr.cases.length} case studies + ${ssr.PAGES.length * 4} README pages written to dist/`);
+console.log(`[prerender] home + ${ssr.cases.length} case studies + ${ssr.PAGES.length * 2} README pages + the clickable panel written to dist/`);

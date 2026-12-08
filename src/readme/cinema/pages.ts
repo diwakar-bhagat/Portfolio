@@ -3,9 +3,10 @@
 // the post-credits cliffhanger. Same pencil, same kit as the four action chapters (scenes.ts).
 import { type J, type P, crouchPose, ease, mix, sitPose, standPose } from "../../components/line-figure/HeaderStory";
 import { mixPanda, pHang, pStand } from "../panda";
+import { CHALK, chalkFilter } from "./chalk";
 import { cup as cupParts } from "../panda";
 import {
-  type Lang, type Theme, PAL, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
+  type Lang, type Theme, PAL, trLine, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
 } from "./kit";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -14,6 +15,22 @@ const on = (t: number, a: number, b: number) => t >= a && t < b;
 function cupSvg(p: P, t: number) { const d = cupParts(p, t, 1); return pth(d.steam, "kt") + pth(d.handle, "kf") + pth(d.cup, "kf"); }
 const bowBot = (x: number, y: number, bow: number, t: number, k = 1.5) => // the bot, tipping forward from its feet
   `<g transform="translate(${x} ${y}) rotate(${(-bow * 28).toFixed(1)}) scale(${k}) translate(${-x} ${-y})">${botSvg(x, y, 1, 0, false, t, 0)}</g>`;
+/**
+ * Mr Mac, keeper of the AI source model: a little retro computer (scene units, ground at (x, y)).
+ * A screen with a face, a floppy slot and a dial on the base. `tilt` bows him forward (radians).
+ */
+export function macSvg(x: number, y: number, t: number, tilt = 0, k = 1) {
+  const blink = t % 3300 < 140;
+  const o = (q: P): P => { const c = Math.cos(tilt), sn = Math.sin(tilt); const qx = q[0] * k, qy = q[1] * k; return [x + qx * c - qy * sn, y + qx * sn + qy * c]; };
+  const rect = (x0: number, y0: number, x1: number, y1: number) => scribble(([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]] as P[]).map(o), 0.12, 2);
+  const eyes = blink ? scribble([o([-3.4, -14.6]), o([-1.8, -14.6])], 0.05, 1) + scribble([o([1.8, -14.6]), o([3.4, -14.6])], 0.05, 1)
+    : loop(o([-2.6, -14.8]), 0.7 * k, 0.04) + loop(o([2.6, -14.8]), 0.7 * k, 0.04);
+  return pth(rect(-12, -5, 12, 0), "kf") + pth(rect(-10.5, -22, 10.5, -5), "kf") + pth(rect(-7.5, -19.5, 7.5, -8.5), "kf") + // base, case, screen (boxy, like an old desktop)
+    pth(eyes, "kk") + pth(scribble([o([-2.6, -12.2]), o([0, -11]), o([2.6, -12.2])], 0.05, 2), "k") + // a smile
+    pth(scribble([o([-8, -2.6]), o([-1, -2.6])], 0.05, 1), "k2") + pth(loop(o([8, -2.6]), 1.3 * k, 0.05), "k") + pth(scribble([o([4, -3.4]), o([4.6, -1.8])], 0.05, 1), "k") +
+    pth(scribble([o([-9.4, -21]), o([-8, -20.2]), o([-9.4, -19.4])], 0.05, 1), "k"); // a little play mark in the corner
+}
+
 /** Kneeling, head bowed, a hand to the face. */
 function kneelPose(shake: number): J {
   return { hip: [0, -8.5], neck: [4.6, -19 + shake], head: [7.2, -21.5 + shake], shoulder: [4, -17 + shake], elbow: [7.4, -13.5], hand: [7.6, -19 + shake],
@@ -161,14 +178,14 @@ export function titleCard(theme: Theme, ln: Lang): string {
     `<ellipse cx="${W / 2}" cy="${H / 2}" rx="250" ry="88" style="fill:${c.paper}"/>`;
   const frame = (t: number) => {
     const k = ease(seg(t, 300, 1400)), k2 = ease(seg(t, 2300, 3000));
-    const big = ln === "ja" ? `<text x="${W / 2}" y="${H / 2 + 12}" text-anchor="middle" style="font:900 30px ${JPF};fill:${c.ink};letter-spacing:.04em">ディワカル・バガットの秘密</text>`
+    const big = ln === "ja" && false ? `<text x="${W / 2}" y="${H / 2 + 12}" text-anchor="middle" style="font:900 30px ${JPF};fill:${c.ink};letter-spacing:.04em">ディワカル・バガットの秘密</text>`
       : `<text x="${W / 2}" y="${H / 2 + 16}" text-anchor="middle" style="font:400 52px ${FRAK};fill:${c.ink}">𝕯𝖎𝖜𝖆𝖐𝖆𝖗 𝕭𝖍𝖆𝖌𝖆𝖙</text>`;
-    const small = ln === "ja" ? `<text x="${W / 2}" y="${H / 2 - 36}" text-anchor="middle" style="font:400 22px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊 𝖔𝖋 𝕯𝖎𝖜𝖆𝖐𝖆𝖗 𝕭𝖍𝖆𝖌𝖆𝖙</text>`
+    const small = ln === "ja" && false ? `<text x="${W / 2}" y="${H / 2 - 36}" text-anchor="middle" style="font:400 22px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊 𝖔𝖋 𝕯𝖎𝖜𝖆𝖐𝖆𝖗 𝕭𝖍𝖆𝖌𝖆𝖙</text>`
       : `<text x="${W / 2}" y="${H / 2 - 36}" text-anchor="middle" style="font:400 26px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊 𝖔𝖋</text>`;
-    const sub = `<text x="${W / 2}" y="${H / 2 + 46}" text-anchor="middle" style="font:700 14px ${JPF};fill:${c.ink};letter-spacing:.5em">${ln === "ja" ? "ＴＨＥ ＳＥＣＲＥＴ ＬＩＦＥ" : "ディワカル・バガットの秘密の人生"}</text>`;
+    const sub = `<text x="${W / 2}" y="${H / 2 + 46}" text-anchor="middle" style="font:700 14px ${JPF};fill:${c.ink};letter-spacing:.5em">ディワカル・バガットの秘密の人生</text>`;
     const ov = `<g opacity="${k.toFixed(2)}" transform="translate(${W / 2} ${H / 2}) scale(${(0.92 + 0.08 * k).toFixed(3)}) translate(${-W / 2} ${-H / 2})">${small}${big}${sub}</g>` +
-      `<rect x="${W / 2 - 170}" y="18" width="340" height="24" style="fill:${c.ink}"/><text x="${W / 2}" y="34" text-anchor="middle" style="font:700 11px ${JPF};fill:${c.paper};letter-spacing:.42em;opacity:${(0.85 * k).toFixed(2)}">${tr("ディワカル・バガット・プロダクション 作品", "A DIWAKAR BHAGAT PRODUCTION")}</text>` +
-      `<g opacity="${k2.toFixed(2)}"><rect x="${W / 2 - 110}" y="${H - 52}" width="220" height="28" style="fill:${c.paper}"/><text x="${W / 2}" y="${H - 33}" text-anchor="middle" style="font:800 13px ${JPF};fill:${c.ink};letter-spacing:.32em">${tr("７２時間前", "72 HOURS EARLIER")}</text></g>`;
+      `<rect x="${W / 2 - 280}" y="18" width="560" height="24" style="fill:${c.ink}"/><text x="${W / 2}" y="34" text-anchor="middle" style="font:700 11px ${JPF};fill:${c.paper};letter-spacing:.42em;opacity:${(0.85 * k).toFixed(2)}">${trLine("ディワカル・バガット・プロダクション", "A DIWAKAR BHAGAT PRODUCTION")}</text>` +
+      `<g opacity="${k2.toFixed(2)}"><rect x="${W / 2 - 150}" y="${H - 52}" width="300" height="28" style="fill:${c.paper}"/><text x="${W / 2}" y="${H - 33}" text-anchor="middle" style="font:800 13px ${JPF};fill:${c.ink};letter-spacing:.32em">${trLine("７２時間前", "72 HOURS EARLIER")}</text></g>`;
     return { scene: "", over: ov };
   };
   return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 3100, hold: 5000, holdDrawings: 1, frame, backdrop, tc: 7400, turn: true,
@@ -211,33 +228,77 @@ export function facePage(theme: Theme, ln: Lang): string {
   const W = 830, H = 300, lineY = 300, S = 1, CX = W / 2;
   const c = PAL[theme];
   const cx = 415, cy = 150, R = 92;
+  const M = (pts: [number, number][], dx = 0, dy = 0): P[] => pts.map(([x, y]) => [cx + x + dx, cy + y + dy] as P);
+  // the helmet, in panel px around the face's centre (original: samurai kuwagata blades, not a crest)
+  const shell: [number, number][] = [[-58, -98], [58, -98], [84, -62], [92, -12], [74, 40], [44, 92], [-44, 92], [-74, 40], [-92, -12], [-84, -62], [-58, -98]];
+  const hornL: [number, number][] = [[-46, -84], [-108, -122], [-142, -136], [-100, -100], [-62, -92]];
+  const hornR: [number, number][] = hornL.map(([x, y]) => [-x, y]);
+  const crackPts: [number, number][] = [[2, -98], [-6, -62], [9, -28], [-5, 8], [7, 44], [-3, 92]];
+  const crackLen = (k: number) => { const n = 1 + (crackPts.length - 1) * k; const pts = crackPts.slice(0, Math.floor(n) + 1); const f = n - Math.floor(n);
+    if (f > 0 && Math.floor(n) + 1 < crackPts.length) { const a = crackPts[Math.floor(n)], b2 = crackPts[Math.floor(n) + 1]; pts.push([lerp(a[0], b2[0], f), lerp(a[1], b2[1], f)]); } return pts; };
+  // the halves: clip along the jagged crack
+  const leftPoly = [...crackPts.map(([x, y]) => [cx + x, cy + y]), [cx - 400, cy + 400], [cx - 400, cy - 400]].map((p) => p.join(",")).join(" ");
+  const rightPoly = [...crackPts.map(([x, y]) => [cx + x, cy + y]), [cx + 400, cy + 400], [cx + 400, cy - 400]].map((p) => p.join(",")).join(" ");
+  const halves = `<clipPath id="halfL"><polygon points="${leftPoly}"/></clipPath><clipPath id="halfR"><polygon points="${rightPoly}"/></clipPath>`;
+  const plate = (glow: number) => {
+    const sticker = `<path d="${scribble(M(shell), 0.6, 2)}" style="fill:${CHALK.chalk};stroke:${CHALK.chalk};stroke-width:16;stroke-linejoin:round"/>` +
+      [hornL, hornR].map((h) => `<path d="${scribble(M(h), 0.5, 2)}" style="fill:${CHALK.chalk};stroke:${CHALK.chalk};stroke-width:12;stroke-linejoin:round"/>`).join("");
+    const dark = `<path d="${scribble(M(shell), 0.6, 2)}" style="fill:#262626;stroke:#111;stroke-width:2"/>` +
+      [hornL, hornR].map((h) => `<path d="${scribble(M(h), 0.5, 2)}" style="fill:#262626;stroke:#111;stroke-width:2"/>`).join("");
+    const lines = (pts: [number, number][]) => `<path d="${scribble(M(pts), 0.4, 3)}" style="fill:none;stroke:${CHALK.chalk};stroke-width:2.2;stroke-linecap:round"/>`;
+    const eye = (sgn: number) => `<path d="${scribble(M([[-52 * sgn, -12], [-12 * sgn, -2], [-16 * sgn, 9], [-50 * sgn, 1], [-52 * sgn, -12]]), 0.3, 2)}" style="fill:${CHALK.chalk};opacity:${glow.toFixed(2)};stroke:${CHALK.chalk};stroke-width:1.5"/>`;
+    const detail = lines([[-58, -98], [-30, -70], [30, -70], [58, -98]]) + lines([[0, -70], [0, -40]]) + // brow plate and the seam
+      `<path d="${scribble(M([[0, -88], [7, -79], [0, -70], [-7, -79], [0, -88]]), 0.2, 2)}" style="fill:${c.acc};stroke:${CHALK.chalk};stroke-width:1.6"/>` + // the gem
+      eye(1) + eye(-1) +
+      [24, 33, 42].map((y) => lines([[-64, y], [-36, y + 3]]) + lines([[64, y], [36, y + 3]])).join("") + // cheek vents
+      lines([[-22, 58], [22, 58], [16, 90], [-16, 90], [-22, 58]]) + // chin plate
+      `<path d="${loop([cx - 96, cy - 18], 15, 0.4)}" style="fill:#262626;stroke:${CHALK.chalk};stroke-width:2.4"/><path d="${loop([cx + 96, cy - 18], 15, 0.4)}" style="fill:#262626;stroke:${CHALK.chalk};stroke-width:2.4"/>` +
+      lines([[-110, -124], [-70, -98]]) + lines([[110, -124], [70, -98]]);
+    // chalk grain only on the cream (the sticker edge and the drawn details); the faceplate stays solid
+    return `<g filter="url(#chalk)">${sticker}</g>${dark}<g filter="url(#chalk)">${detail}</g>`;
+  };
+  // his face under the mask: half in heavy shadow, one eye catching the light
+  const faceUnder = (t: number) => pth(scribble(ellipse([cx, cy], R, R * 1.05, 28), 0.8, 1), "kf") +
+    `<path d="M${cx + 4} ${cy - R * 1.04} A${R} ${R * 1.05} 0 0 0 ${cx + 4} ${cy + R * 1.04} Q${cx - 6} ${cy} ${cx + 4} ${cy - R * 1.04} Z" style="fill:${c.ink};opacity:.9"/>` +
+    pth(Array.from({ length: 22 }, (_, i) => scribble([[cx + 4 + i * 3.6, cy - R * 0.9 + (i % 4) * 6], [cx + 10 + i * 3.6, cy + R * 0.7]], 0.8, 2)).join(""), "kt") +
+    pth(scribble([[cx + 22, cy - 6], [cx + 40, cy - 9], [cx + 52, cy - 4]], 0.4, 2), "k3") + pth(loop([cx + 38, cy - 3], t % 3000 < 160 ? 0.6 : 3.4, 0.2), "kk") +
+    `<circle cx="${cx - 34}" cy="${cy - 4}" r="3" style="fill:${c.paper}"/>` +
+    pth(scribble([[cx + 14, cy + 46], [cx + 30, cy + 44]], 0.4, 2), "k2") + pth(scribble([[cx + 30, cy + 8], [cx + 36, cy + 26], [cx + 28, cy + 30]], 0.4, 2), "k") +
+    pth(scribble([[cx - 70, cy - R * 0.85], [cx - 30, cy - R * 1.15], [cx + 20, cy - R * 1.1], [cx + 70, cy - R * 0.9], [cx + 90, cy - R * 0.5]], 1.2, 4), "k3");
   const frame = (t: number) => {
-    const crack = seg(t, 600, 1400), fall = ease(seg(t, 1600, 2600));
-    let ov = "";
-    // his face, under the mask: half in heavy shadow, one eye catching the light
-    const face = pth(scribble(ellipse([cx, cy], R, R * 1.05, 28), 0.8, 1), "kf") +
-      `<path d="M${cx + 4} ${cy - R * 1.04} A${R} ${R * 1.05} 0 0 0 ${cx + 4} ${cy + R * 1.04} Q${cx - 6} ${cy} ${cx + 4} ${cy - R * 1.04} Z" style="fill:${c.ink};opacity:.9"/>` +
-      pth(Array.from({ length: 22 }, (_, i) => scribble([[cx + 4 + i * 3.6, cy - R * 0.9 + (i % 4) * 6], [cx + 10 + i * 3.6, cy + R * 0.7]], 0.8, 2)).join(""), "kt") +
-      pth(scribble([[cx + 22, cy - 6], [cx + 40, cy - 9], [cx + 52, cy - 4]], 0.4, 2), "k3") + pth(loop([cx + 38, cy - 3], t % 3000 < 160 ? 0.6 : 3.4, 0.2), "kk") +
-      `<circle cx="${cx - 34}" cy="${cy - 4}" r="3" style="fill:${c.paper}"/>` + // the eye in the shadow, catching light
-      pth(scribble([[cx + 14, cy + 46], [cx + 30, cy + 44]], 0.4, 2), "k2") + pth(scribble([[cx + 30, cy + 8], [cx + 36, cy + 26], [cx + 28, cy + 30]], 0.4, 2), "k") +
-      pth(scribble([[cx - 70, cy - R * 0.85], [cx - 30, cy - R * 1.15], [cx + 20, cy - R * 1.1], [cx + 70, cy - R * 0.9], [cx + 90, cy - R * 0.5]], 1.2, 4), "k3"); // hair
-    ov += face;
-    // the mask over it, cracking then falling in two halves
-    const mask = (side: number) => {
-      const dx = side * fall * 60, dy = fall * fall * 260, rot = side * fall * 22;
-      const m = ironMask([cx, cy], 1).replace(/<path /g, '<path vector-effect="non-scaling-stroke" style="stroke-width:2.4px" '); // scaled up 15x, lines stay pencil-thin
-      return `<g transform="translate(${dx} ${dy}) rotate(${rot} ${cx} ${cy})"><g clip-path="url(#half${side > 0 ? "R" : "L"})"><g transform="translate(${cx} ${cy}) scale(15) translate(${-cx} ${-cy})">${m}</g></g></g>`;
+    let ov = faceUnder(t);
+    const crackK = ease(seg(t, 500, 1350)), split = ease(seg(t, 1750, 2050)), fall = seg(t, 2000, 2900);
+    const shake = on(t, 900, 1750) ? Math.sin(t / 23) * 2.2 * (1 - seg(t, 900, 1750)) : 0;
+    const glow = t < 1450 ? 0.85 + Math.sin(t / 90) * 0.15 : on(t, 1450, 1700) ? (Math.floor(t / 70) % 2 ? 0.9 : 0.1) : 0.05; // the eyes flicker out
+    // the two halves: apart along the crack, then falling with a turn
+    const half = (side: number) => {
+      const dx = side * (split * 22 + fall * 70) + shake, dy = fall * fall * 330, rot = side * (split * 4 + fall * 28);
+      return `<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)}) rotate(${rot.toFixed(1)} ${cx} ${cy + 92})"><g clip-path="url(#half${side > 0 ? "R" : "L"})">${plate(glow)}</g></g>`;
     };
-    ov += mask(-1) + mask(1);
-    if (crack > 0) ov += pth(scribble(([[cx + 2, cy - R * 1.1], [cx - 6, cy - 50], [cx + 8, cy - 10], [cx - 4, cy + 30], [cx + 4, cy + R]] as P[]).slice(0, 2 + Math.floor(crack * 3)), 0.5, 3), "k3");
-    if (on(t, 650, 1500)) ov += sfx([cx + 150, 70], "ピシッ", seg(t, 650, 760), -8, true, "CRACK");
-    if (t >= 2900) ov += bubble([cx - 230, 90], tr("俺は…お前だ。", "I… am you."), [cx - 60, cy], seg(t, 2900, 3100), 16);
+    if (fall < 1) ov += half(-1) + half(1);
+    // the crack: ink edges with light bleeding through
+    if (crackK > 0 && split < 0.5) {
+      const pts = M(crackLen(crackK));
+      ov += `<path d="${scribble(pts, 0.5, 3)}" style="fill:none;stroke:${c.glow};stroke-width:${(5 + crackK * 3).toFixed(1)};stroke-linecap:round;opacity:.85"/>` +
+        `<path d="${scribble(pts, 0.6, 3)}" style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round"/>`;
+      if (crackK > 0.4) ov += `<path d="${scribble(M([[9, -28], [34, -40], [46, -36]]), 0.6, 2) + scribble(M([[-5, 8], [-30, 18], [-40, 30]]), 0.6, 2)}" style="fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round"/>`;
+    }
+    // chips flying off the crack
+    if (on(t, 1000, 2000)) for (let i = 0; i < 7; i++) {
+      const k = seg(t, 1000 + i * 60, 1800 + i * 60), o0 = crackPts[1 + (i % 4)], dir = i % 2 ? 1 : -1;
+      const px0 = cx + o0[0] + dir * (20 + k * (50 + i * 9)), py0 = cy + o0[1] - 20 * Math.sin(k * Math.PI) + k * k * 120;
+      if (k > 0 && k < 1) ov += `<path d="M${px0} ${py0} l${4 + (i % 3) * 2} -3 l-2 ${5 + (i % 2) * 2} z" transform="rotate(${(k * 400 * dir).toFixed(0)} ${px0} ${py0})" style="fill:#262626;stroke:${CHALK.chalk};stroke-width:1.2"/>`;
+    }
+    // dust where the halves land
+    if (on(t, 2500, 3400)) { const k = seg(t, 2500, 3400); for (const sgn of [-1, 1]) ov += pth(loop([cx + sgn * (90 + k * 60), H - 10 - k * 14], 6 + k * 14, 1.2), "so"); }
+    if (on(t, 560, 1300)) ov += sfx([cx + 160, 70], "ピシッ", seg(t, 560, 680), -8, true, "CRACK");
+    if (on(t, 1480, 2100)) ov += sfx([cx - 170, 90], "バキッ", seg(t, 1480, 1600), 8, false, "SNAP");
+    if (t >= 3000) ov += bubble([cx - 230, 90], tr("俺は…お前だ。", "I… am you."), [cx - 60, cy], seg(t, 3000, 3200), 16);
     return { scene: "", over: ov };
   };
-  const halves = `<clipPath id="halfL"><rect x="0" y="0" width="${cx}" height="${H}"/></clipPath><clipPath id="halfR"><rect x="${cx}" y="0" width="${W - cx}" height="${H}"/></clipPath>`;
-  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 3400, hold: 4000, frame, backdrop: `<defs>${halves}</defs><rect x="0" y="0" width="${W}" height="${H}" fill="url(#tone)" opacity=".6"/>`, tc: 84100, turn: true,
-    label: "Close up: the iron mask cracks and falls in two halves. Under it is his own face, half in shadow." });
+  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 3500, hold: 4000, frame,
+    backdrop: `<defs>${halves}${chalkFilter()}</defs><rect x="0" y="0" width="${W}" height="${H}" fill="url(#tone)" opacity=".6"/>`, tc: 84100, turn: true,
+    label: "Close up: a dark samurai-mecha helmet cracks down the middle, light bleeding through; the halves fall away. Under it is his own face, half in shadow." });
 }
 
 // =========================================================================================
@@ -268,6 +329,8 @@ export function answerPage(theme: Theme, ln: Lang): string {
     }
     // the pencil drawing the line back, a bright tip running along it
     if (heal > 0 && heal < 1) { const x = gapA + (gapB - gapA) * heal; sc += pth(scribble([[x, lineY], [x + 3, lineY - 8]], 0.05, 1), "k2"); }
+    // Mr Mac watches from the end of the line
+    sc += macSvg(232, lineY, t, Math.sin(t / 600) * 0.03);
     // the panda arrives with chai at the end
     if (t >= 4300) { const k = ease(seg(t, 4300, 4800)); const pp = mixPanda(pHang(4), pStand(), k); pp.eyes = "happy"; pp.hands = [pp.hands[0], [6.5, -13]];
       sc += `<g clip-path="url(#above)">${pandaSvg(198, lineY, -1, pp)}${cupSvg([198 - 6.8, lineY - 11.5 + (1 - k) * 20], t)}</g>`; }
@@ -287,16 +350,17 @@ export function credits(theme: Theme, ln: Lang): string {
   const W = 830, H = 300, lineY = 300, S = 2.6, CX = W / 2 / 2.6;
   const c = PAL[theme];
   const rows: [string, string][] = [
-    [tr("監督・脚本・主演", "DIRECTED, WRITTEN & STARRING"), "Diwakar Bhagat"],
-    [tr("共同制作", "CO-CREATED WITH"), "Claude sensei"],
-    [tr("パンダ", "THE PANDA"), tr("パンダ", "Panda")],
-    [tr("縄", "THE ROPE"), tr("縄", "Rope")],
-    [tr("鉄仮面", "IRON MASK"), tr("鉄仮面（？）", "Iron Mask (?)")],
-    [tr("オレンジ団", "THE ORANGE GANG"), tr("オレンジ団", "The Orange Gang")],
+    [trLine("監督・脚本・主演", "DIRECTED, WRITTEN & STARRING"), "Diwakar Bhagat"],
+    [trLine("共同制作", "CO-CREATED WITH"), "Claude sensei"],
+    [trLine("ＡＩモデルの守り手", "AI SOURCE MODEL HOLDER"), trLine("ミスター・マック", "Mr Mac")],
+    [trLine("パンダ", "THE PANDA"), trLine("パンダ", "Panda")],
+    [trLine("縄", "THE ROPE"), trLine("縄", "Rope")],
+    [trLine("鉄仮面", "IRON MASK"), trLine("鉄仮面（？）", "Iron Mask (?)")],
+    [trLine("オレンジ団", "THE ORANGE GANG"), trLine("オレンジ団", "The Orange Gang")],
   ];
   const ROLL = 12000, rowH = 120, top = H + 20, endY = -(rows.length * rowH + 40);
   // the two bowers: frames inside the rolling group, in panel px (each row's figure to the left of its name)
-  type Who = "him" | "bot" | "panda" | "rope" | "mask" | "gang";
+  type Who = "him" | "bot" | "mac" | "panda" | "rope" | "mask" | "gang";
   // everyone in the cast takes a bow beside their credit (drawn in scene units, scaled 2.6)
   const bowFrames = (n: number, who: Who) => {
     const t = n * 83, k = ease((Math.sin((t / 2400) * Math.PI * 2 - Math.PI / 2) + 1) / 2); // bow, rise, bow
@@ -305,6 +369,7 @@ export function credits(theme: Theme, ln: Lang): string {
     if (who === "him") return big(hero(sx, sy, 1, bowPose(k), [40, 30], t).svg);
     if (who === "rope") { const h = hero(sx, sy, 1, bowPose(k), [40, 30], t, undefined, true); return big(h.svg + ropeGear(h.head, 1)); }
     if (who === "mask") { const h = hero(sx, sy, 1, bowPose(k), [40, 30], t, undefined, true); return big(cloak(h.shoulder, 1, t, 26) + h.svg + ironMask(h.head, 1)); }
+    if (who === "mac") return big(macSvg(sx, sy, t + 900, -0.38 * k, 1.25));
     if (who === "panda") { const pp = pStand(); pp.eyes = "happy"; pp.head = [pp.head[0] + 4 * k, pp.head[1] + 3.4 * k]; pp.body = [pp.body[0] + 1.4 * k, pp.body[1] + 0.6 * k];
       pp.shoulders = [[pp.shoulders[0][0] + 2 * k, pp.shoulders[0][1] + 2 * k], [pp.shoulders[1][0] + 2 * k, pp.shoulders[1][1] + 2 * k]];
       return big(pandaSvg(sx, sy, 1, pp)); }
@@ -315,7 +380,7 @@ export function credits(theme: Theme, ln: Lang): string {
   const loopFrames = (who: Who) => strip(Array.from({ length: 29 }, (_, n) => bowFrames(n, who)), W, rowH, 29 * 83);
   const body = rows.map(([role, nm], i) => {
     const y = i * rowH;
-    const who: Who[] = ["him", "bot", "panda", "rope", "mask", "gang"];
+    const who: Who[] = ["him", "bot", "mac", "panda", "rope", "mask", "gang"];
     const fig = `<g transform="translate(0 ${y - 48})">${loopFrames(who[i])}</g>`;
     const xml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     return fig + `<text class="creds" x="${W / 2 + 10}" y="${y + 20}">${xml(role)}</text><text class="cred" x="${W / 2 + 10}" y="${y + 44}">${xml(nm)}</text>`;
@@ -350,7 +415,7 @@ export function footer(theme: Theme, ln: Lang): string {
       const n = Math.ceil(draw * parts.length);
       sc += `<g opacity=".8">${pth(parts.slice(0, n).join(""), "k2")}</g>`;
     }
-    if (t >= 4700) ov += `<text class="title" style="font-size:20px;letter-spacing:.2em" x="${W / 2}" y="${H - 14}" text-anchor="middle" opacity="${(0.4 + 0.6 * seg(t, 4700, 5200)).toFixed(2)}">${tr("つづく", "TO BE CONTINUED")}</text>`;
+    if (t >= 4700) ov += `<text class="title" style="font-size:20px;letter-spacing:.2em" x="${W / 2}" y="${H - 14}" text-anchor="middle" opacity="${(0.4 + 0.6 * seg(t, 4700, 5200)).toFixed(2)}">${trLine("つづく", "TO BE CONTINUED")}</text>`;
     if (on(t, 1700, 3000)) ov += bubble(toPanel(W, lineY, S, CX)([hx - 30, lineY - 24]), tr("まだ…終わってない。", "It's… not over."), toPanel(W, lineY, S, CX)([hx, lineY - 2]), seg(t, 1700, 1900), 13);
     return { scene: sc, over: ov };
   };

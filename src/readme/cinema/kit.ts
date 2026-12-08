@@ -10,10 +10,15 @@ import { bot, ellipse } from "../../components/line-figure/footerScene";
 import { panda, type PandaPose } from "../panda";
 
 export type Theme = "light" | "dark";
-export type Lang = "en" | "ja";
-let LANG: Lang = "ja";
-/** Pick the line for the edition being drawn (set by cinema()). */
-export const tr = (ja: string, en: string) => (LANG === "en" ? en : ja);
+export type Lang = "en" | "ja" | "both";
+let LANG: Lang = "both";
+/**
+ * The line for the edition being drawn (set by cinema()). "both" (the README): Japanese first, the
+ * English under it in smaller type, as in a translated manga ("§" marks the smaller line).
+ */
+export const tr = (ja: string, en: string) => (LANG === "en" ? en : LANG === "ja" ? ja : `${ja}\n§${en.replace(/\n/g, " ")}`);
+/** For one-line places (titles, credits): both languages side by side. */
+export const trLine = (ja: string, en: string) => (LANG === "en" ? en : LANG === "ja" ? ja : `${ja}  ${en}`);
 export const lang = () => LANG;
 export const DT = 83;
 export const PAL: Record<Theme, Record<string, string>> = {
@@ -102,7 +107,7 @@ export function strip(cells: string[], W: number, H: number, period: number, del
 
 export function cinema(spec: CinemaSpec): string {
   const { W, H, lineY, S, action, hold, cx } = spec;
-  LANG = spec.lang ?? "ja";
+  LANG = spec.lang ?? "both";
   stripN = 0;
   const c = PAL[spec.theme];
   const cycle = Math.round((action + hold) / DT) * DT;
@@ -189,9 +194,9 @@ export function bubble(at: P, text: string, to: P, pop = 1, size = 15): string {
   if (pop <= 0 || !text) return "";
   setSeed([...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 100003, 17)); // a bubble keeps its outline: no boil
   const isCJK = (ch: string) => /[\u3000-\u9fff\uff00-\uffef]/.test(ch);
-  const lines = text.split("\n");
-  const lineW = (l: string) => [...l].reduce((a, ch) => a + (isCJK(ch) ? size * 1.02 : size * 0.56), 0);
-  const w = Math.max(...lines.map(lineW)) + 24, lh = size * 1.18, h = lines.length * lh + 16;
+  const lines = text.split("\n").map((l) => (l.startsWith("§") ? { t: l.slice(1), z: Math.round(size * 0.7) } : { t: l, z: size }));
+  const lineW = (l: { t: string; z: number }) => [...l.t].reduce((a, ch) => a + (isCJK(ch) ? l.z * 1.02 : l.z * 0.56), 0);
+  const w = Math.max(...lines.map(lineW)) + 24, lhs = lines.map((l) => l.z * 1.2), h = lhs.reduce((a, b) => a + b, 0) + 14;
   const s = pop < 1 ? 0.6 + 0.4 * pop + Math.sin(pop * Math.PI) * 0.12 : 1; // a little overshoot
   const pts = ellipse([0, 0], w / 2 + 2, h / 2 + 2, 18);
   const ang = Math.atan2(to[1] - at[1], to[0] - at[0]);
@@ -199,16 +204,16 @@ export function bubble(at: P, text: string, to: P, pop = 1, size = 15): string {
   const e2: P = [Math.cos(ang + 0.25) * w / 2 * 0.9, Math.sin(ang + 0.25) * h / 2 * 0.9];
   const tipD = Math.min(26, Math.hypot(to[0] - at[0], to[1] - at[1]) - Math.max(w, h) / 2);
   const tip: P = [Math.cos(ang) * (Math.max(w, h) / 2 * 0.55 + tipD), Math.sin(ang) * (Math.max(w, h) / 2 * 0.55 + tipD)];
-  const y0 = -((lines.length - 1) * lh) / 2;
+  let yy = -h / 2 + 7;
   return `<g transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) scale(${s.toFixed(3)})">` +
     pth(scribble([e1, tip, e2], 0.3, 2), "bub") + pth(scribble(pts, 0.35, 1), "bub") +
-    lines.map((l, i) => `<text class="jp" style="font-size:${size}px" text-anchor="middle" dominant-baseline="central" y="${(y0 + i * lh + 1).toFixed(1)}">${esc(l)}</text>`).join("") + `</g>`;
+    lines.map((l, i) => { const y = yy + lhs[i] / 2; yy += lhs[i]; return `<text class="jp" style="font-size:${l.z}px${l.z < size ? ";font-weight:600;opacity:.82" : ""}" text-anchor="middle" dominant-baseline="central" y="${(y + 1).toFixed(1)}">${esc(l.t)}</text>`; }).join("") + `</g>`;
 }
 /** A sound effect in bold, tilted, with a paper outline (manga onomatopoeia). */
 export function sfx(at: P, text: string, k = 1, rot = -8, small = false, gloss = ""): string {
   if (k <= 0) return "";
   const s = k < 1 ? 0.5 + k * 0.6 : 1;
-  const g = LANG === "en" && gloss ? `<text class="gloss" text-anchor="middle" y="${small ? 15 : 20}">${esc(gloss)}</text>` : "";
+  const g = LANG !== "ja" && gloss ? `<text class="gloss" text-anchor="middle" y="${small ? 15 : 20}">${esc(gloss)}</text>` : "";
   return `<g transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${rot}) scale(${s.toFixed(2)})"><text class="${small ? "sfxs" : "sfx"}" text-anchor="middle">${esc(text)}</text>${g}</g>`;
 }
 /** Speed lines radiating from `c` (panel px), leaving a clear hole of radius r0. */

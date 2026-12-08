@@ -35,8 +35,7 @@ export function Movie() {
           <Block label="Watch">
             <p className="text-pretty">
               It plays as a manga chapter on <a href="https://github.com/diwakar-bhagat" className="row-name underline decoration-rule underline-offset-4">my GitHub profile</a>,
-              read top to bottom, in English or <a href="https://github.com/diwakar-bhagat/diwakar-bhagat/blob/main/README.ja.md" className="row-name underline decoration-rule underline-offset-4">日本語</a>.
-              Every page is below too.
+              read top to bottom, in Japanese with English beneath. Every page is below too.
             </p>
           </Block>
 
@@ -66,8 +65,8 @@ export function Movie() {
       <section aria-label="The film" className="mx-auto mt-12 max-w-[860px] space-y-3 px-5">
         {FILM.pages.map(([id, h, alt]) => (
           <picture key={id}>
-            <source media="(prefers-color-scheme: dark)" srcSet={`${SITE}/readme/${id}-en-dark.svg`} />
-            <img src={`${SITE}/readme/${id}-en-light.svg`} alt={alt} width={830} height={h} loading="lazy" decoding="async" className="block h-auto w-full" />
+            <source media="(prefers-color-scheme: dark)" srcSet={`${SITE}/readme/${id}-dark.svg`} />
+            <img src={`${SITE}/readme/${id}-light.svg`} alt={alt} width={830} height={h} loading="lazy" decoding="async" className="block h-auto w-full" />
           </picture>
         ))}
       </section>

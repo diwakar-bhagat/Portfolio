@@ -70,22 +70,31 @@ text{font:800 13px "Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-
  * URLs or the README keeps showing the old pictures.
  */
 const V = Date.now().toString(36);
-export function profileReadme(lang: "en" | "ja"): string {
+export function profileReadme(): string {
+  const img = (file: string, alt: string, w: number, h: number) => `<img src="${SITE}/readme/${file}?v=${V}" alt="${alt}" width="${w}" height="${h}">`;
   const picture = (name: string, h: number, alt: string, href = SITE) => `<a href="${href}"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="${SITE}/readme/${name}-dark.svg?v=${V}">
   <img src="${SITE}/readme/${name}-light.svg?v=${V}" alt="${alt}" width="830" height="${h}">
 </picture></a>`;
-  const tab = (code: "en" | "ja", label: string, href: string) => `<a href="${href}"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="${SITE}/readme/tab-${code}-${code === lang ? "on" : "off"}-dark.svg?v=${V}">
-  <img src="${SITE}/readme/tab-${code}-${code === lang ? "on" : "off"}-light.svg?v=${V}" alt="${label}" width="96" height="34">
-</picture></a>`;
+  // the clickable panel: each word opens its chalk scene (GitHub's <details>, no JavaScript needed)
+  const nav = (key: string, w: number, alt: string, extra = "") => `<details>
+<summary>${img(`nav-${key}.svg`, key, w, 64)}</summary>
+
+${img(`nav-${key}-scene.svg`, alt, 830, 280)}
+${extra}
+</details>`;
+  const link = (href: string, file: string, alt: string) => `<a href="${href}">${img(file, alt, 64, 64)}</a>`;
   const [head, ...rest] = ORDER;
-  return `${picture(`${head[0]}-${lang}`, head[1], head[2])}
+  return `${picture(head[0], head[1], head[2])}
 
-<p align="right">${tab("en", "English", "https://github.com/diwakar-bhagat")} ${tab("ja", "日本語", `${REPO}/blob/main/README.ja.md`)}</p>
+${nav("about", NAV_W.about, "about: the sketch man waves, sparkles around him", `<p>${link(SITE, "icon-site.svg", "diwakarbhagat.com")}</p>`)}
+${nav("work", NAV_W.work, "work: the sketch man's portrait taped up, a cursor clicking it", `<p>${link(`${SITE}/movie`, "icon-film.svg", "The Secret Life of Diwakar Bhagat")} ${link(`${SITE}/work/pine-labs-odoo`, "icon-case.svg", "Case studies")}</p>`)}
+${nav("connect", NAV_W.connect, "connect: LinkedIn, X and GitHub pop up beside the sketch man", `<p>${link("https://www.linkedin.com/in/diwakarbhagat", "icon-in.svg", "LinkedIn")} ${link("https://x.com/Diwakarjiii", "icon-x.svg", "X")} ${link("https://github.com/diwakar-bhagat", "icon-gh.svg", "GitHub")} ${link(SITE, "icon-site.svg", "diwakarbhagat.com")}</p>`)}
 
-${rest.map(([id, h, alt]) => picture(`${id}-${lang}`, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
+${rest.map(([id, h, alt]) => picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
 
 <!-- The Secret Life of Diwakar Bhagat. Generated from github.com/diwakar-bhagat/Portfolio (src/readme). Edit there, not here. -->
 `;
 }
+/** Label widths (the nav label images are as wide as their word). */
+export const NAV_W: Record<string, number> = { about: 0, work: 0, connect: 0 };

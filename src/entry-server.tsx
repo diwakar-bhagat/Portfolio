@@ -7,7 +7,8 @@ export { renderHeader, renderFooter } from "./readme/render";
 export { renderScene, renderGarden } from "./readme/art";
 export { sceneWestern, sceneBulletTime, sceneDuel, sceneSteel } from "./readme/cinema/scenes";
 export { header, coldOpen, titleCard, seaPage, facePage, answerPage, credits, footer } from "./readme/cinema/pages";
-export { profileReadme, PAGES, tabSvg } from "./readme/profile";
+export { profileReadme, PAGES, tabSvg, NAV_W } from "./readme/profile";
+export { navLabel, navScene, navIcon } from "./readme/cinema/nav";
 import contribs from "./data/contribs.json";
 export { contribs };
 
