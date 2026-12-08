@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import App from "./App";
 import { CaseStudy } from "./pages/CaseStudy";
+import { Movie } from "./pages/Movie";
 import { cases } from "./data/cases";
 export { renderHeader, renderFooter } from "./readme/render";
 export { renderScene, renderGarden } from "./readme/art";
@@ -13,6 +14,8 @@ export { contribs };
 // Build-time render of the pages, so search engines and link previews get the real text in the HTML.
 export const render = () => renderToString(<App />);
 export { cases };
+export const renderMovie = () => renderToString(<Movie />);
+export { FILM } from "./readme/profile";
 export const renderCase = (slug: string) => {
   const c = cases.find((x) => x.slug === slug);
   if (!c) throw new Error(`no case study "${slug}"`);

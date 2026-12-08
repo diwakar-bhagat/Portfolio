@@ -3,27 +3,53 @@
 // Two editions: English (README.md, shown on the profile) and 日本語 (README.ja.md), linked by
 // pencil-drawn tabs. The pages are served by the site (dist/readme), so pushing the Portfolio repo
 // updates the README too.
-import { PAL, pth, scribble, type Theme } from "./cinema/kit";
+import { FRAME_H, PAL, pth, scribble, type Theme } from "./cinema/kit";
 import { setSeed } from "../components/line-figure/HeaderStory";
 
 const SITE = "https://diwakarbhagat.com";
 const REPO = "https://github.com/diwakar-bhagat/diwakar-bhagat";
 // page id, height, alt text — in reading order
 const ORDER: [string, number, string][] = [
-  ["header", 190, "Diwakar Bhagat, hand-lettered in pencil, with a small sketched man sitting on the B"],
-  ["cold", 300, "He kneels in tall grass under a huge sky, a panda's paw on his shoulder"],
-  ["title", 200, "The Secret Life of Diwakar Bhagat. 72 hours earlier"],
-  ["ch1", 220, "Chapter 1, Showdown at noon: a standoff with an orange robot; another robot runs off with his pencil"],
-  ["ch2", 230, "Chapter 2, Bullet time: he bends back as slow bullets pass; an agent drops a cherry petal"],
-  ["ch3", 240, "Chapter 3, The duel: a katana duel with a panda samurai under a cherry branch"],
-  ["sea", 280, "Dusk: he sits alone on a rock by the sea"],
-  ["ch4", 260, "Chapter 4, The battle of steel: beam against beam with Iron Mask, who is erasing the line"],
-  ["face", 300, "The iron mask cracks: under it is his own face, half in shadow"],
-  ["answer", 240, "He gives his shadow self the pencil; the line redraws itself; a panda brings tea"],
-  ["credits", 300, "Credits: Diwakar Bhagat bows, Claude sensei bows"],
-  ["footer", 170, "After the credits: iron horns push up through the line again. To be continued"],
+  ["header", FRAME_H, "Diwakar Bhagat, hand-lettered in pencil, with a small sketched man sitting on the B"],
+  ["cold", FRAME_H, "He kneels in tall grass under a huge sky, a panda's paw on his shoulder"],
+  ["title", FRAME_H, "The Secret Life of Diwakar Bhagat. 72 hours earlier"],
+  ["ch1", FRAME_H, "Chapter 1, Showdown at noon: a standoff with an orange robot; another robot runs off with his pencil"],
+  ["ch2", FRAME_H, "Chapter 2, Bullet time: he bends back as slow bullets pass; an agent drops a cherry petal"],
+  ["ch3", FRAME_H, "Chapter 3, The duel: a katana duel with a panda samurai under a cherry branch"],
+  ["sea", FRAME_H, "Dusk: he sits alone on a rock by the sea"],
+  ["ch4", FRAME_H, "Chapter 4, The battle of steel: beam against beam with Iron Mask, who is erasing the line"],
+  ["face", FRAME_H, "The iron mask cracks: under it is his own face, half in shadow"],
+  ["answer", FRAME_H, "He gives his shadow self the pencil; the line redraws itself; a panda brings tea"],
+  ["credits", FRAME_H, "Credits: Diwakar Bhagat bows, Claude sensei bows"],
+  ["footer", FRAME_H, "After the credits: iron horns push up through the line again. To be continued"],
 ];
 export const PAGES = ORDER.map(([id]) => id);
+
+/** The film's facts, for the /movie page and its structured data. */
+export const FILM = {
+  title: "The Secret Life of Diwakar Bhagat",
+  titleJa: "ディワカル・バガットの秘密の人生",
+  released: "2026-12-08",
+  runtime: "PT1M45S",
+  pages: ORDER,
+  details: [
+    ["Released", "8 December 2026, on GitHub"],
+    ["Runtime", "About 1 min 45 s (timecode), read as a 12-page chapter"],
+    ["Genre", "Animation, action, drama"],
+    ["Language", "English, 日本語"],
+    ["Format", "Hand-drawn animated SVG manga, drawn by code"],
+    ["Studio", "Diwakar Bhagat Productions"],
+  ] as [string, string][],
+  cast: [
+    ["Diwakar Bhagat", "director, writer, the sketch man"],
+    ["Claude sensei", "co-creator, the orange bot"],
+    ["The Panda", "samurai, then friend"],
+    ["Rope", "the masked acrobat"],
+    ["Iron Mask", "the tyrant erasing the line"],
+    ["The Orange Gang", "thieves, gunslingers, agents"],
+  ] as [string, string][],
+  tags: ["#TheSecretLifeOfDiwakarBhagat", "#GitHubMovie", "#DiwakarBhagatProductions"],
+};
 
 /** A pencil-drawn language tab (EN / 日本語), lit when it is the edition being read. */
 export function tabSvg(label: string, active: boolean, theme: Theme): string {
@@ -53,7 +79,7 @@ export function profileReadme(lang: "en" | "ja"): string {
 
 <p align="right">${tab("en", "English", "https://github.com/diwakar-bhagat")} ${tab("ja", "日本語", `${REPO}/blob/main/README.ja.md`)}</p>
 
-${rest.map(([id, h, alt]) => picture(`${id}-${lang}`, h, alt)).join("\n\n")}
+${rest.map(([id, h, alt]) => picture(`${id}-${lang}`, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
 
 <!-- The Secret Life of Diwakar Bhagat. Generated from github.com/diwakar-bhagat/Portfolio (src/readme). Edit there, not here. -->
 `;

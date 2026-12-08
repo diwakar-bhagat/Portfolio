@@ -5,7 +5,7 @@ import { type J, type P, crouchPose, ease, mix, sitPose, standPose } from "../..
 import { mixPanda, pHang, pStand } from "../panda";
 import { cup as cupParts } from "../panda";
 import {
-  type Lang, type Theme, PAL, botSvg, bubble, cinema, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
+  type Lang, type Theme, PAL, botSvg, bubble, cinema, strip, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
 } from "./kit";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -38,15 +38,14 @@ const cloud = (x: number, y: number, w: number) => {
 };
 // tall grass in the foreground, swaying (CSS only, panel px)
 function grass(W: number, base: number, n: number, h0: number, front = false): string {
-  let s = "";
+  const groups = ["", "", "", ""];
   for (let i = 0; i < n; i++) {
     const x = (i / n) * W + Math.sin(i * 12.7) * 8, h = h0 * (0.7 + 0.5 * Math.abs(Math.sin(i * 3.3))), lean = Math.sin(i * 5.1) * 6;
-    const d = scribble([[x, base + 4], [x + lean * 0.4, base - h * 0.5], [x + lean, base - h]], 0.4, 3) + (i % 3 === 0 ? scribble([[x + lean * 0.4, base - h * 0.5], [x + lean * 0.4 + 7, base - h * 0.75]], 0.3, 2) : "");
-    s += `<g class="mv" style="transform-origin:${x.toFixed(0)}px ${base}px;animation:sway ${(2.6 + (i % 5) * 0.4).toFixed(1)}s ease-in-out ${(-(i % 7) * 0.4).toFixed(1)}s infinite alternate">${pth(d, front ? "k" : "so")}</g>`;
+    groups[i % 4] += scribble([[x, base + 4], [x + lean * 0.4, base - h * 0.5], [x + lean, base - h]], 0.4, 3) + (i % 3 === 0 ? scribble([[x + lean * 0.4, base - h * 0.5], [x + lean * 0.4 + 7, base - h * 0.75]], 0.3, 2) : "");
   }
-  return s;
+  // one shear per group, anchored at the ground, each group out of step with the others
+  return groups.map((d, g) => `<g class="mv" style="transform-origin:0 ${base}px;animation:shear ${(2.8 + g * 0.45).toFixed(2)}s ease-in-out ${(-g * 0.7).toFixed(1)}s infinite alternate">${pth(d, front ? "k" : "so")}</g>`).join("");
 }
-
 // =========================================================================================
 // The header: the name, hand-lettered in pencil; he straightens the "g" and sits on the "B"
 // =========================================================================================
@@ -142,17 +141,38 @@ export function coldOpen(theme: Theme, ln: Lang): string {
 // Page 1: the title card, then "72 hours earlier"
 // =========================================================================================
 export function titleCard(theme: Theme, ln: Lang): string {
-  const W = 830, H = 200, lineY = 160, S = 2, CX = W / 2 / S;
+  const W = 830, H = 300, lineY = 300, S = 1, CX = W / 2;
+  const c = PAL[theme];
+  const FRAK = `'STIX Two Math','Cambria Math','Noto Sans Math','Apple Symbols','Segoe UI Symbol',serif`; // inside style="", so single quotes
+  const JPF = `'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP','Noto Serif JP',serif`;
+  // 集中線: manga focus lines rushing at the title, ink on ink-black, slowly turning
+  let lines = "";
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2 + Math.sin(i * 7.7) * 0.02, r0 = 120 + Math.abs(Math.sin(i * 3.1)) * 70, w = 0.6 + Math.abs(Math.sin(i * 5.3)) * 2.6;
+    const p0: P = [W / 2 + Math.cos(a) * r0, H / 2 + Math.sin(a) * r0 * 0.55], p1: P = [W / 2 + Math.cos(a) * 700, H / 2 + Math.sin(a) * 700 * 0.55];
+    lines += `<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" style="stroke:${c.paper};stroke-width:${w.toFixed(2)};stroke-linecap:round;opacity:.9"/>`;
+  }
+  // ink splatter around the edges
+  let ink = "";
+  for (let i = 0; i < 26; i++) { const a = i * 2.39996, r = 300 + (i % 5) * 40, x = W / 2 + Math.cos(a) * r, y = H / 2 + Math.sin(a) * r * 0.45, rr = 2 + (i % 4) * 2.5;
+    ink += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr}" style="fill:${c.paper}"/>`; }
+  const backdrop = `<rect width="${W}" height="${H}" style="fill:${c.ink}"/>` +
+    `<g class="mv" style="transform-origin:${W / 2}px ${H / 2}px;animation:spin 90s linear infinite">${lines}</g>${ink}` +
+    `<ellipse cx="${W / 2}" cy="${H / 2}" rx="250" ry="88" style="fill:${c.paper}"/>`;
   const frame = (t: number) => {
-    const k = ease(seg(t, 300, 1300)), k2 = ease(seg(t, 2200, 2900));
-    const ov = `<g opacity="${k.toFixed(2)}"><text class="titles" x="${W / 2}" y="74" text-anchor="middle">THE SECRET LIFE OF</text>` +
-      `<text class="title" x="${W / 2}" y="112" text-anchor="middle">DIWAKAR BHAGAT</text></g>` +
-      (k > 0.98 ? pth(scribble([[W / 2 - 150 * k, 126], [W / 2 + 150 * k, 126]], 0.5, 6), "k2") : "") +
-      `<g opacity="${k2.toFixed(2)}"><text class="titles" x="${W / 2}" y="168" text-anchor="middle">${tr("７２時間前", "72 HOURS EARLIER")}</text></g>`;
+    const k = ease(seg(t, 300, 1400)), k2 = ease(seg(t, 2300, 3000));
+    const big = ln === "ja" ? `<text x="${W / 2}" y="${H / 2 + 12}" text-anchor="middle" style="font:900 30px ${JPF};fill:${c.ink};letter-spacing:.04em">ディワカル・バガットの秘密</text>`
+      : `<text x="${W / 2}" y="${H / 2 + 16}" text-anchor="middle" style="font:400 52px ${FRAK};fill:${c.ink}">𝕯𝖎𝖜𝖆𝖐𝖆𝖗 𝕭𝖍𝖆𝖌𝖆𝖙</text>`;
+    const small = ln === "ja" ? `<text x="${W / 2}" y="${H / 2 - 36}" text-anchor="middle" style="font:400 22px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊 𝖔𝖋 𝕯𝖎𝖜𝖆𝖐𝖆𝖗 𝕭𝖍𝖆𝖌𝖆𝖙</text>`
+      : `<text x="${W / 2}" y="${H / 2 - 36}" text-anchor="middle" style="font:400 26px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊 𝖔𝖋</text>`;
+    const sub = `<text x="${W / 2}" y="${H / 2 + 46}" text-anchor="middle" style="font:700 14px ${JPF};fill:${c.ink};letter-spacing:.5em">${ln === "ja" ? "ＴＨＥ ＳＥＣＲＥＴ ＬＩＦＥ" : "ディワカル・バガットの秘密の人生"}</text>`;
+    const ov = `<g opacity="${k.toFixed(2)}" transform="translate(${W / 2} ${H / 2}) scale(${(0.92 + 0.08 * k).toFixed(3)}) translate(${-W / 2} ${-H / 2})">${small}${big}${sub}</g>` +
+      `<rect x="${W / 2 - 170}" y="18" width="340" height="24" style="fill:${c.ink}"/><text x="${W / 2}" y="34" text-anchor="middle" style="font:700 11px ${JPF};fill:${c.paper};letter-spacing:.42em;opacity:${(0.85 * k).toFixed(2)}">${tr("ディワカル・バガット・プロダクション 作品", "A DIWAKAR BHAGAT PRODUCTION")}</text>` +
+      `<g opacity="${k2.toFixed(2)}"><rect x="${W / 2 - 110}" y="${H - 52}" width="220" height="28" style="fill:${c.paper}"/><text x="${W / 2}" y="${H - 33}" text-anchor="middle" style="font:800 13px ${JPF};fill:${c.ink};letter-spacing:.32em">${tr("７２時間前", "72 HOURS EARLIER")}</text></g>`;
     return { scene: "", over: ov };
   };
-  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 3000, hold: 5000, frame, backdrop: "", tc: 7400, turn: true,
-    label: "The Secret Life of Diwakar Bhagat. 72 hours earlier." });
+  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 3100, hold: 5000, holdDrawings: 1, frame, backdrop, tc: 7400, turn: true,
+    label: "The Secret Life of Diwakar Bhagat. A Diwakar Bhagat Production. 72 hours earlier." });
 }
 
 // =========================================================================================
@@ -278,16 +298,15 @@ export function credits(theme: Theme, ln: Lang): string {
   // the two bowers: frames inside the rolling group, in panel px (each row's figure to the left of its name)
   const bowFrames = (n: number, who: "him" | "bot") => {
     const t = n * 83, k = (Math.sin((t / 2400) * Math.PI * 2 - Math.PI / 2) + 1) / 2; // bow, rise, bow
-    const x = 250, y = 52; // both stand on the baseline of their credit line
+    const x = 250, y = 100; // inside the strip cell (0..rowH); the strip is shifted onto the credit line
     if (who === "him") { const h = hero(x / 2.6, y / 2.6, 1, bowPose(ease(k)), [40, 30], t); return `<g transform="scale(2.6)">${h.svg}</g>`; }
     return bowBot(x, y, ease(k), t, 2.6);
   };
   const kf = new Set<string>();
-  const loopFrames = (who: "him" | "bot") => Array.from({ length: 29 }, (_, n) => `<g class="f mv" style="animation:c2407 2407ms ${n * 83}ms infinite">${bowFrames(n, who)}</g>`).join("");
-  kf.add(`@keyframes c2407{0%{visibility:visible}3.4483%{visibility:hidden}100%{visibility:hidden}}`);
+  const loopFrames = (who: "him" | "bot") => strip(Array.from({ length: 29 }, (_, n) => bowFrames(n, who)), W, rowH, 29 * 83);
   const body = rows.map(([role, nm], i) => {
     const y = i * rowH;
-    const fig = i === 0 ? `<g transform="translate(0 ${y})">${loopFrames("him")}</g>` : i === 1 ? `<g transform="translate(0 ${y})">${loopFrames("bot")}</g>` : "";
+    const fig = i === 0 ? `<g transform="translate(0 ${y - 48})">${loopFrames("him")}</g>` : i === 1 ? `<g transform="translate(0 ${y - 48})">${loopFrames("bot")}</g>` : "";
     const xml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     return fig + `<text class="creds" x="${W / 2 + 10}" y="${y + 20}">${xml(role)}</text><text class="cred" x="${W / 2 + 10}" y="${y + 44}">${xml(nm)}</text>`;
   }).join("");

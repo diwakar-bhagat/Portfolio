@@ -55,8 +55,11 @@ function css(c: Record<string, string>) {
 @keyframes twinkle{from{opacity:.25}to{opacity:.9}}
 @keyframes turn{from{transform:translateX(0)}to{transform:translateX(-112%)}}
 @keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes shear{from{transform:skewX(-4deg)}to{transform:skewX(4deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes roll{from{transform:translateY(0)}to{transform:translateY(var(--roll))}}
-@media (prefers-reduced-motion:reduce){.f,.mv,.tcd{animation:none!important}.f{visibility:hidden!important}.st{visibility:visible}.turn{display:none}}`;
+.strip .st{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.f,.mv,.tcd{animation:none!important}.f,.strip{visibility:hidden!important}.st{visibility:visible}.turn{display:none}}`;
 }
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
@@ -78,49 +81,69 @@ export type CinemaSpec = {
 /** Map a scene point to panel pixels: the camera centres scene x `cx` and scales S about the line. */
 export const toPanel = (W: number, lineY: number, S: number, cx: number) => (p: P): P => [W / 2 + (p[0] - cx) * S, lineY + (p[1] - lineY) * S];
 
+/** Every page is framed the same: 830 x FRAME_H, the picture letterboxed between black bars. */
+export const FRAME_H = 320;
+const BAR = "#0b0b0b";
+let stripN = 0;
+/**
+ * A film strip: the drawings side by side, one cell per drawing, and ONE CSS animation that steps
+ * the strip along a cell at a time. Hundreds of separately animated frames made browsers
+ * recalculate every one of them on every tick (the lag); one stepped transform costs almost nothing.
+ * Each cell is clipped to the panel so nothing bleeds into its neighbours.
+ */
+export function strip(cells: string[], W: number, H: number, period: number, delay = 0): string {
+  const id = `s${stripN++}`, n = cells.length;
+  return `<style>@keyframes ${id}{to{transform:translateX(${-n * W}px)}}</style>` +
+    `<g class="strip mv" style="animation:${id} ${Math.round(period)}ms steps(${n}) ${Math.round(delay)}ms infinite">` +
+    cells.map((cell, k) => `<g transform="translate(${k * W} 0)" clip-path="url(#cell)">${cell}</g>`).join("") + `</g>`;
+}
+
 export function cinema(spec: CinemaSpec): string {
   const { W, H, lineY, S, action, hold, cx } = spec;
   LANG = spec.lang ?? "ja";
+  stripN = 0;
   const c = PAL[spec.theme];
   const cycle = Math.round((action + hold) / DT) * DT;
   const holdN = spec.holdDrawings ?? 6;
-  const pct = ((DT / cycle) * 100).toFixed(4);
-  const kf = `@keyframes cyc{0%{visibility:visible}${pct}%{visibility:hidden}100%{visibility:hidden}}`;
   const wrap = (s: Shot) => `<g transform="translate(${W / 2} ${lineY}) scale(${S}) translate(${-cx} ${-lineY})">${s.scene}</g>${s.over ?? ""}`;
-  const frames: string[] = [];
+  const cells: string[] = [];
   const defs: string[] = [];
   let i = 0;
   for (let t = 0; t < action; t += DT, i++) {
     setSeed((i % 997) * 7919 + 101);
-    frames.push(`<g class="f" style="animation:cyc ${cycle}ms ${t}ms infinite">${wrap(spec.frame(t))}</g>`);
+    cells.push(wrap(spec.frame(t)));
   }
   // the hold: a few drawings of the final pose, defined once and repeated, so it keeps boiling
   for (let n = 0; n < holdN; n++) {
     setSeed(424242 + n * 7919);
     defs.push(`<g id="h${n}">${wrap(spec.frame(action + n * DT))}</g>`);
   }
-  for (let t = action, n = 0; t < cycle; t += DT, n++) frames.push(`<use class="f" href="#h${n % holdN}" style="animation:cyc ${cycle}ms ${t}ms infinite"/>`);
+  for (let t = action, n = 0; t < cycle; t += DT, n++) cells.push(`<use href="#h${n % holdN}"/>`);
   setSeed(7);
   const border = pth(scribble([[3, 3], [W - 3, 3], [W - 3, H - 3], [3, H - 3], [3, 3]], 0.5, 4), "panel");
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(spec.label)}">
+  const TH = Math.max(FRAME_H, H), oy = (TH - H) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${TH}" width="${W}" height="${TH}" role="img" aria-label="${esc(spec.label)}">
 <title>${esc(spec.label)}</title>
-<style>${css(c)}
-${kf}</style>
+<style>${css(c)}</style>
 <defs>${defs.join("\n")}
 <clipPath id="pc"><rect x="4" y="4" width="${W - 8}" height="${H - 8}"/></clipPath>
+<clipPath id="cell"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
 <clipPath id="above"><rect x="-500" y="-500" width="${W + 1000}" height="${lineY + 500}"/></clipPath>
 <pattern id="tone" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="${c.tone}"/></pattern></defs>
+<rect width="${W}" height="${TH}" fill="${BAR}"/>
+<g transform="translate(0 ${oy})">
 <rect width="${W}" height="${H}" fill="${c.paper}"/>
 <g clip-path="url(#pc)">
 ${spec.backdrop}
 <line x1="0" y1="${lineY + 0.5}" x2="${W}" y2="${lineY + 0.5}" stroke="${c.ink}" stroke-width="1.2" opacity=".55"/>
-${frames.join("\n")}
+${strip(cells, W, H, cycle)}
 <g class="st"><use href="#h0"/></g>
 ${spec.front ?? ""}
 ${spec.tc !== undefined ? timecode(W, H, spec.tc) : ""}
 </g>
 ${spec.turn ? pageTurn(W, H, c) : ""}
 ${border}
+</g>
 </svg>
 `;
 }
@@ -162,6 +185,7 @@ function pageTurn(W: number, H: number, c: Record<string, string>): string {
 /** A scribbled speech bubble with a tail pointing at `to`; Japanese text inside. `pop` 0..1 scales it in. */
 export function bubble(at: P, text: string, to: P, pop = 1, size = 15): string {
   if (pop <= 0 || !text) return "";
+  setSeed([...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 100003, 17)); // a bubble keeps its outline: no boil
   const isCJK = (ch: string) => /[\u3000-\u9fff\uff00-\uffef]/.test(ch);
   const lines = text.split("\n");
   const lineW = (l: string) => [...l].reduce((a, ch) => a + (isCJK(ch) ? size * 1.02 : size * 0.56), 0);
@@ -208,6 +232,7 @@ export const flash = (W: number, H: number, o = 0.92) => `<rect class="flash" wi
 /** An inset panel (panel px) with paper fill and a scribbled border; `inner` drawn in its local px. */
 export function inset(x: number, y: number, w: number, h: number, inner: string, k = 1): string {
   if (k <= 0) return "";
+  setSeed(Math.round(x * 7 + y * 13 + w)); // the inset's border stays put
   const s = k < 1 ? 0.85 + 0.15 * k : 1;
   return `<g transform="translate(${x + w / 2} ${y + h / 2}) scale(${s.toFixed(3)}) translate(${-w / 2} ${-h / 2})">` +
     pth(scribble([[0, 0], [w, 0], [w, h], [0, h], [0, 0]], 0.4, 3), "inset") + inner + `</g>`;

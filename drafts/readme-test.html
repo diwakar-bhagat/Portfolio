@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;width:830px;background:#fff">
+<script>
+const pages=['header','cold','title','ch1','ch2','ch3','sea','ch4','face','answer','credits','footer'];
+const lang=new URLSearchParams(location.search).get('l')||'en', th=new URLSearchParams(location.search).get('th')||'light';
+document.write(pages.map(p=>`<img src="/dist/readme/${p}-${lang}-${th}.svg?v=${Date.now()}" style="display:block;width:100%;margin:0 0 12px">`).join(''));
+</script>

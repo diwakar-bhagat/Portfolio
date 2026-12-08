@@ -57,6 +57,34 @@ for (const c of ssr.cases) {
   writeFileSync(new URL(`../dist/work/${c.slug}.html`, import.meta.url), html);
 }
 
+// /movie: the film, as a page search engines can read, with Movie structured data
+{
+  const F = ssr.FILM, url = `${SITE}/movie`;
+  const title = `${F.title} (2026) · The first GitHub movie by Diwakar Bhagat`;
+  const desc = "The Secret Life of Diwakar Bhagat (2026): a hand-drawn animated manga film by Diwakar Bhagat, released on GitHub in English and Japanese. A pencil man, a stolen pencil, a panda samurai and a masked tyrant.";
+  let html = template;
+  html = swap(html, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  html = html.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*"/g, `$1${esc(desc)}"`);
+  html = html.replace(/(<meta (?:property|name)="(?:og:title|twitter:title)" content=")[^"]*"/g, `$1${esc(title)}"`);
+  html = swap(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />\n    <meta name="keywords" content="The Secret Life of Diwakar Bhagat, Diwakar Bhagat movie, GitHub movie, Diwakar Bhagat Productions, animated manga, GitHub README film, ディワカル・バガットの秘密の人生" />`);
+  html = swap(html, /<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`);
+  html = html.replace('<meta property="og:type" content="website" />', '<meta property="og:type" content="video.movie" />');
+  const person = { "@type": "Person", "@id": `${SITE}/#person`, name: "Diwakar Bhagat", url: `${SITE}/` };
+  const ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Movie", "@id": `${url}#movie`, name: F.title, alternateName: F.titleJa, url, description: desc, datePublished: F.released, duration: F.runtime,
+      genre: ["Animation", "Action", "Drama"], inLanguage: ["en", "ja"], image: `${SITE}/og.jpg`, keywords: F.tags.map((t) => t.slice(1)).join(", "),
+      director: person, author: person, creator: person, actor: [person],
+      productionCompany: { "@type": "Organization", name: "Diwakar Bhagat Productions", url: `${SITE}/`, founder: person },
+      sameAs: ["https://github.com/diwakar-bhagat", "https://github.com/diwakar-bhagat/diwakar-bhagat/blob/main/README.ja.md"] },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Diwakar Bhagat", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: F.title, item: url } ] } ] };
+  html = swap(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
+  html = html.replace(/\s*<script type="module"[^>]*><\/script>/g, "").replace(/\s*<link rel="modulepreload"[^>]*>/g, "").replace(/\s*<noscript>[\s\S]*?<\/noscript>/, "");
+  html = html.replace(marker, `<div id="root">${ssr.renderMovie()}</div>`);
+  writeFileSync(new URL("../dist/movie.html", import.meta.url), html);
+}
+
 // The GitHub profile README: "The Secret Life of Diwakar Bhagat" (drafts/the-secret-life.md), a
 // manga chapter of animated pages in two editions (English, 日本語), light and dark. Plus the live
 // visit-count footer template (functions/readme/[file].js fills in the count).
@@ -72,6 +100,14 @@ for (const theme of ["light", "dark"]) {
 }
 writeFileSync(new URL("README.md", readme), ssr.profileReadme("en"));
 writeFileSync(new URL("README.ja.md", readme), ssr.profileReadme("ja"));
+
+// every README image must be well-formed XML: GitHub shows a broken image for a single stray quote
+const { readdirSync } = await import("node:fs");
+for (const f of readdirSync(readme).filter((n) => n.endsWith(".svg"))) {
+  const x = readFileSync(new URL(f, readme), "utf8");
+  const bad = /="[^"]*"[^\s/>=]/.exec(x) || /&(?![a-z]+;|#\d+;)/.exec(x);
+  if (bad) throw new Error(`prerender: ${f} is not well-formed near: ${x.slice(Math.max(0, bad.index - 40), bad.index + 40)}`);
+}
 
 rmSync(new URL("../dist-ssr", import.meta.url), { recursive: true, force: true });
 console.log(`[prerender] home + ${ssr.cases.length} case studies + ${ssr.PAGES.length * 4} README pages written to dist/`);

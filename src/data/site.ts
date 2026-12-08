@@ -41,6 +41,7 @@ export const sections: Section[] = [
       { name: "HireOX.AI", href: "/work/hireox", what: "adaptive interviews, JSON scoring, PDF reports", value: "~10 paying users" },
       { name: "TruTrace", href: "/work/trutrace", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
+      { name: "The Secret Life of Diwakar Bhagat", href: "/movie", what: "a hand-drawn manga film on my GitHub", value: "2026" },
       { name: "Live build", href: "#live-build", what: "an agent drawing what I ship, below", value: "↓" },
     ],
   },
