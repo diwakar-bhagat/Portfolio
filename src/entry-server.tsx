@@ -8,7 +8,7 @@ export { renderScene, renderGarden } from "./readme/art";
 export { sceneWestern, sceneBulletTime, sceneDuel, sceneSteel } from "./readme/cinema/scenes";
 export { header, coldOpen, titleCard, seaPage, facePage, answerPage, credits, footer } from "./readme/cinema/pages";
 export { profileReadme, PAGES, ABOUT, WORK, CONNECT } from "./readme/profile";
-export { tab as navTab, chip as navChip, scene as navScene, cookedHeader, cooked } from "./readme/cinema/panels";
+export { tab as navTab, chip as navChip, scene as navScene, cookedHeader, cooked, profileCard } from "./readme/cinema/panels";
 import contribs from "./data/contribs.json";
 export { contribs };
 

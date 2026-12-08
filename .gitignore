@@ -8,3 +8,4 @@ kylon-report/
 *.tsbuildinfo
 dist-ssr
 src/data/contribs.json
+src/data/ghstats.json

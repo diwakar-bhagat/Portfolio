@@ -80,26 +80,28 @@ export function profileReadme(): string {
   // buttons, three to a row, centred: every row shares the same edges
   const buttons = (list: [string, string, string][]) => {
     const rows: string[] = [];
-    for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3).map(([en, , href]) => `<a href="${href}">${img(`chip-${slug(en)}.svg`, en, 196, 64)}</a>`).join(" "));
+    for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3).map(([en, , href]) => `<a href="${href}">${img(`chip-${slug(en)}.svg`, en, 128, 38)}</a>`).join(" "));
     return `<p align="center">${rows.join("<br>")}</p>`;
   };
   // a section: a manga-panel tab that opens its scene and its buttons (GitHub's <details>, no JavaScript)
   const section = (key: string, alt: string, list: [string, string, string][]) => `<div align="center"><details>
-<summary>${img(`tab-${key}.svg`, key, 240, 76)}</summary>
+<summary>${img(`tab-${key}.svg`, key, 156, 46)}</summary>
 
-<p align="center">${img(`scene-${key}.svg`, alt, 830, 280)}</p>
-
+<p align="center"><a href="${SCENE_LINK[key]}">${img(`scene-${key}.svg`, alt, 560, 189)}</a></p>
+${key === "connect" ? cards() : ""}
 ${buttons(list)}
 </details></div>`;
   // shown at 124 x 147 (drawn at 148 x 176, so they stay crisp): five fit on one row even in a narrow column
-  const cook = (key: string, alt: string, href: string) => `<a href="${href}">${img(`cooked-${key}.svg`, alt, 124, 147)}</a>`;
+  // connect: profile cards that open each profile (an embed cannot run in a README; these show what one would)
+  const cards = () => `<p align="center">${CARDS.map(([kind, href, alt]) => `<a href="${href}">${img(`card-${kind}.svg`, alt, 216, 104)}</a>`).join(" ")}</p>`;
+  const cook = (key: string, alt: string, href: string) => `<a href="${href}">${img(`cooked-${key}.svg`, alt, 100, 118)}</a>`;
   const [head, ...rest] = ORDER;
   const garden = picture("garden", 167, "A panda waters a garden grown from a year of GitHub contributions, then falls asleep", "https://github.com/diwakar-bhagat");
   return `${picture(head[0], head[1], head[2])}
 
 ${rest.map(([id, h, alt]) => (id === "footer" ? garden + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
 
-<p align="center">${img("cooked.svg", "Cooked by", 830, 60)}</p>
+<p align="center">${img("cooked.svg", "Cooked by", 180, 40)}</p>
 <p align="center">${cook("americano", "Americano", SITE)} ${cook("claude", "Claude", "https://claude.ai")} ${cook("llm", "An LLM", SITE)} ${cook("hireox", "HireOX", "https://hireox.in")} ${cook("insee", "Insee", "https://insee.in")}</p>
 
 ${section("about", "He waves: nice to meet you!", ABOUT)}
@@ -109,11 +111,14 @@ ${section("connect", "He sends paper planes off: let's connect!", CONNECT)}
 <!-- The Secret Life of Diwakar Bhagat. Generated from github.com/diwakar-bhagat/Portfolio (src/readme). Edit there, not here. -->
 `;
 }
+const LINKEDIN = "https://www.linkedin.com/in/diwakarbhagat";
+/** Where each section's scene leads when clicked: about → LinkedIn, work → the portfolio. */
+const SCENE_LINK: Record<string, string> = { about: LINKEDIN, work: SITE, connect: "https://github.com/diwakar-bhagat" };
+const CARDS: [string, string, string][] = [["linkedin", LINKEDIN, "LinkedIn: Diwakar Bhagat"], ["github", "https://github.com/diwakar-bhagat", "GitHub: Diwakar Bhagat"], ["x", "https://x.com/Diwakarjiii", "X: Diwakar Bhagat"]];
 /** The buttons in each section: English, Japanese, address. */
-export const ABOUT: [string, string, string][] = [["About me", "自己紹介", SITE], ["Resume", "履歴書", `${SITE}/resume.pdf`], ["The film", "映画", `${SITE}/movie`]];
-export const WORK: [string, string, string][] = [["HireOX", "ハイヤーオックス", "https://hireox.in"], ["TruTrace", "トゥルートレース", "https://trutrace.pages.dev"], ["Insee", "インシー", "https://insee.in"],
-  ["Pine Labs", "パインラボ", `${SITE}/work/pine-labs-odoo`], ["ZenZebra", "ゼンゼブラ", "https://zenzebra.in"], ["The film", "映画", `${SITE}/movie`]];
-export const CONNECT: [string, string, string][] = [["LinkedIn", "リンクトイン", "https://www.linkedin.com/in/diwakarbhagat"], ["X", "エックス", "https://x.com/Diwakarjiii"], ["GitHub", "ギットハブ", "https://github.com/diwakar-bhagat"],
-  ["Reddit", "レディット", "https://www.reddit.com/user/D_SLimSHady/"], ["Email", "メール", "mailto:diwakarbhagat.pro@gmail.com"], ["Website", "ウェブサイト", SITE]];
+export const ABOUT: [string, string, string][] = [["About me", "自己紹介", LINKEDIN], ["Resume", "履歴書", `${SITE}/resume.pdf`], ["The film", "映画", `${SITE}/movie`]];
+export const WORK: [string, string, string][] = [["Portfolio", "ポートフォリオ", SITE], ["HireOX", "ハイヤーオックス", "https://hireox.in"], ["TruTrace", "トゥルートレース", "https://trutrace.pages.dev"], ["Insee", "インシー", "https://insee.in"],
+  ["Pine Labs", "パインラボ", `${SITE}/work/pine-labs-odoo`], ["ZenZebra", "ゼンゼブラ", "https://zenzebra.in"]];
+export const CONNECT: [string, string, string][] = [["Reddit", "レディット", "https://www.reddit.com/user/D_SLimSHady/"], ["Email", "メール", "mailto:diwakarbhagat.pro@gmail.com"], ["Website", "ウェブサイト", SITE]];
 /** Label widths (the nav label images are as wide as their word). */
 export const NAV_W: Record<string, number> = { about: 0, work: 0, connect: 0 };

@@ -41,3 +41,16 @@ try {
   if (existsSync(out)) console.warn(`[repos] fetch failed (${err.message}); keeping the existing list`);
   else { writeFileSync(out, "[]\n"); console.warn(`[repos] fetch failed (${err.message}); no list yet, GitHub section stays hidden`); }
 }
+
+// The README's GitHub card shows real numbers: public repos and followers (public API, no token).
+const statsOut = new URL("../src/data/ghstats.json", import.meta.url);
+try {
+  const res = await fetch(`https://api.github.com/users/${user}`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "portfolio-build" } });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  const u = await res.json();
+  writeFileSync(statsOut, JSON.stringify({ repos: u.public_repos, followers: u.followers }) + "\n");
+  console.log(`[repos] stats: ${u.public_repos} repos, ${u.followers} followers`);
+} catch (err) {
+  if (!existsSync(statsOut)) writeFileSync(statsOut, JSON.stringify({ repos: null, followers: null }) + "\n");
+  console.warn(`[repos] stats fetch failed (${err.message}); keeping the last numbers`);
+}

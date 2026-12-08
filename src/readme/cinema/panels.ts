@@ -6,6 +6,7 @@ import { type P, loop, scribble, setSeed, sitPose, standPose } from "../../compo
 import { ellipse } from "../../components/line-figure/footerScene";
 import { PAL, botSvg, bubble, cinema, css, hero, pth, r1, tr } from "./kit";
 import { macSvg } from "./pages";
+import stats from "../../data/ghstats.json";
 
 const c = PAL.light; // manga panels are white paper and ink, in both GitHub themes
 const JP = `'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo','Noto Sans CJK JP','Noto Sans JP',sans-serif`;
@@ -19,29 +20,29 @@ ${extra}
 /** A manga panel: a solid ink block offset behind, white paper, a scribbled ink border. */
 function panel(x: number, y: number, w: number, h: number, seed: number) {
   setSeed(seed);
-  const border = scribble([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 0.5, 4);
-  return `<rect x="${x + 5}" y="${y + 5}" width="${w}" height="${h}" style="fill:${c.ink}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${c.paper}"/>` +
-    `<path d="${r1(border)}" style="fill:none;stroke:${c.ink};stroke-width:2.4;stroke-linejoin:round"/>`;
+  const border = scribble([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 0.35, 4);
+  return `<rect x="${x + 2.5}" y="${y + 2.5}" width="${w}" height="${h}" style="fill:${c.ink}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${c.paper}"/>` +
+    `<path d="${r1(border)}" style="fill:none;stroke:${c.ink};stroke-width:1.6;stroke-linejoin:round"/>`;
 }
 const seedOf = (s: string) => [...s].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 99991, 7);
 
 // ---------- the section tabs: 自己紹介 ABOUT · 作品 WORK · つながる CONNECT ----------
 export type NavKey = "about" | "work" | "connect";
 const TAB: Record<NavKey, [string, string]> = { about: ["自己紹介", "ABOUT"], work: ["作品", "WORK"], connect: ["つながる", "CONNECT"] };
-export const TAB_W = 240, TAB_H = 76;
+export const TAB_W = 156, TAB_H = 46;
 export function tab(key: NavKey): string {
   const [ja, en] = TAB[key];
-  return doc(TAB_W, TAB_H, panel(3, 3, TAB_W - 12, TAB_H - 12, seedOf(key)) +
-    `<text class="en" x="${(TAB_W - 6) / 2}" y="38" text-anchor="middle" style="font-size:22px">${en}</text>` +
-    `<text class="ja" x="${(TAB_W - 6) / 2}" y="56" text-anchor="middle" style="font-size:12px">${ja}</text>`, `${en} ${ja}`);
+  return doc(TAB_W, TAB_H, panel(2, 2, TAB_W - 7, TAB_H - 7, seedOf(key)) +
+    `<text class="en" x="${(TAB_W - 4) / 2}" y="22" text-anchor="middle" style="font-size:14px;letter-spacing:.08em">${en}</text>` +
+    `<text class="ja" x="${(TAB_W - 4) / 2}" y="35" text-anchor="middle" style="font-size:9px">${ja}</text>`, `${en} ${ja}`);
 }
 
 // ---------- the link buttons: the English bold, the Japanese under it ----------
-export const CHIP_W = 196, CHIP_H = 64;
+export const CHIP_W = 128, CHIP_H = 38;
 export function chip(en: string, ja: string): string {
-  return doc(CHIP_W, CHIP_H, panel(3, 3, CHIP_W - 12, CHIP_H - 12, seedOf(en)) +
-    `<text class="en" x="${(CHIP_W - 6) / 2}" y="30" text-anchor="middle">${esc(en)}</text>` +
-    `<text class="ja" x="${(CHIP_W - 6) / 2}" y="46" text-anchor="middle">${esc(ja)}</text>`, `${en} (${ja})`);
+  return doc(CHIP_W, CHIP_H, panel(2, 2, CHIP_W - 7, CHIP_H - 7, seedOf(en)) +
+    `<text class="en" x="${(CHIP_W - 4) / 2}" y="18" text-anchor="middle" style="font-size:12px">${esc(en)}</text>` +
+    `<text class="ja" x="${(CHIP_W - 4) / 2}" y="29" text-anchor="middle" style="font-size:8px">${esc(ja)}</text>`, `${en} (${ja})`);
 }
 
 // ---------- the scene each section opens: the sketch man in pencil, a speech bubble ----------
@@ -88,15 +89,14 @@ export function scene(key: NavKey): string {
 // ---------- cooked by: five panels, like the logos before a film ----------
 export type Cook = "americano" | "claude" | "llm" | "hireox" | "insee";
 const COOK: Record<Cook, [string, string]> = { americano: ["Americano", "アメリカーノ"], claude: ["Claude", "クロード"], llm: ["An LLM", "大規模言語モデル"], hireox: ["HireOX", "ハイヤーオックス"], insee: ["Insee", "インシー"] };
-export const COOK_W = 148, COOK_H = 176;
+export const COOK_W = 100, COOK_H = 118;
 export function cookedHeader(): string {
-  const W = 830, H = 60;
-  setSeed(51);
-  return doc(W, H, panel(180, 3, W - 372, H - 12, 77) + `<path d="${r1(scribble([[110, 26], [300, 26]], 0.5, 5))}" style="fill:none;stroke:${c.ink};stroke-width:1.6"/><path d="${r1(scribble([[530, 26], [720, 26]], 0.5, 5))}" style="fill:none;stroke:${c.ink};stroke-width:1.6"/>` +
-    `<text class="en" x="${W / 2 - 2}" y="28" text-anchor="middle" style="font-size:20px">COOKED BY</text><text class="ja" x="${W / 2 - 2}" y="44" text-anchor="middle">調理担当</text>`, "Cooked by");
+  const W = 180, H = 40;
+  return doc(W, H, panel(2, 2, W - 7, H - 7, 77) +
+    `<text class="en" x="${(W - 4) / 2}" y="19" text-anchor="middle" style="font-size:12px;letter-spacing:.14em">COOKED BY</text><text class="ja" x="${(W - 4) / 2}" y="30" text-anchor="middle" style="font-size:8px">調理担当</text>`, "Cooked by");
 }
 export function cooked(key: Cook): string {
-  const W = COOK_W, H = COOK_H, cx = (W - 6) / 2;
+  const cx = (148 - 6) / 2; // the art is drawn on the original 148-wide grid, then scaled
   setSeed(seedOf(key) + 3);
   let art = "", extra = "";
   if (key === "americano") {
@@ -122,6 +122,37 @@ export function cooked(key: Cook): string {
       pth(loop([cx, 74], 12, 0.3), "kf") + pth(loop([cx, 74], 5, 0.1), "kk") + `</g>`;
   }
   const [en, ja] = COOK[key];
-  return doc(W, H, panel(3, 3, W - 12, H - 12, seedOf(key)) + art +
-    `<text class="en" x="${cx}" y="140" text-anchor="middle">${esc(en)}</text><text class="ja" x="${cx}" y="156" text-anchor="middle">${esc(ja)}</text>`, `${en} (${ja})`, extra);
+  return doc(COOK_W, COOK_H, panel(2, 2, COOK_W - 7, COOK_H - 7, seedOf(key)) + `<g transform="translate(${(COOK_W - 4) / 2 - cx * 0.62} 4) scale(.62)">${art}</g>` +
+    `<text class="en" x="${(COOK_W - 4) / 2}" y="${COOK_H - 26}" text-anchor="middle" style="font-size:11px">${esc(en)}</text><text class="ja" x="${(COOK_W - 4) / 2}" y="${COOK_H - 15}" text-anchor="middle" style="font-size:7.5px">${esc(ja)}</text>`, `${en} (${ja})`, extra);
+}
+
+// ---------- profile cards: what an embed would show, drawn as a manga panel that links out ----------
+// GitHub strips iframes and scripts from READMEs, so a live LinkedIn / X / GitHub embed cannot run.
+// These cards carry the same information and open the profile. The GitHub numbers are real, fetched
+// from GitHub's public API at every build (scripts/fetch-repos.mjs).
+export type Card = "linkedin" | "github" | "x";
+export const CARD_W = 216, CARD_H = 104;
+export function profileCard(kind: Card): string {
+  const W = CARD_W, H = CARD_H;
+  setSeed(seedOf(kind) + 11);
+  const info: Record<Card, { site: string; ja: string; handle: string; line: string; cta: string; stat?: string }> = {
+    linkedin: { site: "LinkedIn", ja: "リンクトイン", handle: "in/diwakarbhagat", line: "AI Engineer · New Delhi", cta: "Connect" },
+    github: { site: "GitHub", ja: "ギットハブ", handle: "@diwakar-bhagat", line: "AI engineer, open source", cta: "Follow",
+      stat: stats.repos != null ? `${stats.repos} repos · ${stats.followers} followers` : undefined },
+    x: { site: "X", ja: "エックス", handle: "@Diwakarjiii", line: "Building in public", cta: "Follow" },
+  };
+  const i = info[kind];
+  const av: P = [30, 54], r = 13; // the sketch man's head as the avatar, in pencil
+  const avatar = pth(loop(av, r, 0.2), "kf") + pth(scribble([[av[0] - r * 0.85, av[1] - r * 0.4], [av[0] - r * 0.45, av[1] - r], [av[0] + r * 0.2, av[1] - r], [av[0] + r * 0.85, av[1] - r * 0.5]], 0.3, 3), "k2") +
+    pth(loop([av[0] - 4, av[1] - 1], 1.2, 0.04) + loop([av[0] + 4, av[1] - 1], 1.2, 0.04), "kk") + pth(scribble([[av[0] - 4, av[1] + 5], [av[0], av[1] + 7], [av[0] + 4, av[1] + 5]], 0.08, 2), "k");
+  const bar = `<rect x="2" y="2" width="${W - 7}" height="20" style="fill:${c.ink}"/><text x="10" y="16" style="font:900 11px ${JP};fill:${c.paper};letter-spacing:.04em">${esc(i.site)}</text>` +
+    `<text x="${W - 12}" y="16" text-anchor="end" style="font:700 8px ${JP};fill:${c.paper};opacity:.8;letter-spacing:.1em">${esc(i.ja)}</text>`;
+  const btnX = 52, btnY = H - 28, bw = 62;
+  const btn = `<rect x="${btnX + 2}" y="${btnY + 2}" width="${bw}" height="17" style="fill:${c.ink}"/><rect x="${btnX}" y="${btnY}" width="${bw}" height="17" style="fill:${c.paper};stroke:${c.ink};stroke-width:1.4"/>` +
+    `<text x="${btnX + bw / 2}" y="${btnY + 12}" text-anchor="middle" style="font:900 9.5px ${JP};fill:${c.ink}">${esc(i.cta)}</text>`;
+  return doc(W, H, panel(2, 2, W - 7, H - 7, seedOf(kind)) + bar + avatar +
+    `<text x="52" y="40" style="font:900 12px ${JP};fill:${c.ink}">Diwakar Bhagat</text>` +
+    `<text x="52" y="52" style="font:700 8.5px ${JP};fill:${c.ink};opacity:.7">${esc(i.handle)}</text>` +
+    `<text x="52" y="64" style="font:700 8.5px ${JP};fill:${c.ink}">${esc(i.stat ?? i.line)}</text>` + btn,
+    `${i.site}: Diwakar Bhagat, ${i.handle}`);
 }
