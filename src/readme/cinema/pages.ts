@@ -256,29 +256,79 @@ export function titleCard(theme: Theme, ln: Lang): string {
 // Page 5: the quiet page by the sea
 // =========================================================================================
 export function seaPage(theme: Theme, ln: Lang): string {
-  const W = 830, H = 280, lineY = 236, S = 2.4, CX = 210;
+  const W = 830, H = 280, lineY = 236, S = 2.4, CX = 200;
   const px = toPanel(W, lineY, S, CX);
-  const sea = 150;
-  const waves = [0, 1, 2, 3, 4].map((i) => `<g class="mv" style="animation:drift ${6 + i}s ease-in-out ${-i}s infinite alternate">${pth(scribble(Array.from({ length: 14 }, (_, k) => [k * 64 - 20, sea + 10 + i * 12 + Math.sin(k * 1.3 + i) * 2.5] as P), 0.4, 3), "so")}</g>`).join("");
-  const sparkles = Array.from({ length: 14 }, (_, i) => { const x = 40 + ((i * 53) % 360), y = sea + 4 + ((i * 7) % 16);
-    return `<g class="mv" style="animation:twinkle ${1.2 + (i % 4) * 0.4}s ease-in-out ${-(i % 3) * 0.5}s infinite alternate">${pth(scribble([[x - 3, y], [x + 3, y]], 0.1, 1) + scribble([[x, y - 3], [x, y + 3]], 0.1, 1), "k")}</g>`; }).join("");
-  const rays = pth(Array.from({ length: 7 }, (_, i) => scribble([[0, 40 + i * 9], [260, 20 + i * 14]], 0.4, 3)).join(""), "fa");
-  const backdrop = `<rect x="0" y="0" width="${W}" height="${sea}" fill="url(#tone)" opacity=".55"/>` + rays +
-    `<g class="mv" style="animation:drift 46s ease-in-out infinite alternate">${pth(cloud(80, 70, 260) + cloud(420, 50, 340) + cloud(250, 110, 200), "so")}</g>` +
-    pth(scribble([[0, sea], [W, sea]], 0.3, 8), "k") + waves + sparkles;
-  const rock = (x: number) => scribble([[x - 22, lineY], [x - 18, lineY - 9], [x - 8, lineY - 13], [x + 6, lineY - 12], [x + 18, lineY - 7], [x + 24, lineY], [x - 22, lineY]], 0.4, 2);
+  const P = PAL[theme];
+  const cliff = theme === "dark" ? { sky: "#161a1f", cloud: "#2c333c", cloudDark: "#20262d", gold: "#a8874a", sea: "#1f2a33", foam: "#c9d3dc", basalt: "#0d0f11", grass: "#7fae6c", field: "#1a231b" }
+    : { sky: "#e3e6e2", cloud: "#a7aeb4", cloudDark: "#7f878f", gold: "#f3c86a", sea: "#7f8d99", foam: "#ffffff", basalt: "#2e2f31", grass: "#4f8a3f", field: "#e4eedd" };
+  setSeed(1013);
+  const edge = px([70, lineY])[0]; // where the plateau ends and the cliff drops to the sea
+  // storm clouds breaking apart, gold light coming through the gaps
+  const mass = (x: number, y: number, w: number, h: number, fill: string) => {
+    const pts: P[] = [];
+    for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI; pts.push([x + w / 2 + Math.cos(a) * w / 2, y + Math.sin(a) * h * (0.7 + 0.3 * Math.abs(Math.sin(i * 2.1 + x)))]); }
+    pts.push([x, y - h * 0.15], [x + w, y - h * 0.18], pts[0]);
+    return `<path d="${r1(scribble(pts, 1, 2))}" style="fill:${fill};stroke:${P.ink};stroke-width:1.2;stroke-opacity:.35"/>`;
+  };
+  const sky = `<rect x="0" y="0" width="${W}" height="${H}" style="fill:${cliff.sky}"/>` +
+    `<g class="mv" style="animation:drift 34s ease-in-out infinite alternate">${mass(-40, 20, 360, 54, cliff.cloudDark)}${mass(380, 12, 300, 48, cliff.cloud)}${mass(640, 26, 260, 50, cliff.cloudDark)}</g>` +
+    `<style>@keyframes rays{0%,100%{opacity:.45}50%{opacity:.8}}@keyframes gull{from{transform:translate(-60px,0)}to{transform:translate(900px,-30px)}}@keyframes foam{0%,60%,100%{opacity:0;transform:scaleY(.4)}70%{opacity:.95;transform:scaleY(1)}88%{opacity:0;transform:scaleY(1.3)}}</style>` +
+    `<g class="mv" style="animation:rays 6s ease-in-out infinite">${[[330, 340, 420, 560], [350, 372, 520, 680], [660, 676, 600, 740]].map(([x0, x1, b0, b1]) =>
+      `<path d="M${x0} 40 L${x1} 40 L${b1} ${lineY} L${b0} ${lineY} Z" style="fill:${cliff.gold};opacity:.38"/>`).join("")}</g>`;
+  // the sea: far out behind the plateau, and churning far below the cliff on the left, foam on the sea stacks
+  const seaBand = `<rect x="0" y="150" width="${W}" height="${lineY - 150}" style="fill:${cliff.sea}"/>` +
+    [0, 1, 2].map((i) => `<g class="mv" style="animation:drift ${6 + i * 2}s ease-in-out ${-i}s infinite alternate">${pth(Array.from({ length: 14 }, (_, k) => scribble([[k * 64 - 20 + i * 12, 162 + i * 22], [k * 64 + 12 + i * 12, 159 + i * 22], [k * 64 + 42 + i * 12, 162 + i * 22]], 0.3, 2)).join(""), "so")}</g>`).join("");
+  const below = `<rect x="0" y="${lineY}" width="${edge}" height="${H - lineY}" style="fill:${cliff.sea}"/>` +
+    [[18, 252, 14, 28], [60, 262, 10, 20]].map(([x, y, w, h]) => `<path d="${r1(scribble([[x - w / 2, y + h], [x - w / 2 + 2, y], [x + w / 2 - 2, y - 2], [x + w / 2, y + h]], 0.4, 2))}" style="fill:${cliff.basalt}"/>` +
+      `<g class="mv" style="transform-origin:${x}px ${y}px;animation:foam 3.6s ease-out ${(x % 3) * 0.8}s infinite">${pth(scribble([[x - w, y + 2], [x - w / 2, y - 10], [x, y - 3], [x + w / 2, y - 12], [x + w, y + 2]], 0.6, 2), "kf")}</g>`).join("") +
+    `<path d="M${edge - 2} ${lineY} L${edge + 6} ${lineY} L${edge + 2} ${H} L${edge - 26} ${H} Z" style="fill:${cliff.basalt}"/>` +
+    pth(Array.from({ length: 5 }, (_, i) => scribble([[edge - 20 + i * 5, lineY + 4], [edge - 22 + i * 5, H]], 0.3, 2)).join(""), "so"); // basalt columns
+  // the plateau: green field, tall wild grass rippling in waves
+  const field = `<rect x="${edge}" y="${lineY}" width="${W - edge}" height="${H - lineY}" style="fill:${cliff.field}"/>`;
+  const grassLayer = (y0: number, n: number, h0: number, dur: number, op: number) => {
+    const groups = ["", "", ""];
+    for (let i = 0; i < n; i++) { const x = edge + 6 + (i / n) * (W - edge - 6) + Math.sin(i * 9.1) * 5, h = h0 * (0.7 + 0.5 * Math.abs(Math.sin(i * 2.7))), lean = 3 + Math.sin(i * 4.3) * 3;
+      groups[i % 3] += scribble([[x, y0 + 3], [x + lean * 0.4, y0 - h * 0.5], [x + lean, y0 - h]], 0.3, 3); }
+    return groups.map((d, g) => `<g class="mv" style="transform-origin:0 ${y0}px;animation:shear ${(dur + g * 0.4).toFixed(1)}s ease-in-out ${(-g * 0.5).toFixed(1)}s infinite alternate"><path d="${r1(d)}" style="fill:none;stroke:${cliff.grass};stroke-width:1.2;stroke-linecap:round;opacity:${op}"/></g>`).join("");
+  };
+  const gull = `<g class="mv" style="animation:gull 13s linear 2s infinite"><g transform="translate(0 70)">${pth(scribble([[0, 0], [7, -4], [12, 0]], 0.2, 2) + scribble([[12, 0], [17, -4], [24, 0]], 0.2, 2), "k")}</g></g>`;
+  const backdrop = sky + seaBand + below + field + grassLayer(lineY, 70, 22, 2.2, 0.55);
+  const front = grassLayer(H - 2, 46, 34, 1.8, 0.9) + gull;
+  // the gang's weapons
+  const axe = (hand: P, a: number) => { const dx = Math.cos(a), dy = Math.sin(a), top: P = [hand[0] + dx * 11, hand[1] + dy * 11];
+    return pth(scribble([[hand[0] - dx * 2, hand[1] - dy * 2], top], 0.06, 2), "k2") + `<path d="${r1(scribble([[top[0] - dy * 1, top[1] + dx * 1], [top[0] + dy * 4.6 - dx * 2, top[1] - dx * 4.6 - dy * 2], [top[0] + dy * 4.2 + dx * 2.4, top[1] - dx * 4.2 + dy * 2.4], [top[0] - dy * 1 + dx * 1.6, top[1] + dx * 1 + dy * 1.6]], 0.08, 2))}" class="kf"/>`; };
+  const gang = [{ x: 232, w: "axe" }, { x: 252, w: "sword" }, { x: 270, w: "axe" }, { x: 288, w: "sword" }];
   const frame = (t: number) => {
-    const rx = 215;
-    const h = hero(rx - 2, lineY - 12, 1, sitPose((t / 1000) * 1.2, 0.1), [60, 0], t);
-    let sc = pth(rock(rx), "kf") + pth(Array.from({ length: 5 }, (_, i) => scribble([[rx - 16 + i * 8, lineY - 2], [rx - 12 + i * 8, lineY - 9]], 0.2, 1)).join(""), "kt");
-    sc += coat(h.shoulder, h.hip, 1, 0.25 + Math.sin(t / 700) * 0.15, t) + h.svg;
-    let ov = "";
-    if (t >= 1200) ov += bubble(px([170, lineY - 56]), tr("もっと優しく…", "Kinder…"), px([rx - 2, lineY - 40]), seg(t, 1200, 1400), 14);
-    if (t >= 2600) ov += bubble(px([156, lineY - 36]), tr("…もっと強く。", "…and stronger."), px([rx - 4, lineY - 36]), seg(t, 2600, 2800), 14);
+    let sc = "", ov = "";
+    // he stands at the edge, hands open at his sides; he never raises them
+    const h = hero(120, lineY, 1, standPose(0, false, 0), [60, -4], t, [3.4, -6.4]);
+    sc += coat(h.shoulder, h.hip, 1, 0.3 + Math.sin(t / 500) * 0.15, t) + h.svg +
+      pth(scribble([[h.hand[0], h.hand[1]], [h.hand[0] + 1.6, h.hand[1] + 2.4]], 0.04, 1) + scribble([[h.hand[0], h.hand[1]], [h.hand[0] + 2.2, h.hand[1] + 1.4]], 0.04, 1), "k"); // open fingers
+    // the gang advances, weapons up; then the lead one hesitates, its axe trembling, and lowers it
+    const adv = ease(seg(t, 0, 2600)), lower = ease(seg(t, 4700, 5300));
+    gang.forEach((g, i) => {
+      const x = g.x + 90 * (1 - adv) + (i === 0 ? 0 : 0), y = lineY - (adv < 1 ? Math.abs(Math.sin((t + i * 90) / 140)) * 1.4 : 0);
+      const k = 1.45, hesitate = i === 0 && on(t, 4100, 4800) ? Math.sin(t / 30) * 0.6 : 0;
+      const down = i === 0 ? lower : ease(seg(t, 5000 + i * 120, 5500 + i * 120));
+      sc += `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${botSvg(x, y, -1, adv < 1 ? (t + i * 70) / 60 : 0, down < 0.5, t, down * 0.6)}</g>`;
+      const hand: P = [x - 4 * k, y - lerp(15.5, 6, down) * k];
+      sc += g.w === "axe" ? axe([hand[0] + hesitate, hand[1]], lerp(-1.9, 1.2, down)) : katana([hand[0] + hesitate, hand[1]], lerp(-1.7, 1.4, down), 14);
+    });
+    // close on his open hands
+    if (on(t, 2700, 3500)) {
+      const k = seg(t, 2700, 2850);
+      const palm = (cx: number, mir: number) => pth(scribble([[cx - 16 * mir, 58], [cx - 18 * mir, 30], [cx - 6 * mir, 22], [cx + 8 * mir, 24], [cx + 14 * mir, 40], [cx + 10 * mir, 58]], 0.4, 2), "kf") +
+        pth([-12, -5, 2, 9].map((f, i) => scribble([[cx + f * mir, 24 + (i === 0 ? 2 : 0)], [cx + (f - 1) * mir, 4 + i * 1.4]], 0.3, 2)).join("") + scribble([[cx + 14 * mir, 40], [cx + 24 * mir, 30]], 0.3, 2), "k2") +
+        pth(scribble([[cx - 10 * mir, 44], [cx + 6 * mir, 40]], 0.3, 2), "kt");
+      ov += `<g transform="translate(${W / 2 - 150} 18)">${`<rect width="300" height="72" style="fill:${P.paper}"/>`}${palm(100, 1)}${palm(200, -1)}${pth(scribble([[0, 0], [300, 0], [300, 72], [0, 72], [0, 0]], 0.4, 3), "panel")}</g>`.replace(`translate(${W / 2 - 150} 18)`, `translate(${W / 2 - 150} 18) scale(${(0.85 + 0.15 * k).toFixed(3)})`);
+    }
+    if (t >= 3600) ov += bubble(px([150, lineY - 64]), tr("もう、誰も傷つけない。", "I'm done hurting anyone."), px([123, lineY - 32]), seg(t, 3600, 3800), 14);
+    if (on(t, 4300, 5200)) ov += bubble(px([250, lineY - 56]), "…？", px([234, lineY - 26]), seg(t, 4300, 4450), 14);
+    if (on(t, 4700, 5600)) ov += sfx(px([250, lineY - 26]), "カラン", seg(t, 4700, 4820), 6, true, "CLANG");
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 3200, hold: 5000, frame, backdrop, tc: 52300, turn: true,
-    label: "Dusk. He sits alone on a rock by the sea, his coat moving in the wind, light sparkling on the water." });
+  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 5800, hold: 3200, frame, backdrop, front, tc: 52300, turn: true,
+    label: "A wind-swept sea cliff in breaking storm light. The orange gang advances with axes and swords; he stands at the edge with open, empty hands: I'm done hurting anyone. The lead robot hesitates and lowers its axe." });
 }
 
 // =========================================================================================
