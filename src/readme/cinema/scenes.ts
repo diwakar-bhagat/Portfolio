@@ -259,35 +259,73 @@ export function sceneBulletTime(theme: Theme, ln: Lang = "ja"): string {
 export function sceneDuel(theme: Theme, ln: Lang = "ja"): string {
   const W = 830, H = 240, lineY = 205, S = 3, CX = 207, px = toPanel(W, lineY, S, CX);
   const hA = 125, pA = 290, hB = 300, pB = 112; // before and after they pass each other
-  const branch = (cut: boolean) => { // the cherry branch over where the panda ends up
-    let d = scribble([[-6, 140], [40, 154], [78, 160]], 0.4, 3) + scribble([[40, 154], [52, 168]], 0.3, 2);
-    if (!cut) d += scribble([[78, 160], [120, 168]], 0.3, 2) + scribble([[100, 164], [108, 176]], 0.3, 2);
-    return d;
+  const P = PAL[theme];
+  const sea = theme === "dark" ? { sky: "#15181b", sun: "#4a4232", glare: "#2f2a22", water: "#26303a", waterDark: "#1d252d", rock: "#08090b", sand: "#1b1d20", wet: "#22272c", fog: "#2b3036" }
+    : { sky: "#efe9dc", sun: "#fff3d4", glare: "#fff9ea", water: "#9aa4ad", waterDark: "#7d8790", rock: "#2b2b2c", sand: "#ebe4d6", wet: "#dad3c5", fog: "#ffffff" };
+  setSeed(1612); // Ganryu-jima, 1612: the duel on the shore (history, not anyone's characters)
+  const poly = (pts: P[], fill: string, amp = 0.6) => `<path d="${r1(scribble([...pts, pts[0]], amp, 2))}" style="fill:${fill};stroke:${P.ink};stroke-width:1;stroke-opacity:.45"/>`;
+  // the low sun behind him (on the left), its glare running straight at the panda
+  const sun = `<circle cx="120" cy="136" r="96" style="fill:${sea.glare};opacity:.85"/><circle cx="120" cy="136" r="26" style="fill:${sea.sun};stroke:${P.ink};stroke-opacity:.2"/>` +
+    `<g class="mv" style="transform-origin:120px 136px;animation:glare 5s ease-in-out infinite">${pth(Array.from({ length: 9 }, (_, i) => { const a = -0.55 + i * 0.13; return scribble([[120 + Math.cos(a) * 34, 136 + Math.sin(a) * 34], [120 + Math.cos(a) * 300, 136 + Math.sin(a) * 300]], 0.4, 2); }).join(""), "fa")}</g>`;
+  // jagged cliffs on the right, hatched
+  const cliffs = poly([[600, 176], [612, 112], [640, 96], [652, 70], [690, 62], [712, 84], [742, 74], [770, 96], [800, 88], [834, 104], [834, 176]], sea.waterDark, 1) +
+    pth(Array.from({ length: 16 }, (_, i) => scribble([[612 + i * 14, 100 + (i % 3) * 6], [606 + i * 14, 170]], 0.5, 2)).join(""), "kt");
+  // the sea: slate grey, the waves rolling, fog lying on the water
+  const water = `<rect x="0" y="138" width="${W}" height="${182 - 138}" style="fill:${sea.water}"/>` +
+    [0, 1, 2, 3].map((i) => `<g class="mv" style="animation:drift ${7 + i * 2}s ease-in-out ${-i}s infinite alternate">${pth(Array.from({ length: 14 }, (_, k) => scribble([[k * 64 - 20 + i * 14, 146 + i * 9], [k * 64 + 10 + i * 14, 143 + i * 9], [k * 64 + 40 + i * 14, 146 + i * 9]], 0.3, 2)).join(""), "so")}</g>`).join("") +
+    [0, 1].map((i) => `<g class="mv" style="animation:drift2 ${24 + i * 8}s ease-in-out ${-i * 4}s infinite alternate"><rect x="-40" y="${128 + i * 18}" width="${W + 80}" height="12" style="fill:${sea.fog};opacity:.55"/></g>`).join("");
+  // black volcanic rocks at the waterline, waves throwing spray off them
+  const rocks = poly([[500, 186], [508, 172], [522, 166], [540, 170], [552, 186]], sea.rock, 0.5) + poly([[556, 186], [562, 176], [576, 174], [584, 186]], sea.rock, 0.4) +
+    `<style>@keyframes spray{0%,70%,100%{opacity:0;transform:scale(.4)}76%{opacity:.9;transform:scale(1)}90%{opacity:0;transform:scale(1.25)}}@keyframes glare{50%{opacity:.6}}@keyframes hawk{from{transform:translate(-80px,0)}to{transform:translate(940px,-20px)}}</style>` +
+    [[526, 164], [570, 170]].map(([x, y], i) => `<g class="mv" style="transform-origin:${x}px ${y}px;animation:spray 4.2s ease-out ${i * 1.7}s infinite">${pth(scribble([[x - 10, y], [x - 6, y - 10], [x - 1, y - 4], [x + 2, y - 14], [x + 5, y - 3], [x + 10, y - 9], [x + 12, y]], 0.4, 2), "kf")}</g>`).join("");
+  // the beach: wet sand, a beached rowboat behind him, the tidal pool by his feet
+  const beach = `<rect x="0" y="182" width="${W}" height="${lineY - 182}" style="fill:${sea.wet}"/><rect x="0" y="${lineY}" width="${W}" height="${H - lineY}" style="fill:${sea.sand}"/>` +
+    pth(Array.from({ length: 10 }, (_, i) => scribble([[i * 90 + 10, 190 + (i % 3) * 4], [i * 90 + 60, 190 + (i % 3) * 4]], 0.3, 3)).join(""), "fa") +
+    `<path d="${r1(scribble([[22, 190], [104, 190], [94, 200], [34, 200], [22, 190]], 0.4, 3))}" class="so" style="fill:${sea.sand}"/>` + pth(scribble([[40, 190], [44, 200]], 0.2, 1) + scribble([[80, 190], [78, 200]], 0.2, 1), "fa") +
+    `<ellipse cx="${px([112, lineY])[0]}" cy="${lineY + 8}" rx="40" ry="6" style="fill:${sea.water};opacity:.7"/>` + // the tidal pool, right under his oar's tip
+    pth(Array.from({ length: 60 }, (_, i) => { const x = (i * 97) % W, y = lineY + 14 + ((i * 29) % 20); return scribble([[x, y], [x + 1.4, y + 0.4]], 0.2, 1); }).join(""), "fa");
+  // reeds by the shore on the right, bending in the wind
+  const reeds = `<g class="mv" style="transform-origin:0 ${lineY}px;animation:shear 2.6s ease-in-out infinite alternate">${pth(Array.from({ length: 14 }, (_, i) => { const x = 690 + i * 9 + (i % 3) * 3, h = 34 + (i % 4) * 8; return scribble([[x, lineY], [x + 3, lineY - h * 0.6], [x + 7, lineY - h]], 0.3, 3); }).join(""), "so")}</g>`;
+  // a sea hawk crossing high up
+  const hawk = `<g class="mv" style="animation:hawk 16s linear 1s infinite"><g transform="translate(0 40)">${pth(scribble([[0, 0], [7, -4], [12, 0]], 0.2, 2) + scribble([[12, 0], [17, -4], [24, 0]], 0.2, 2), "k")}</g></g>`;
+  const backdrop = `<rect x="0" y="0" width="${W}" height="${H}" style="fill:${sea.sky}"/>` + sun + cliffs + water + rocks + beach + reeds;
+  const front = hawk;
+  // his weapon: a wooden oar carved into a sword (a paddle end at the tip)
+  const oar = (hand: P, a: number, len = 26) => {
+    const dx = Math.cos(a), dy = Math.sin(a), tip: P = [hand[0] + dx * len, hand[1] + dy * len], butt: P = [hand[0] - dx * 4, hand[1] - dy * 4];
+    const blade0: P = [hand[0] + dx * len * 0.62, hand[1] + dy * len * 0.62];
+    const nx = -dy * 1.6, ny = dx * 1.6;
+    return pth(scribble([butt, blade0], 0.08, 3), "k3") + `<path d="${r1(scribble([[blade0[0] + nx * 0.5, blade0[1] + ny * 0.5], [tip[0] + nx, tip[1] + ny], [tip[0] - nx, tip[1] - ny], [blade0[0] - nx * 0.5, blade0[1] - ny * 0.5]], 0.08, 2))}" class="kf"/>`;
   };
-  const blossoms = (cut: boolean) => [[30, 151], [52, 168], [70, 158], ...(cut ? [] : [[104, 167], [118, 170], [108, 176]])].map(([x, y], i) => petal([x, y], i * 1.3) + petal([x + 1.5, y - 1], i * 1.3 + 2) + petal([x - 1, y + 1], i * 1.3 + 4)).join("");
-  const backdrop = `<rect x="0" y="0" width="${W}" height="120" fill="url(#tone)" opacity=".45"/>` +
-    pth(scribble([[0, 150], [90, 128], [170, 146], [260, 118], [360, 150], [470, 126], [560, 148], [660, 120], [760, 146], [830, 136]], 0.7, 4), "fa");
-  const front = petalsCss(W, 16);
-
+  // the reeds by the panda, cut where the blade passed
+  const cutReeds = (t: number) => {
+    let d = "", falling = "";
+    const k = ease(seg(t, 4000, 4700));
+    for (let i = 0; i < 6; i++) {
+      const x = pB - 14 + i * 2.6, h = 20 + (i % 3) * 4, cutH = h * 0.55;
+      d += scribble([[x, lineY], [x + 0.6, lineY - (t >= 4000 ? cutH : h)]], 0.1, 2);
+      if (t < 4000) d += scribble([[x + 0.6, lineY - h], [x + 1.1, lineY - h - 2.4]], 0.05, 1); // seed heads
+      if (t >= 4000 && k < 1) falling += scribble([[x + 0.6 + k * 4, lineY - cutH - k * k * 2 + k * 14], [x + 2 + k * 9, lineY - h + k * 20]], 0.1, 2);
+    }
+    return pth(d + falling, "kt");
+  };
   const frame = (t: number) => {
     let sc = "", ov = "";
     const crossed = t >= 2300;
-    const cut = t >= 4000;
-    // the branch: the end snaps off at 4000 and falls on the panda
-    sc += `<g transform="translate(0 0)">${pth(branch(cut), "k2")}${blossoms(cut)}</g>`;
-    if (cut && t < 4700) { const k = seg(t, 4000, 4600); const dx = lerp(0, 14, k), dy = k * k * 30, rot = k * 1.2;
-      sc += `<g transform="translate(${dx} ${dy}) rotate(${(rot * 57).toFixed(1)} 99 166)">${pth(scribble([[78, 160], [120, 168]], 0.3, 2), "k2")}${petal([104, 167], 1) + petal([118, 170], 3)}</g>`; }
-    if (on(t, 4000, 5600)) for (let i = 0; i < 10; i++) { const k = seg(t, 4000 + i * 60, 5400); const x = pB - 8 + ((i * 7) % 18) + Math.sin(k * 6 + i) * 3, y = 165 + k * 40; if (y < lineY) sc += petal([x, y], k * 8 + i); }
+    sc += cutReeds(t);
     if (!crossed && t < 2000) {
-      // stillness: hands on hilts, a slow breath
+      // stillness: he holds the oar high, the sun at his back; the panda squints into the glare, blade low
       const br = Math.sin(t / 600) * 0.25;
-      const h = hero(hA, lineY + br, 1, standPose(0, false, 0), [60, -4], t, [3.4, -13.2]);
-      sc += h.svg + scabbard(h.hip, 1) + topknot(h.head, 1);
-      const pp = pStand(); pp.hands = [pp.hands[0], [5.2, -6.6]]; pp.look = -1;
-      sc += pandaSvg(pA, lineY, -1, pp) + headband([pA - 1.2, lineY - 17.6], -1, t) + scabbard([pA - 2, lineY - 4], -1);
+      const h = hero(hA, lineY + br, 1, standPose(0, false, 0), [60, -4], t, [3, -30]);
+      sc += oar(h.hand, -2.25) + h.svg + headband(h.head, 1, t);
+      const pp = pStand(); pp.hands = [pp.hands[0], [7.5, -8]]; pp.look = -1; pp.eyes = "shut";
+      sc += pandaSvg(pA, lineY, -1, pp) + katana([pA - 7.5, lineY - 8], Math.PI - 0.42, 22);
+      // a drop of seawater falls from the oar's tip into the tidal pool
+      if (on(t, 1300, 2000)) { const k = seg(t, 1300, 1750); const tip: P = [h.hand[0] + Math.cos(-2.25) * 26, h.hand[1] + Math.sin(-2.25) * 26];
+        if (k < 1) sc += `<ellipse cx="${tip[0].toFixed(1)}" cy="${lerp(tip[1], lineY + 1, k * k).toFixed(1)}" rx=".7" ry="1.1" style="fill:${sea.water};stroke:${P.ink};stroke-width:.3"/>`;
+        else { const r = seg(t, 1750, 2000); sc += pth(scribble(ellipse([tip[0], lineY + 2.4], 2 + r * 6, 0.6 + r * 1.2, 12), 0.05, 1), "kt"); } }
     }
-    if (on(t, 1500, 2000)) { const k = seg(t, 1500, 2000); sc += petal([207 + Math.sin(k * 5) * 4, lerp(140, lineY - 1, k)], k * 6); }
-    if (on(t, 1550, 2000)) ov += sfx(px([207, lineY - 50]), "ひら…", seg(t, 1550, 1700), 0, true, "FLUTTER");
+    if (on(t, 1700, 2000)) ov += sfx(px([92, lineY - 46]), "ぽた…", seg(t, 1700, 1820), 0, true, "DRIP");
     if (on(t, 2000, 2300)) { // the dash: speed lines and two streaks crossing
       const k = seg(t, 2000, 2300);
       ov += streaks(0, W, 70, 200, 24) + pth(scribble([px([lerp(hA, hB, k) - 40, lineY - 14]), px([lerp(hA, hB, k), lineY - 14])], 0.3, 3), "k3") +
@@ -295,33 +333,31 @@ export function sceneDuel(theme: Theme, ln: Lang = "ja"): string {
       ov += sfx([415, 70], "ザッ！", seg(t, 2000, 2100), -8, false, "DASH");
     }
     if (on(t, 2300, 2650)) ov += flash(W, H, lerp(0.95, 0.2, seg(t, 2300, 2650))) + `<path d="M210 30 L640 210" class="k3" style="stroke-width:7px"/>`;
-    if (on(t, 2300, 3300)) ov += sfx([430, 80], "シャキン", seg(t, 2300, 2420), -12, false, "SHING");
+    if (on(t, 2300, 3300)) ov += sfx([430, 80], "バシッ", seg(t, 2300, 2420), -12, false, "WHACK");
     if (crossed) {
-      // back to back, swords out; he sheathes 3800-4000; both bow from 5200
-      const bow = ease(seg(t, 5200, 5800));
-      const sheathe = ease(seg(t, 3800, 4000));
-      const hj = standPose(0, false, sheathe < 1 ? 1 - sheathe : 0);
-      const hand: P = sheathe < 1 ? [lerp(10.5, 3.4, sheathe), lerp(-15.5, -13, sheathe)] : [3.4, -13.2];
+      // back to back; he rests the oar on his shoulder 3800-4000; both bow from 5200
+      const bow = ease(seg(t, 5200, 5800)), rest = ease(seg(t, 3800, 4000));
+      const hj = standPose(0, false, 1 - rest);
+      const hand: P = [lerp(10.5, 2.4, rest), lerp(-15, -24, rest)];
       const bowJ: J = { ...hj, head: [hj.head[0] + bow * 2.4, hj.head[1] + bow * 2.2], neck: [hj.neck[0] + bow * 1.6, hj.neck[1] + bow * 1] };
       const h = hero(hB, lineY, 1, bowJ, [60, 10 * bow], t, hand);
-      sc += h.svg + scabbard(h.hip, 1) + topknot(h.head, 1);
-      if (sheathe < 1) sc += katana(h.hand, sheathe < 0.05 ? 0.35 : Math.PI + 0.4, lerp(17, 0.5, sheathe));
+      sc += oar(h.hand, lerp(0.45, -2.55, rest)) + h.svg + headband(h.head, 1, t);
       const pp = pStand(); pp.look = -1; pp.hands = [pp.hands[0], [9.6, -8.4]];
       if (t >= 4600) pp.eyes = "happy";
       pp.head = [pp.head[0] + bow * 1.6, pp.head[1] + bow * 1.4];
-      const pH: P = [pB - 9.6, lineY - 8.4];
-      sc += pandaSvg(pB, lineY, -1, pp) + katana(pH, Math.PI - 0.35, 15) + scabbard([pB + 2, lineY - 4], -1);
-      // the headband slips off after the branch falls
+      sc += pandaSvg(pB, lineY, -1, pp) + katana([pB - 9.6, lineY - 8.4], Math.PI - 0.35, 22);
+      // the panda's headband slips off
       if (t < 4300) sc += headband([pB - 1.2 - bow, lineY - 17.6], -1, t);
       else { const k = seg(t, 4300, 4900); sc += pth(scribble([[pB - 6 + k * 3, lerp(lineY - 20, lineY - 1, k * k)], [pB + 4 + k * 3, lerp(lineY - 20, lineY - 1, k * k) + 0.4]], 0.1, 2), "acl"); }
     }
-    if (on(t, 3950, 4700)) ov += sfx(px([hB + 22, lineY - 12]), "チン", seg(t, 3950, 4050), 4, true, "CLICK");
+    if (on(t, 3950, 4700)) ov += sfx(px([hB + 22, lineY - 30]), "トン", seg(t, 3950, 4050), 4, true, "TAP");
+    if (on(t, 4000, 4800)) ov += sfx(px([pB - 26, lineY - 34]), "サラ…", seg(t, 4000, 4120), -4, true, "RUSTLE");
     if (t >= 4600) ov += bubble(px([pB + 34, lineY - 58]), tr("…見事。", "…Splendid."), px([pB + 2, lineY - 24]), seg(t, 4600, 4800));
     if (t >= 5500) ov += bubble(px([hB - 40, lineY - 62]), tr("案内しよう。", "I'll take you\nto it."), px([hB + 2, lineY - 28]), seg(t, 5500, 5700));
     return { scene: sc, over: ov };
   };
   return cinema({ theme, lang: ln, tc: 32300, turn: true, W, H, lineY, S, cx: CX, action: 5900, hold: 3000, frame, backdrop, front,
-    label: "A manga katana duel under a cherry branch: a ronin and a panda samurai dash past each other; he sheathes his sword and the branch above the panda splits." });
+    label: "Dawn on a rocky shore, fog on a slate sea, the low sun behind him: he holds a wooden oar, the panda a long katana. They dash past each other; the reeds behind the panda fall where the blade passed." });
 }
 
 // =========================================================================================
