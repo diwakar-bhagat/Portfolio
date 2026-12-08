@@ -65,14 +65,19 @@ text{font:800 13px "Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-
 `;
 }
 
+/**
+ * A version for the image URLs. GitHub's image proxy caches each URL, so a new build must use new
+ * URLs or the README keeps showing the old pictures.
+ */
+const V = Date.now().toString(36);
 export function profileReadme(lang: "en" | "ja"): string {
   const picture = (name: string, h: number, alt: string, href = SITE) => `<a href="${href}"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="${SITE}/readme/${name}-dark.svg">
-  <img src="${SITE}/readme/${name}-light.svg" alt="${alt}" width="830" height="${h}">
+  <source media="(prefers-color-scheme: dark)" srcset="${SITE}/readme/${name}-dark.svg?v=${V}">
+  <img src="${SITE}/readme/${name}-light.svg?v=${V}" alt="${alt}" width="830" height="${h}">
 </picture></a>`;
   const tab = (code: "en" | "ja", label: string, href: string) => `<a href="${href}"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="${SITE}/readme/tab-${code}-${code === lang ? "on" : "off"}-dark.svg">
-  <img src="${SITE}/readme/tab-${code}-${code === lang ? "on" : "off"}-light.svg" alt="${label}" width="96" height="34">
+  <source media="(prefers-color-scheme: dark)" srcset="${SITE}/readme/tab-${code}-${code === lang ? "on" : "off"}-dark.svg?v=${V}">
+  <img src="${SITE}/readme/tab-${code}-${code === lang ? "on" : "off"}-light.svg?v=${V}" alt="${label}" width="96" height="34">
 </picture></a>`;
   const [head, ...rest] = ORDER;
   return `${picture(`${head[0]}-${lang}`, head[1], head[2])}
