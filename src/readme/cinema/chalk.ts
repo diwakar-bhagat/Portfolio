@@ -4,14 +4,14 @@
 import { type P, loop, scribble } from "../../components/line-figure/HeaderStory";
 import { pth } from "./kit";
 
-export const CHALK = { board: "#1e1e1e", chalk: "#f1e4d2", dim: "#bfb3a3", red: "#d9644a", blue: "#7fb3ff" };
+export const CHALK = { board: "#1b1b1b", chalk: "#fff4e4", dim: "#e3d6c4", red: "#ee6f52", blue: "#8cc0ff" };
 
 /** The filter: wobble the line a little, then bite grain out of it. */
 export const chalkFilter = (id = "chalk", seed = 3) => `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%">
 <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${seed}" result="n"/>
-<feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d"/>
 <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="${seed + 7}" result="g"/>
-<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.7" result="mask"/>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.6" result="mask"/>
 <feComposite in="d" in2="mask" operator="in"/>
 </filter>`;
 /** A faint board texture behind everything. */
@@ -58,5 +58,5 @@ export function chalkWord(word: string, x: number, base: number, k: number, gap 
   return { d, w: cx - x - gap * k };
 }
 export const chalkPath = (d: string, w = 2.6, color: string = CHALK.chalk, filter = "chalk") =>
-  d ? `<path d="${d}" style="fill:none;stroke:${color};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round" filter="url(#${filter})"/>` : "";
+  d ? `<path d="${d}" style="fill:none;stroke:${color};stroke-width:${(w * 1.55).toFixed(1)};stroke-linecap:round;stroke-linejoin:round" filter="url(#${filter})"/>` : "";
 export { pth };
