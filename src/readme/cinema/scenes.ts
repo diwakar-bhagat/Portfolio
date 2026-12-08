@@ -154,16 +154,49 @@ export function sceneWestern(theme: Theme, ln: Lang = "ja"): string {
 // Scene 2: 弾丸の時間 (Bullet time)
 // =========================================================================================
 export function sceneBulletTime(theme: Theme, ln: Lang = "ja"): string {
-  const W = 830, H = 230, lineY = 200, S = 2.7, CX = 225, px = toPanel(W, lineY, S, CX);
-  const hx = 100, agents = [292, 322, 352];
-  const stars = Array.from({ length: 18 }, (_, i) => `<g class="mv" style="animation:twinkle ${2 + (i % 4)}s ease-in-out ${-(i % 3)}s infinite alternate">${pth(loop([30 + ((i * 131) % 780), 14 + ((i * 53) % 70)], 0.8, 0.1), "kk")}</g>`).join("");
-  const backdrop = `<rect x="0" y="0" width="${W}" height="${lineY}" fill="url(#tone)" opacity=".35"/>` + stars +
-    pth(loop([470, 46], 22, 0.6), "kf") + pth(scribble([[458, 38], [464, 34]], 0.3, 1) + scribble([[476, 52], [480, 56]], 0.3, 1), "so") +
-    `<g class="mv" style="animation:drift 34s ease-in-out infinite alternate">` +
-    pth([0, 70, 120, 200, 250, 330, 420, 480, 560, 640, 720, 790].map((x, i) => { const hh = 40 + ((i * 37) % 60); return scribble([[x, lineY], [x, lineY - hh], [x + 52, lineY - hh], [x + 52, lineY]], 0.5, 3); }).join(""), "fa") + `</g>`;
-
+  const W = 830, H = 230, lineY = 200, S = 2.7, CX = 205, px = toPanel(W, lineY, S, CX);
+  const hx = 100, agents = [280, 308, 336];
+  const P = PAL[theme];
+  const roof = theme === "dark" ? { sky: "#121a15", cloud: "#26332b", cloudDark: "#1b251f", city: "#1f2a23", tint: "#3fbf6a" } : { sky: "#dfe8db", cloud: "#b9c6b6", cloudDark: "#9eae9b", city: "#cfd9cc", tint: "#3fbf6a" };
+  setSeed(1999);
+  // brooding clouds, low and heavy, in a sick green sky
+  const mass = (x: number, y: number, w: number, h: number, fill: string) => {
+    const pts: P[] = [];
+    for (let i = 0; i <= 16; i++) { const a = Math.PI + (i / 16) * Math.PI; pts.push([x + w / 2 + Math.cos(a) * w / 2, y + Math.sin(a) * h * (0.7 + 0.3 * Math.abs(Math.sin(i * 1.9 + x)))]); }
+    pts.push([x + w * 0.92, y + h * 0.15], [x + w * 0.08, y + h * 0.18], pts[0]);
+    return `<path d="${r1(scribble(pts, 1, 2))}" style="fill:${fill};stroke:${P.ink};stroke-width:1.2;stroke-opacity:.35"/>` + pth(Array.from({ length: Math.floor(w / 10) }, (_, i) => scribble([[x + 8 + i * 10, y + h * 0.04], [x + 3 + i * 10, y + h * 0.2]], 0.3, 1)).join(""), "kt");
+  };
+  // the far city in haze, then the rooftop: a parapet, AC units, a water tower, an antenna
+  const city = `<g class="mv" style="animation:drift 40s ease-in-out infinite alternate">` + [0, 60, 104, 170, 214, 290, 350, 410, 470, 540, 600, 660, 720, 780].map((x, i) => {
+    const hh = 46 + ((i * 37) % 64); return `<path d="${r1(scribble([[x, 168], [x, 168 - hh], [x + 48, 168 - hh], [x + 48, 168]], 0.4, 3))}" style="fill:${roof.city};stroke:${P.ink};stroke-width:.8;stroke-opacity:.25"/>` +
+      pth(Array.from({ length: 3 }, (_, r) => scribble([[x + 8, 176 - hh + r * 14], [x + 40, 176 - hh + r * 14]], 0.2, 2)).join(""), "fa"); }).join("") + `</g>`;
+  const box = (x0: number, y0: number, x1: number, y1: number) => `<path d="${r1(scribble([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], 0.4, 3))}" class="so" style="fill:${P.paper}"/>`;
+  const rooftop = `<rect x="0" y="168" width="${W}" height="${lineY - 168}" style="fill:${P.paper}"/>` + pth(scribble([[0, 168], [W, 168]], 0.3, 6), "so") +
+    box(520, 150, 584, 176) + pth(Array.from({ length: 5 }, (_, i) => scribble([[528 + i * 12, 156], [528 + i * 12, 170]], 0.2, 2)).join(""), "fa") + // an AC unit
+    box(640, 92, 700, 140) + pth(scribble([[644, 140], [638, 176]], 0.3, 2) + scribble([[696, 140], [702, 176]], 0.3, 2) + scribble([[670, 140], [670, 176]], 0.3, 2) + scribble([[640, 116], [700, 116]], 0.3, 3), "so") + // a water tower
+    `<path d="${r1(scribble([[636, 92], [670, 76], [704, 92]], 0.3, 2))}" class="so" style="fill:${P.paper}"/>` +
+    pth(scribble([[760, 176], [760, 96]], 0.2, 3) + scribble([[750, 112], [770, 112]], 0.2, 2) + scribble([[753, 126], [767, 126]], 0.2, 2), "so"); // an antenna
+  const gravel = pth(Array.from({ length: 90 }, (_, i) => { const x = (i * 97) % W, y = lineY + 4 + ((i * 31) % 22); return scribble([[x, y], [x + 1.6, y + 0.4]], 0.2, 1); }).join(""), "fa");
+  const backdrop = `<rect x="0" y="0" width="${W}" height="${H}" style="fill:${roof.sky}"/>` +
+    `<g class="mv" style="animation:drift 26s ease-in-out infinite alternate">${mass(-30, 66, 340, 58, roof.cloudDark)}${mass(250, 50, 420, 70, roof.cloud)}${mass(610, 76, 280, 54, roof.cloudDark)}</g>` +
+    city + rooftop + gravel;
+  const windLines = [0, 1, 2, 3, 4].map((i) => `<g class="mv" style="animation:wind ${3 + i * 0.6}s linear ${-i * 0.9}s infinite">${pth(scribble([[560 + i * 50, 30 + i * 26], [640 + i * 50, 28 + i * 26]], 0.5, 3), "sp")}</g>`).join("");
+  const pillarX = 78; // a concrete pillar behind him: the round he dodges smashes it
   const frame = (t: number) => {
     let sc = "", ov = "";
+    // the pillar: whole until the lead round hits it at 4250, then bursting into slow-motion rubble
+    const hitAt = 4250, burst2 = seg(t, hitAt, hitAt + 1400);
+    if (t < hitAt) sc += `<path d="${r1(scribble([[pillarX - 6, lineY], [pillarX - 6, lineY - 44], [pillarX + 6, lineY - 44], [pillarX + 6, lineY]], 0.2, 3))}" class="k" style="fill:${P.paper}"/>` + pth(scribble([[pillarX - 6, lineY - 40], [pillarX + 6, lineY - 40]], 0.15, 2) + scribble([[pillarX - 2, lineY - 30], [pillarX + 1, lineY - 24]], 0.15, 1), "kt");
+    else {
+      sc += `<path d="${r1(scribble([[pillarX - 6, lineY], [pillarX - 6, lineY - 18], [pillarX - 2, lineY - 22], [pillarX + 2, lineY - 17], [pillarX + 6, lineY - 21], [pillarX + 6, lineY]], 0.2, 3))}" class="k" style="fill:${P.paper}"/>`;
+      for (let i = 0; i < 9; i++) { // chunks, flying out slowly and falling
+        const a = -Math.PI * (0.15 + 0.7 * (i / 8)), sp = 14 + (i % 3) * 9, k = burst2;
+        const cx = pillarX + Math.cos(a) * sp * k - 4 * k, cy = lineY - 32 + Math.sin(a) * sp * k + 40 * k * k, r = 1.4 + (i % 3) * 0.7;
+        if (cy < lineY - 1) sc += `<path d="M${(cx - r).toFixed(1)} ${cy.toFixed(1)} L${cx.toFixed(1)} ${(cy - r).toFixed(1)} L${(cx + r).toFixed(1)} ${(cy + r * 0.4).toFixed(1)} Z" class="k" style="fill:${P.paper}" transform="rotate(${(k * 300 * (i % 2 ? 1 : -1)).toFixed(0)} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`;
+      }
+      if (burst2 < 1) sc += pth(loop([pillarX - 2, lineY - 30 - burst2 * 4], 4 + burst2 * 12, 0.8) + loop([pillarX + 6, lineY - 24], 3 + burst2 * 9, 0.6), "so");
+    }
+    if (on(t, hitAt, hitAt + 900)) ov += sfx(px([pillarX + 4, lineY - 56]), "ガシャッ", seg(t, hitAt, hitAt + 120), -8, true, "CRASH");
     // the lean: in at 1600-2300, held, snaps back 4400-4900
     const into = ease(seg(t, 1600, 2300)), back = ease(seg(t, 4400, 4900)), lean = into * (1 - back);
     const wheel = t / 160;
@@ -202,20 +235,22 @@ export function sceneBulletTime(theme: Theme, ln: Lang = "ja"): string {
     if (on(t, 1600, 4600)) [[0, -24], [1, -28.5], [2, -21.5]].forEach(([i, dy]) => {
       const x = agents[i] - 8 - (t - 1600 - i * 120) * 0.075;
       if (x > agents[i] - 8 || x < -10) return;
+      if (i === 0 && t >= 4250) return; // the lead round ends in the pillar
       const y = lineY + dy;
       sc += pth(scribble([[x, y - 0.7], [x + 2.6, y - 0.7], [x + 3.4, y], [x + 2.6, y + 0.7], [x, y + 0.7], [x, y - 0.7]], 0.03, 1), "kk") +
         pth(scribble([[x + 4, y], [x + 30, y]], 0.15, 3), "sp") +
         pth(scribble(ellipse([x + 9, y], 1.2, 3.6, 10), 0.08, 1) + scribble(ellipse([x + 16, y], 1.6, 5.2, 10), 0.1, 1), "kt");
     });
     if (t >= 6500) { const k = seg(t, 6500, 7000); sc += petal([agents[1] - 2 + Math.sin(k * 6) * 2, lerp(lineY - 18, lineY - 1, k)], k * 7); }
+    { const slow = seg(t, 1600, 1900) * (1 - seg(t, 4300, 4600)); if (slow > 0) ov += `<rect width="${W}" height="${H}" style="fill:${roof.tint};opacity:${(slow * 0.1).toFixed(3)}"/>` + `<rect x="0" y="0" width="${W}" height="${H}" style="fill:none;stroke:${P.ink};stroke-width:${(slow * 26).toFixed(1)};opacity:.12"/>`; }
     if (on(t, 200, 1300)) ov += bubble(px([322, lineY - 52]), tr("動くな。", "Don't move."), px([322, lineY - 20]), seg(t, 200, 400));
     if (on(t, 1200, 2400)) ov += sfx(px([322, lineY - 62]), "ドドドッ", seg(t, 1200, 1350), -6, false, "RATATAT");
     if (on(t, 5450, 6300)) ov += sfx(px([hx + 22, lineY - 10]), "カラン", seg(t, 5450, 5600), 6, true, "CLINK");
     if (t >= 5700) ov += bubble(px([hx + 26, lineY - 50]), tr("遅いな。", "Too slow."), px([hx + 3, lineY - 30]), seg(t, 5700, 5900));
     return { scene: sc, over: ov };
   };
-  return cinema({ theme, lang: ln, tc: 22700, turn: true, W, H, lineY, S, cx: CX, action: 7000, hold: 2600, frame, backdrop,
-    label: "Bullet time on a night rooftop: three orange robots fire, a figure in a long coat bends back as slow bullets pass over him, then catches one." });
+  return cinema({ theme, lang: ln, tc: 22700, turn: true, W, H, lineY, S, cx: CX, action: 7000, hold: 2600, frame, backdrop, front: windLines,
+    label: "Bullet time on a rooftop under a green-tinted storm sky: three orange agents fire, a figure in a long coat bends back as slow bullets ripple past; one shatters a concrete pillar behind him; he catches the last." });
 }
 
 // =========================================================================================
