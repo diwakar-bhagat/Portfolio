@@ -198,11 +198,10 @@ export function titleCard(theme: Theme, ln: Lang): string {
     `<ellipse cx="${W / 2}" cy="${H / 2}" rx="250" ry="88" style="fill:${c.paper}"/>`;
   const frame = (t: number) => {
     const k = ease(seg(t, 300, 1400)), k2 = ease(seg(t, 2300, 3000));
-    const big = ln === "ja" && false ? `<text x="${W / 2}" y="${H / 2 + 12}" text-anchor="middle" style="font:900 30px ${JPF};fill:${c.ink};letter-spacing:.04em">ディワカル・バガットの秘密</text>`
-      : `<text x="${W / 2}" y="${H / 2 + 16}" text-anchor="middle" style="font:400 52px ${FRAK};fill:${c.ink}">𝕯𝖎𝖜𝖆𝖐𝖆𝖗 𝕭𝖍𝖆𝖌𝖆𝖙</text>`;
-    const small = ln === "ja" && false ? `<text x="${W / 2}" y="${H / 2 - 36}" text-anchor="middle" style="font:400 22px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊 𝖔𝖋 𝕯𝖎𝖜𝖆𝖐𝖆𝖗 𝕭𝖍𝖆𝖌𝖆𝖙</text>`
-      : `<text x="${W / 2}" y="${H / 2 - 36}" text-anchor="middle" style="font:400 26px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊 𝖔𝖋</text>`;
-    const sub = `<text x="${W / 2}" y="${H / 2 + 46}" text-anchor="middle" style="font:700 14px ${JPF};fill:${c.ink};letter-spacing:.5em">ディワカル・バガットの秘密の人生</text>`;
+    // the title leads in bold blackletter; the name follows light (it already has its moment in the header)
+    const big = `<text x="${W / 2}" y="${H / 2 + 2}" text-anchor="middle" style="font:400 56px ${FRAK};fill:${c.ink}">𝕿𝖍𝖊 𝕾𝖊𝖈𝖗𝖊𝖙 𝕷𝖎𝖋𝖊</text>`;
+    const small = `<text x="${W / 2}" y="${H / 2 + 34}" text-anchor="middle" style="font:400 22px ${FRAK};fill:${c.ink};opacity:.72">𝔬𝔣 𝔇𝔦𝔴𝔞𝔨𝔞𝔯 𝔅𝔥𝔞𝔤𝔞𝔱</text>`;
+    const sub = `<text x="${W / 2}" y="${H / 2 + 58}" text-anchor="middle" style="font:700 12px ${JPF};fill:${c.ink};letter-spacing:.5em;opacity:.8">ディワカル・バガットの秘密の人生</text>`;
     const ov = `<g opacity="${k.toFixed(2)}" transform="translate(${W / 2} ${H / 2}) scale(${(0.92 + 0.08 * k).toFixed(3)}) translate(${-W / 2} ${-H / 2})">${small}${big}${sub}</g>` +
       `<rect x="${W / 2 - 280}" y="18" width="560" height="24" style="fill:${c.ink}"/><text x="${W / 2}" y="34" text-anchor="middle" style="font:700 11px ${JPF};fill:${c.paper};letter-spacing:.42em;opacity:${(0.85 * k).toFixed(2)}">${trLine("ディワカル・バガット・プロダクション", "A DIWAKAR BHAGAT PRODUCTION")}</text>` +
       `<g opacity="${k2.toFixed(2)}"><rect x="${W / 2 - 150}" y="${H - 52}" width="300" height="28" style="fill:${c.paper}"/><text x="${W / 2}" y="${H - 33}" text-anchor="middle" style="font:800 13px ${JPF};fill:${c.ink};letter-spacing:.32em">${trLine("７２時間前", "72 HOURS EARLIER")}</text></g>`;
