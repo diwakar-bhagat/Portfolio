@@ -9,12 +9,20 @@
 - GitHub: https://github.com/diwakar-bhagat
 - LinkedIn: https://www.linkedin.com/in/diwakarbhagat
 - X: https://x.com/Diwakarjiii
+- Reddit: https://www.reddit.com/user/D_SLimSHady/
+- YouTube: https://www.youtube.com/@Dipu-2005
 
 ## Work
 
 - AI Engineer at ZenZebra (2026 – present), New Delhi. Took Pine Labs terminal and dynamic QR payments live in production on Odoo 19 POS, about 150–200 bills per store per day across 6 stores. Built a founder dashboard on live Odoo data (26,408+ sales records). Led a team of three through the Basket ERP to Odoo 19 migration.
 - Founder of HireOX.AI (2025 – present): AI mock interviews with structured-JSON answer scoring and PDF reports, built solo, about 10 paying users.
 - Founder of Insee (2026 – present): verified scribes for visually impaired exam candidates.
+
+## The Secret Life of Diwakar Bhagat (2026)
+
+- [The movie](https://diwakarbhagat.com/movie): a 12-page hand-drawn animated manga film by Diwakar Bhagat that plays as his GitHub profile README, in Japanese and English. Drawn by TypeScript as animated SVG, with no JavaScript, GIFs or video.
+- [How it is made](https://diwakarbhagat.com/github-readme): the film-strip trick (one stepped CSS animation per page), light and dark pages, and a contribution snake generated without GitHub Actions.
+- Watch it on GitHub: https://github.com/diwakar-bhagat
 
 ## Case studies
 

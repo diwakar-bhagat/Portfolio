@@ -46,6 +46,12 @@ export const sections: Section[] = [
     ],
   },
   {
+    label: "Writing",
+    rows: [
+      { name: "How I turned my GitHub README into a manga film", href: "/github-readme", what: "SVG, no JavaScript, no Actions", value: "2026-12-08" },
+    ],
+  },
+  {
     label: "Education",
     rows: [
       { name: "B.Tech", what: "AI and Machine Learning, B.M. Institute of Engineering & Technology", value: "2024 – 2028" },

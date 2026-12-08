@@ -5,7 +5,18 @@
     <lastmod>2026-12-08</lastmod>
     <image:image><image:loc>https://diwakarbhagat.com/diwakar-bhagat.jpg</image:loc></image:image>
   </url>
-  <url><loc>https://diwakarbhagat.com/movie</loc><lastmod>2026-12-08</lastmod></url>
+  <url>
+    <loc>https://diwakarbhagat.com/movie</loc>
+    <lastmod>2026-12-08</lastmod>
+    <image:image><image:loc>https://diwakarbhagat.com/movie-og.jpg</image:loc></image:image>
+    <image:image><image:loc>https://diwakarbhagat.com/readme/title-light.svg</image:loc></image:image>
+    <image:image><image:loc>https://diwakarbhagat.com/readme/header-light.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://diwakarbhagat.com/github-readme</loc>
+    <lastmod>2026-12-08</lastmod>
+    <image:image><image:loc>https://diwakarbhagat.com/readme/snake-light.svg</image:loc></image:image>
+  </url>
   <url><loc>https://diwakarbhagat.com/work/pine-labs-odoo</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://diwakarbhagat.com/work/trutrace</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://diwakarbhagat.com/work/hireox</loc><lastmod>2026-12-08</lastmod></url>

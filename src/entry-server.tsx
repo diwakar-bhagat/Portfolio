@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import App from "./App";
 import { CaseStudy } from "./pages/CaseStudy";
 import { Movie } from "./pages/Movie";
+import { ARTICLE, ReadmeArticle } from "./pages/ReadmeArticle";
 import { cases } from "./data/cases";
 export { renderHeader, renderFooter } from "./readme/render";
 export { renderScene, renderGarden } from "./readme/art";
@@ -18,6 +19,8 @@ export const render = () => renderToString(<App />);
 export { cases };
 export const renderMovie = () => renderToString(<Movie />);
 export { FILM } from "./readme/profile";
+export const renderArticle = () => renderToString(<ReadmeArticle />);
+export { ARTICLE };
 export const renderCase = (slug: string) => {
   const c = cases.find((x) => x.slug === slug);
   if (!c) throw new Error(`no case study "${slug}"`);

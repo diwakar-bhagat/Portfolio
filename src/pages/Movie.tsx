@@ -23,7 +23,7 @@ export function Movie() {
       <main className="mx-auto max-w-[600px] px-5 pt-14 sm:pt-24">
         <header className="flex items-end justify-between gap-6 border-b border-rule pb-2">
           <a href="/" className="row-name font-medium">{site.name}</a>
-          <span className="shrink-0 text-muted">A GitHub film</span>
+          <span className="shrink-0 text-muted">A movie on GitHub</span>
         </header>
 
         <article className="mt-8 space-y-9">
@@ -41,9 +41,18 @@ export function Movie() {
 
           <Block label="Story">
             <p className="text-pretty">
-              A pencil-drawn man lives on a single line. One afternoon a gang of small orange robots steals his pencil, the thing that draws
-              his world. The chase runs through a high-noon standoff, a rooftop in bullet time and a katana duel with a panda samurai, to a
-              masked tyrant who is erasing the line itself. When the iron mask cracks, the face under it is his own.
+              A pencil-drawn man lives on a single line. In a thunderstorm he wishes he were stronger, and something answers: "I can fix you."
+              Then a gang of small orange robots steals his pencil, the thing that draws his world. The chase runs through a ghost town at high
+              noon, bullet time on a rooftop under a green sky, and an oar against a katana on a shoreline at dawn. On a sea cliff he meets the
+              gang with empty hands. At the end of the line a masked tyrant is erasing it, and when the iron mask cracks, the face under it is
+              his own. The two of them hold the pencil together and draw the line back. Then a panda brings tea.
+            </p>
+          </Block>
+
+          <Block label="Made of">
+            <p className="text-pretty">
+              Code, not footage: every frame is drawn by TypeScript and played as animated SVG, with no JavaScript, GIFs or video.{" "}
+              <a href="/github-readme" className="row-name underline decoration-rule underline-offset-4">How I made it</a>.
             </p>
           </Block>
 
