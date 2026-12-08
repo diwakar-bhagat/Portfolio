@@ -158,14 +158,14 @@ function newPartial(at: P, k: number): string {
 }
 
 // ---------- the paper plane ----------
-function planeAt(p: number, from: P, to: P): { pos: P; ang: number } {
+export function planeAt(p: number, from: P, to: P): { pos: P; ang: number } {
   const c1: P = [from[0] - 60, from[1] - 40], c2: P = [to[0] + 50, to[1] - 8];
   const u = 1 - p;
   const b = (a: number, c: number, d: number, e: number) => u * u * u * a + 3 * u * u * p * c + 3 * u * p * p * d + p * p * p * e;
   const db = (a: number, c: number, d: number, e: number) => 3 * u * u * (c - a) + 6 * u * p * (d - c) + 3 * p * p * (e - d);
   return { pos: [b(from[0], c1[0], c2[0], to[0]), b(from[1], c1[1], c2[1], to[1])], ang: Math.atan2(db(from[1], c1[1], c2[1], to[1]), db(from[0], c1[0], c2[0], to[0])) };
 }
-function plane(pos: P, ang: number): string {
+export function plane(pos: P, ang: number): string {
   const r = (x: number, y: number): P => [pos[0] + x * Math.cos(ang) - y * Math.sin(ang), pos[1] + x * Math.sin(ang) + y * Math.cos(ang)];
   return scribble([r(7, 0), r(-6, -3.2), r(-3.6, 0.2), r(7, 0)], 0.2, 2) + scribble([r(-3.6, 0.2), r(-5.4, 2.2), r(7, 0)], 0.2, 2);
 }

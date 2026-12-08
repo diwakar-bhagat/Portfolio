@@ -1,12 +1,12 @@
 // The new pages of "The Secret Life of Diwakar Bhagat" (drafts/the-secret-life.md): the header,
 // the cold open, the title card, the quiet page by the sea, the face, the answer, the credits and
 // the post-credits cliffhanger. Same pencil, same kit as the four action chapters (scenes.ts).
-import { type J, type P, crouchPose, ease, mix, sitPose, standPose } from "../../components/line-figure/HeaderStory";
+import { type J, type P, butterfly, crouchPose, ease, mix, plane, sitPose, standPose } from "../../components/line-figure/HeaderStory";
 import { mixPanda, pHang, pStand } from "../panda";
 import { CHALK, chalkFilter } from "./chalk";
 import { cup as cupParts } from "../panda";
 import {
-  type Lang, type Theme, PAL, trLine, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
+  type Lang, type Theme, PAL, trLine, katana, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
 } from "./kit";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -108,8 +108,11 @@ export function header(theme: Theme, ln: Lang): string {
     }
     return { svg: pth(d, "k3") + pth(dots, "kk"), tip };
   };
+  const swordX = x0 - 20;
   const frame = (t: number) => {
     let sc = "";
+    // a katana planted in the line, the blade going in at a slant
+    sc += `<g clip-path="url(#above)">${katana([swordX, lineY - 20], Math.PI / 2 + 0.28, 26)}</g>` + pth(scribble([[swordX - 3, lineY - 1], [swordX + 6, lineY - 1]], 0.2, 2), "kt");
     // the "g" is written crooked; he shoulders it upright (with an overshoot) at 4400-5000
     const fix = seg(t, 4400, 5000), tilt = t < 4400 ? 0.42 : 0.42 * (1 - ease(fix)) - Math.sin(fix * Math.PI) * 0.12;
     const L = lettering(t, tilt);
@@ -129,7 +132,24 @@ export function header(theme: Theme, ln: Lang): string {
     sc += clip ? `<g clip-path="url(#above)">${h.svg}</g>` : h.svg;
     return { scene: sc };
   };
-  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 6900, hold: 3600, frame, backdrop: "",
+  // the butterfly: four drawings of its wings on a small strip, wandering over the name
+  const bfly = Array.from({ length: 4 }, (_, n) => pth(butterfly([0, 0], [0, 0.55, 1, 0.55][n], -0.2), "kf"));
+  const flap = `<style>@keyframes bfw{to{transform:translateX(-160px)}}</style><g style="animation:bfw 340ms steps(4) infinite">${bfly.map((d, n) => `<g transform="translate(${n * 40} 0)">${d}</g>`).join("")}</g>`;
+  const path = [[650, 70], [560, 40], [470, 78], [380, 46], [300, 64], [ (x0 + 3.5 * K) * S - CX * S + W / 2 + 0, lineY - 10 * K * S - 46 ], [640, 30], [650, 70]];
+  const kfB = `@keyframes wander{${path.map(([x, y], i) => `${Math.round((i / (path.length - 1)) * 100)}%{transform:translate(${x.toFixed(0)}px,${y.toFixed(0)}px)}`).join("")}}`;
+  const butterflyLayer = `<style>${kfB}</style><g class="mv" style="animation:wander 16s ease-in-out infinite"><svg x="-28" y="-28" width="56" height="56" viewBox="-28 -28 56 56" overflow="hidden"><g transform="scale(3.2)">${flap}</g></svg></g>`;
+  // the paper plane glides across now and then
+  const planeLayer = `<style>@keyframes glide{0%{transform:translate(900px,22px);opacity:0}5%{opacity:1}45%{transform:translate(-80px,64px);opacity:1}46%,100%{transform:translate(-80px,64px);opacity:0}}</style>` +
+    `<g class="mv" style="animation:glide 14s cubic-bezier(.45,.05,.55,.95) 2s infinite"><g transform="scale(2.2)">${pth(plane([0, 0], Math.PI + 0.12), "kf")}</g></g>`;
+  // spring: pink petals blowing across on the wind
+  let petals = "";
+  for (let i = 0; i < 18; i++) {
+    const y = 20 + ((i * 41) % 150), dur = 7 + (i % 6) * 0.9, d = -((i * 1.37) % dur), sc = 1.6 + (i % 3) * 0.5;
+    petals += `<g class="mv" style="animation:blowx ${dur.toFixed(1)}s linear ${d.toFixed(1)}s infinite"><g transform="translate(${W + 30} ${y}) scale(${sc})">` +
+      `<g class="mv" style="transform-box:fill-box;transform-origin:center;animation:spinp ${(1.6 + (i % 4) * 0.5).toFixed(1)}s linear infinite">` +
+      `<path d="M0 0 C1.6 -1.6 3.6 -1.2 4.4 0 C3.6 1.2 1.6 1.6 0 0 Z" style="fill:${PAL[theme].petal};stroke:${PAL[theme].petal};stroke-width:.4"/></g></g></g>`;
+  }
+  return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 6900, hold: 3600, frame, backdrop: "", front: butterflyLayer + planeLayer + petals,
     label: "Diwakar Bhagat, hand-lettered in pencil. A small sketched man climbs out of the line, pushes the crooked g upright and sits on the B." });
 }
 

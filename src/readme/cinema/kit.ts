@@ -30,7 +30,7 @@ const JP = `"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","
 export const r1 = (d: string) => d.replace(/-?\d+\.\d+/g, (n) => (Math.round(parseFloat(n) * 10) / 10).toString());
 export const pth = (d: string, cls: string, extra = "") => (d ? `<path class="${cls}" d="${r1(d)}"${extra}/>` : "");
 
-function css(c: Record<string, string>) {
+export function css(c: Record<string, string>) {
   return `path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .l{stroke:${c.ink};stroke-width:3.3}.i{stroke:${c.paper};stroke-width:1.5}.t{stroke:${c.ink};stroke-width:6.4}.ti{stroke:${c.paper};stroke-width:4.4}
 .h{stroke:${c.ink};stroke-width:1.1;fill:${c.paper}}.hr{stroke:${c.ink};stroke-width:1.6}.e{stroke:${c.ink};stroke-width:1.1}
@@ -58,6 +58,10 @@ function css(c: Record<string, string>) {
 @keyframes show{0%,100%{visibility:visible}}
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-18px)}}
 @keyframes fall{from{transform:translate(0,-30px) rotate(0deg)}to{transform:translate(-60px,270px) rotate(340deg)}}
+@keyframes blow{0%{transform:translate(0,0) rotate(0deg);opacity:0}8%{opacity:1}50%{transform:translate(-460px,26px) rotate(260deg)}92%{opacity:1}100%{transform:translate(-940px,6px) rotate(560deg);opacity:0}}
+@keyframes bobs{50%{transform:translateY(-9px)}}
+@keyframes blowx{0%{transform:translate(0,0);opacity:0}8%{opacity:1}50%{transform:translate(-460px,26px)}92%{opacity:1}100%{transform:translate(-940px,6px);opacity:0}}
+@keyframes spinp{to{transform:rotate(360deg)}}
 @keyframes wind{from{transform:translateX(40px);opacity:0}30%{opacity:.6}to{transform:translateX(-260px);opacity:0}}
 @keyframes twinkle{from{opacity:.25}to{opacity:.9}}
 @keyframes turn{from{transform:translateX(0)}to{transform:translateX(-112%)}}
@@ -83,6 +87,7 @@ export type CinemaSpec = {
   label: string;
   lang?: Lang;
   tc?: number; // film timecode at the start of this page (ms); omitted: no timecode
+  frameH?: number; // the outer frame height (default FRAME_H, letterboxed); a panel outside the film sets its own
   turn?: boolean; // arrive with a page turn (once, at load)
 };
 /** Map a scene point to panel pixels: the camera centres scene x `cx` and scales S about the line. */
@@ -128,7 +133,7 @@ export function cinema(spec: CinemaSpec): string {
   for (let t = action, n = 0; t < cycle; t += DT, n++) cells.push(`<use href="#h${n % holdN}"/>`);
   setSeed(7);
   const border = pth(scribble([[3, 3], [W - 3, 3], [W - 3, H - 3], [3, H - 3], [3, 3]], 0.5, 4), "panel");
-  const TH = Math.max(FRAME_H, H), oy = (TH - H) / 2;
+  const TH = Math.max(spec.frameH ?? FRAME_H, H), oy = (TH - H) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${TH}" width="${W}" height="${TH}" role="img" aria-label="${esc(spec.label)}">
 <title>${esc(spec.label)}</title>
 <style>${css(c)}</style>

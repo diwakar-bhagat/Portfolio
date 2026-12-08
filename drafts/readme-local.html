@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8>
+<!-- The README as GitHub lays it out, from the local build: /drafts/readme-local.html?open=1&from=garden -->
+<body style="margin:0;background:#0d1117;font:14px -apple-system,sans-serif;color:#e6edf3">
+<article id=a style="width:790px;margin:0 auto;padding:16px 0"></article>
+<script>
+(async()=>{ const q=new URLSearchParams(location.search);
+  let md=await (await fetch('/dist/readme/README.md?'+Date.now())).text();
+  md=md.replaceAll('https://diwakarbhagat.com/readme/','/dist/readme/');
+  const a=document.getElementById('a'); a.innerHTML=md.replace(/\n\n/g,'\n');
+  a.querySelectorAll('img').forEach(i=>{i.style.maxWidth='100%';i.style.height='auto';});
+  if(q.get('open')) a.querySelectorAll('details').forEach(d=>d.open=true);
+  const from=q.get('from'); if(from){ const t=[...a.querySelectorAll('img')].find(i=>i.src.includes(from)); t&&t.scrollIntoView(); }
+})();
+</script>

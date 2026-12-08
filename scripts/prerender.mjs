@@ -98,21 +98,15 @@ for (const theme of ["light", "dark"]) {
   // one edition: Japanese with the English beneath it, like a translated manga
   for (const name of ssr.PAGES) writeFileSync(new URL(`${name}-${theme}.svg`, readme), make[name](theme, "both"));
 }
-// the clickable panel: chalk on a blackboard in both themes
+// the end of the README: cooked by, and the about / work / connect sections (white manga panels)
 for (const key of ["about", "work", "connect"]) {
-  const label = ssr.navLabel(key);
-  ssr.NAV_W[key] = Number(/width="(\d+)"/.exec(label)[1]);
-  writeFileSync(new URL(`nav-${key}.svg`, readme), label);
-  writeFileSync(new URL(`nav-${key}-scene.svg`, readme), ssr.navScene(key));
+  writeFileSync(new URL(`tab-${key}.svg`, readme), ssr.navTab(key));
+  writeFileSync(new URL(`scene-${key}.svg`, readme), ssr.navScene(key));
 }
-// the chalk link buttons under each scene
-for (const [word] of [...ssr.ABOUT, ...ssr.WORK, ...ssr.CONNECT]) {
-  const chip = ssr.navChip(word);
-  ssr.CHIP_W[word] = Number(/width="(\d+)"/.exec(chip)[1]);
-  writeFileSync(new URL(`chip-${word.replace(/ /g, "-")}.svg`, readme), chip);
-}
-writeFileSync(new URL("fuel.svg", readme), ssr.fuelHeader());
-for (const key of ["americano", "claude", "llm", "hireox", "insee"]) writeFileSync(new URL(`fuel-${key}.svg`, readme), ssr.fuelTile(key));
+const slug = (en) => en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+for (const [en, ja] of [...ssr.ABOUT, ...ssr.WORK, ...ssr.CONNECT]) writeFileSync(new URL(`chip-${slug(en)}.svg`, readme), ssr.navChip(en, ja));
+writeFileSync(new URL("cooked.svg", readme), ssr.cookedHeader());
+for (const key of ["americano", "claude", "llm", "hireox", "insee"]) writeFileSync(new URL(`cooked-${key}.svg`, readme), ssr.cooked(key));
 // the garden: the real contribution calendar, watered by the panda (replaces the snake)
 for (const theme of ["light", "dark"]) writeFileSync(new URL(`garden-${theme}.svg`, readme), ssr.renderGarden(theme, ssr.contribs));
 writeFileSync(new URL("README.md", readme), ssr.profileReadme());

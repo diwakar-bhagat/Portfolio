@@ -76,39 +76,43 @@ export function profileReadme(): string {
   <source media="(prefers-color-scheme: dark)" srcset="${SITE}/readme/${name}-dark.svg?v=${V}">
   <img src="${SITE}/readme/${name}-light.svg?v=${V}" alt="${alt}" width="830" height="${h}">
 </picture></a>`;
-  // the clickable panel: each word opens its chalk scene (GitHub's <details>, no JavaScript needed)
-  const nav = (key: string, w: number, alt: string, extra = "") => `<details>
-<summary>${img(`nav-${key}.svg`, key, w, 64)}</summary>
+  const slug = (en: string) => en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  // buttons, three to a row, centred: every row shares the same edges
+  const buttons = (list: [string, string, string][]) => {
+    const rows: string[] = [];
+    for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3).map(([en, , href]) => `<a href="${href}">${img(`chip-${slug(en)}.svg`, en, 196, 64)}</a>`).join(" "));
+    return `<p align="center">${rows.join("<br>")}</p>`;
+  };
+  // a section: a manga-panel tab that opens its scene and its buttons (GitHub's <details>, no JavaScript)
+  const section = (key: string, alt: string, list: [string, string, string][]) => `<details>
+<summary>${img(`tab-${key}.svg`, key, 240, 76)}</summary>
 
-${img(`nav-${key}-scene.svg`, alt, 830, 280)}
-${extra}
+<p align="center">${img(`scene-${key}.svg`, alt, 830, 280)}</p>
+
+${buttons(list)}
 </details>`;
-  const link = (href: string, file: string, alt: string, size = 64) => `<a href="${href}">${img(file, alt, size, size)}</a>`;
-  // the garden: a year of commits, grown and watered by the panda (after the credits, before the cliffhanger)
-  const garden = picture("garden", 167, "A panda waters a garden grown from a year of GitHub contributions, then falls asleep", "https://github.com/diwakar-bhagat");
-  const chips = (list: [string, string][]) => `<p>${list.map(([word, href]) => `<a href="${href}">${img(`chip-${word.replace(/ /g, "-")}.svg`, word, CHIP_W[word] ?? 120, 52)}</a>`).join(" ")}</p>`;
+  const cook = (key: string, alt: string, href: string) => `<a href="${href}">${img(`cooked-${key}.svg`, alt, 148, 176)}</a>`;
   const [head, ...rest] = ORDER;
+  const garden = picture("garden", 167, "A panda waters a garden grown from a year of GitHub contributions, then falls asleep", "https://github.com/diwakar-bhagat");
   return `${picture(head[0], head[1], head[2])}
 
-${nav("about", NAV_W.about, "about: the sketch man waves, sparkles around him", chips(ABOUT))}
-${nav("work", NAV_W.work, "work: the sketch man's portrait taped up, a cursor clicking it", chips(WORK))}
-${nav("connect", NAV_W.connect, "connect: LinkedIn, X and GitHub pop up beside the sketch man", chips(CONNECT))}
-
-<p align="center">${img("fuel.svg", "fuelled by", 830, 58)}</p>
-<p align="center">${link(SITE, "fuel-americano.svg", "americano", 160)} ${link("https://claude.ai", "fuel-claude.svg", "claude", 160)} ${link(SITE, "fuel-llm.svg", "llm", 160)} ${link("https://hireox.in", "fuel-hireox.svg", "hireox", 160)} ${link("https://insee.in", "fuel-insee.svg", "insee", 160)}</p>
-
 ${rest.map(([id, h, alt]) => (id === "footer" ? garden + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}
+
+<p align="center">${img("cooked.svg", "Cooked by", 830, 60)}</p>
+<p align="center">${cook("americano", "Americano", SITE)} ${cook("claude", "Claude", "https://claude.ai")} ${cook("llm", "An LLM", SITE)} ${cook("hireox", "HireOX", "https://hireox.in")} ${cook("insee", "Insee", "https://insee.in")}</p>
+
+${section("about", "He waves: nice to meet you!", ABOUT)}
+${section("work", "He points at his work pinned on the wall", WORK)}
+${section("connect", "He sends paper planes off: let's connect!", CONNECT)}
 
 <!-- The Secret Life of Diwakar Bhagat. Generated from github.com/diwakar-bhagat/Portfolio (src/readme). Edit there, not here. -->
 `;
 }
-/** The links under each scene (word, address). */
-export const ABOUT: [string, string][] = [["about me", SITE], ["resume", `${SITE}/resume.pdf`], ["the film", `${SITE}/movie`]];
-export const WORK: [string, string][] = [["hireox", "https://hireox.in"], ["trutrace", "https://trutrace.pages.dev"], ["insee", "https://insee.in"],
-  ["pine labs", `${SITE}/work/pine-labs-odoo`], ["zenzebra", "https://zenzebra.in"], ["the film", `${SITE}/movie`]];
-export const CONNECT: [string, string][] = [["linkedin", "https://www.linkedin.com/in/diwakarbhagat"], ["x", "https://x.com/Diwakarjiii"], ["github", "https://github.com/diwakar-bhagat"],
-  ["reddit", "https://www.reddit.com/user/D_SLimSHady/"], ["email", "mailto:diwakarbhagat.pro@gmail.com"], ["website", SITE]];
-/** Chip widths, filled in by the build (each chip is as wide as its word). */
-export const CHIP_W: Record<string, number> = {};
+/** The buttons in each section: English, Japanese, address. */
+export const ABOUT: [string, string, string][] = [["About me", "自己紹介", SITE], ["Resume", "履歴書", `${SITE}/resume.pdf`], ["The film", "映画", `${SITE}/movie`]];
+export const WORK: [string, string, string][] = [["HireOX", "ハイヤーオックス", "https://hireox.in"], ["TruTrace", "トゥルートレース", "https://trutrace.pages.dev"], ["Insee", "インシー", "https://insee.in"],
+  ["Pine Labs", "パインラボ", `${SITE}/work/pine-labs-odoo`], ["ZenZebra", "ゼンゼブラ", "https://zenzebra.in"], ["The film", "映画", `${SITE}/movie`]];
+export const CONNECT: [string, string, string][] = [["LinkedIn", "リンクトイン", "https://www.linkedin.com/in/diwakarbhagat"], ["X", "エックス", "https://x.com/Diwakarjiii"], ["GitHub", "ギットハブ", "https://github.com/diwakar-bhagat"],
+  ["Reddit", "レディット", "https://www.reddit.com/user/D_SLimSHady/"], ["Email", "メール", "mailto:diwakarbhagat.pro@gmail.com"], ["Website", "ウェブサイト", SITE]];
 /** Label widths (the nav label images are as wide as their word). */
 export const NAV_W: Record<string, number> = { about: 0, work: 0, connect: 0 };
