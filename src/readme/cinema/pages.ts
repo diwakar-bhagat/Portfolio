@@ -5,7 +5,7 @@ import { type J, type P, crouchPose, ease, mix, sitPose, standPose } from "../..
 import { mixPanda, pHang, pStand } from "../panda";
 import { cup as cupParts } from "../panda";
 import {
-  type Lang, type Theme, PAL, botSvg, bubble, cinema, strip, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
+  type Lang, type Theme, PAL, botSvg, bubble, cinema, cloak, strip, ropeGear, coat, ellipse, hero, ironMask, lerp, loop, pandaSvg, pth, scribble, sfx, toPanel, tr,
 } from "./kit";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -296,17 +296,27 @@ export function credits(theme: Theme, ln: Lang): string {
   ];
   const ROLL = 12000, rowH = 120, top = H + 20, endY = -(rows.length * rowH + 40);
   // the two bowers: frames inside the rolling group, in panel px (each row's figure to the left of its name)
-  const bowFrames = (n: number, who: "him" | "bot") => {
-    const t = n * 83, k = (Math.sin((t / 2400) * Math.PI * 2 - Math.PI / 2) + 1) / 2; // bow, rise, bow
-    const x = 250, y = 100; // inside the strip cell (0..rowH); the strip is shifted onto the credit line
-    if (who === "him") { const h = hero(x / 2.6, y / 2.6, 1, bowPose(ease(k)), [40, 30], t); return `<g transform="scale(2.6)">${h.svg}</g>`; }
-    return bowBot(x, y, ease(k), t, 2.6);
+  type Who = "him" | "bot" | "panda" | "rope" | "mask" | "gang";
+  // everyone in the cast takes a bow beside their credit (drawn in scene units, scaled 2.6)
+  const bowFrames = (n: number, who: Who) => {
+    const t = n * 83, k = ease((Math.sin((t / 2400) * Math.PI * 2 - Math.PI / 2) + 1) / 2); // bow, rise, bow
+    const x = 250, y = 100, sx = x / 2.6, sy = y / 2.6; // inside the strip cell (0..rowH); the strip is shifted onto the credit line
+    const big = (inner: string) => `<g transform="scale(2.6)">${inner}</g>`;
+    if (who === "him") return big(hero(sx, sy, 1, bowPose(k), [40, 30], t).svg);
+    if (who === "rope") { const h = hero(sx, sy, 1, bowPose(k), [40, 30], t, undefined, true); return big(h.svg + ropeGear(h.head, 1)); }
+    if (who === "mask") { const h = hero(sx, sy, 1, bowPose(k), [40, 30], t, undefined, true); return big(cloak(h.shoulder, 1, t, 26) + h.svg + ironMask(h.head, 1)); }
+    if (who === "panda") { const pp = pStand(); pp.eyes = "happy"; pp.head = [pp.head[0] + 4 * k, pp.head[1] + 3.4 * k]; pp.body = [pp.body[0] + 1.4 * k, pp.body[1] + 0.6 * k];
+      pp.shoulders = [[pp.shoulders[0][0] + 2 * k, pp.shoulders[0][1] + 2 * k], [pp.shoulders[1][0] + 2 * k, pp.shoulders[1][1] + 2 * k]];
+      return big(pandaSvg(sx, sy, 1, pp)); }
+    if (who === "gang") return [-34, 0, 34].map((dx, i) => bowBot(x + dx, y, ease((Math.sin((t / 2400) * Math.PI * 2 - Math.PI / 2 - i * 0.5) + 1) / 2), t, 1.9)).join("");
+    return bowBot(x, y, k, t, 2.6);
   };
   const kf = new Set<string>();
-  const loopFrames = (who: "him" | "bot") => strip(Array.from({ length: 29 }, (_, n) => bowFrames(n, who)), W, rowH, 29 * 83);
+  const loopFrames = (who: Who) => strip(Array.from({ length: 29 }, (_, n) => bowFrames(n, who)), W, rowH, 29 * 83);
   const body = rows.map(([role, nm], i) => {
     const y = i * rowH;
-    const fig = i === 0 ? `<g transform="translate(0 ${y - 48})">${loopFrames("him")}</g>` : i === 1 ? `<g transform="translate(0 ${y - 48})">${loopFrames("bot")}</g>` : "";
+    const who: Who[] = ["him", "bot", "panda", "rope", "mask", "gang"];
+    const fig = `<g transform="translate(0 ${y - 48})">${loopFrames(who[i])}</g>`;
     const xml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     return fig + `<text class="creds" x="${W / 2 + 10}" y="${y + 20}">${xml(role)}</text><text class="cred" x="${W / 2 + 10}" y="${y + 44}">${xml(nm)}</text>`;
   }).join("");
@@ -314,7 +324,7 @@ export function credits(theme: Theme, ln: Lang): string {
     `<style>${[...kf].join("")}.cred{fill:${c.ink}}.creds{fill:${c.ink}}</style>` +
     `<g class="mv" style="--roll:${endY - top}px;transform:translateY(0);animation:roll ${ROLL}ms linear 400ms infinite"><g transform="translate(0 ${top})">${body}</g></g>`;
   return cinema({ theme, lang: ln, W, H, lineY, S, cx: CX, action: 83, hold: 83, holdDrawings: 1, frame: () => ({ scene: "" }), backdrop, tc: 101000,
-    label: "Credits. Diwakar Bhagat, the sketched man, bows. Claude sensei, the orange robot, bows. Then the panda, Rope, Iron Mask and the Orange Gang." });
+    label: "Credits. Diwakar Bhagat, the sketched man, bows. Claude sensei, the orange robot, bows. Then the panda, Rope, Iron Mask and the Orange Gang each take a bow." });
 }
 
 // =========================================================================================

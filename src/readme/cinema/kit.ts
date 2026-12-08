@@ -36,7 +36,9 @@ function css(c: Record<string, string>) {
 .kf{stroke:${c.ink};stroke-width:.9;fill:${c.paper}}.kk{stroke:${c.ink};stroke-width:.8;fill:${c.ink}}
 .so{stroke:${c.soft};stroke-width:1}.fa{stroke:${c.faint};stroke-width:1}
 .ac{stroke:${c.accInk};stroke-width:.9;fill:${c.acc}}.acl{stroke:${c.acc};stroke-width:1.4}.beam{stroke:${c.acc};stroke-width:3.2}.beamc{stroke:${c.glow};stroke-width:1.2}
-.vi{stroke:${c.ink};stroke-width:.9;fill:${c.vio}}.pt{stroke:${c.petal};stroke-width:.7;fill:${c.petal}}
+.vi{stroke:${c.ink};stroke-width:.9;fill:${c.vio}}
+.bb{stroke:#2f6fc0;stroke-width:.9;fill:#4a9eff}.bbl{stroke:#4a9eff;stroke-width:1.4}.beamB{stroke:#4a9eff;stroke-width:3.2}.beamBc{stroke:#d9ecff;stroke-width:1.2}
+.gg{stroke:#24864a;stroke-width:.9;fill:#3fbf6a}.ggl{stroke:#3fbf6a;stroke-width:1.4}.beamG{stroke:#3fbf6a;stroke-width:3.2}.beamGc{stroke:#dcf7e4;stroke-width:1.2}.pt{stroke:${c.petal};stroke-width:.7;fill:${c.petal}}
 .sp{stroke:${c.ink};stroke-width:1;opacity:.5}.gh{opacity:.22}
 .jp{font:700 15px ${JP};fill:${c.ink}}
 .sfx{font:900 34px ${JP};fill:${c.ink};stroke:${c.paper};stroke-width:5px;paint-order:stroke;font-style:italic}

@@ -300,18 +300,18 @@ export function sceneSteel(theme: Theme, ln: Lang = "ja"): string {
     if (t >= 6400) { hj = standPose(0, false, 1); hand = [lerp(5, 12.5, ease(seg(t, 6400, 6800))), -15]; } // the fist bump
     if (hy > -100) {
       const h = hero(hx, hy, 1, hj, [60, -4], t, hand, true);
-      sc += h.svg + armour(h.neck, h.hip, h.head, 1, t, tBeam ? 1.8 : 1);
+      sc += h.svg + armour(h.neck, h.hip, h.head, 1, t, tBeam ? 1.8 : 1).replace(/class="ac"/g, 'class="bb"').replace(/class="acl"/g, 'class="bbl"');
       if (on(t, 1500, 2100)) { const k = seg(t, 1500, 2100); for (const s of [-1, 1]) sc += pth(loop([hx + s * (4 + k * 14), lineY - 2 - k * 3], 2 + k * 3, 0.3), "so"); }
       // the beams and the ball of energy where they meet
       if (tBeam) {
         const meet = t < 4800 ? lerp(212, hx + 30, ease(seg(t, 2400, 4600))) : lerp(hx + 30, T.hand[0] - 6, ease(seg(t, 4800, 5150)));
         const my = lerp(h.hand[1], T.hand[1], 0.5);
         if (t < 5150) {
-          sc += pth(scribble([h.hand, [meet, my]], 0.5, 6), "beam") + pth(scribble([h.hand, [meet, my]], 0.3, 6), "beamc");
-          sc += pth(scribble([T.hand, [meet, my]], 0.5, 6), "beam") + pth(scribble([T.hand, [meet, my]], 0.3, 6), "beamc");
+          sc += pth(scribble([h.hand, [meet, my]], 0.5, 6), "beamB") + pth(scribble([h.hand, [meet, my]], 0.3, 6), "beamBc");
+          sc += pth(scribble([T.hand, [meet, my]], 0.5, 6), "beamG") + pth(scribble([T.hand, [meet, my]], 0.3, 6), "beamGc");
           const r = 6 + Math.sin(t / 60) * 1.2;
-          sc += pth(loop([meet, my], r, 0.9), "ac") + pth(loop([meet, my], r * 0.6, 0.6), "acl") +
-            pth(Array.from({ length: 8 }, (_, i) => { const a = i * 0.8 + t / 90; return scribble([[meet + Math.cos(a) * r, my + Math.sin(a) * r], [meet + Math.cos(a) * (r + 5), my + Math.sin(a) * (r + 5)]], 0.4, 2); }).join(""), "acl");
+          sc += pth(loop([meet - 1, my], r, 0.9), "bb") + pth(loop([meet + 1.5, my], r * 0.72, 0.8), "gg") + pth(loop([meet, my], r * 0.4, 0.5), "beamBc") +
+            pth(Array.from({ length: 8 }, (_, i) => { const a = i * 0.8 + t / 90; return scribble([[meet + Math.cos(a) * r, my + Math.sin(a) * r], [meet + Math.cos(a) * (r + 5), my + Math.sin(a) * (r + 5)]], 0.4, 2); }).join(""), Math.floor(t / 83) % 2 ? "bbl" : "ggl");
         }
       }
     }
@@ -320,7 +320,7 @@ export function sceneSteel(theme: Theme, ln: Lang = "ja"): string {
       const k = ease(seg(t, 4000, 4600));
       let rx: number, ry: number, rj = standPose(0, false, 0), rhand: P | undefined = [1, -27];
       if (t < 5200) { const a = lerp(-1.05, 0.32, k); rx = anchor[0] + Math.sin(a) * L; ry = anchor[1] + Math.cos(a) * L - 4; rj = crouchPose(); rhand = [1, -26];
-        sc += pth(scribble([anchor, [rx + 1, ry - 26]], 0.3, 6), "k"); }
+        sc += pth(scribble([anchor, [rx + 1, ry - 26]], 0.3, 6), "k3"); }
       else { const d = ease(seg(t, 5200, 5600)); rx = lerp(anchor[0] + Math.sin(0.32) * L, 164, d); ry = lerp(anchor[1] + Math.cos(0.32) * L - 4, lineY, d) - Math.sin(d * Math.PI) * 10; rhand = undefined;
         if (t >= 6400) { rj = standPose(0, false, 1); rhand = [lerp(5, 12.5, ease(seg(t, 6400, 6800))), -15]; } }
       const R = hero(rx, ry, -1, rj, [-60, -4], t, rhand, true);
