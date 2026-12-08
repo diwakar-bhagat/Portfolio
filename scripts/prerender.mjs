@@ -57,5 +57,15 @@ for (const c of ssr.cases) {
   writeFileSync(new URL(`../dist/work/${c.slug}.html`, import.meta.url), html);
 }
 
+// The GitHub profile README (drafts/readme-screenplay.md): the animated header, the footer templates
+// (functions/readme/[file].js fills in the live count) and the README text itself.
+const readme = new URL("../dist/readme/", import.meta.url);
+mkdirSync(readme, { recursive: true });
+for (const theme of ["light", "dark"]) {
+  writeFileSync(new URL(`header-${theme}.svg`, readme), ssr.renderHeader(theme, "Diwakar Bhagat"));
+  writeFileSync(new URL(`foot-${theme}.tpl.svg`, readme), ssr.renderFooter(theme));
+}
+writeFileSync(new URL("README.md", readme), ssr.profileReadme());
+
 rmSync(new URL("../dist-ssr", import.meta.url), { recursive: true, force: true });
 console.log(`[prerender] home + ${ssr.cases.length} case studies written to dist/`);

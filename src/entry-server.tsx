@@ -2,6 +2,8 @@ import { renderToString } from "react-dom/server";
 import App from "./App";
 import { CaseStudy } from "./pages/CaseStudy";
 import { cases } from "./data/cases";
+export { renderHeader, renderFooter } from "./readme/render";
+export { profileReadme } from "./readme/profile";
 
 // Build-time render of the pages, so search engines and link previews get the real text in the HTML.
 export const render = () => renderToString(<App />);
