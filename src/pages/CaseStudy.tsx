@@ -28,7 +28,13 @@ export function CaseStudy({ c }: { c: Case }) {
       <article className="mt-8 space-y-9">
         <div className="space-y-1">
           <h1 className="font-medium text-balance">{c.title}</h1>
-          {c.link && <p className="text-muted"><a href={c.link.href} className="row-name">{c.link.label}</a></p>}
+          {(c.demo || c.link) && (
+            <p className="text-muted">
+              {c.demo && <a href={c.demo.href} className="row-name underline decoration-rule underline-offset-4">{c.demo.label}</a>}
+              {c.demo && c.link && " / "}
+              {c.link && <a href={c.link.href} className="row-name">{c.link.label}</a>}
+            </p>
+          )}
         </div>
         <Block label="Context" items={c.context} />
         <Block label="What I built" items={c.built} />
