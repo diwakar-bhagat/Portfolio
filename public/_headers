@@ -5,3 +5,11 @@
   Content-Security-Policy: frame-ancestors 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
+
+# Media and models carry a content version (?v=…) and the scripts a content hash: cache them for a year.
+/work/tillwright/demo/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/work/tillwright/demo/media/*
+  Cache-Control: public, max-age=31536000, immutable
+/work/tillwright/demo/models/*
+  Cache-Control: public, max-age=31536000, immutable
