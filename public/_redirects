@@ -1,0 +1,3 @@
+# The till demo moved when it was renamed Tillwright (10 Dec 2026).
+/work/pine-labs-odoo/demo/* /work/tillwright/demo/:splat 301
+/work/pine-labs-odoo/demo /work/tillwright/demo/ 301
