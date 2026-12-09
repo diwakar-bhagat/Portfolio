@@ -4,7 +4,7 @@ export const site = {
   name: "Diwakar Bhagat",
   description:
     "Diwakar Bhagat, AI engineer in Model Town, New Delhi. Took Pine Labs payments live on Odoo 19 POS, founded HireOX.AI. Open to freelance and full-time work.",
-  updated: "2026-12-08",
+  updated: "2026-12-09",
   about:
     "AI engineer in Model Town, New Delhi. I build backend and payment systems that run in stores every day, and AI products I ship on my own. Studying AI and machine learning at B.M. Institute of Engineering & Technology.",
 };
@@ -31,8 +31,8 @@ export const sections: Section[] = [
           { name: "D2C shop", href: "https://shop.zenzebra.in", what: "direct to consumer storefront", value: "live" },
         ],
       },
-      { name: "HireOX.AI", href: "https://hireox.in", what: "Founder, AI mock interviews with scored answers", value: "2025 – Present" },
-      { name: "Insee", href: "https://insee.in", what: "Founder, verified scribes for visually impaired exam candidates", value: "2026 – Present" },
+      { name: "HireOX.AI", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, AI voice agent that screens and hires candidates", value: "2025 – 2026" },
+      { name: "Insee", href: "https://insee.live", what: "Builder & Systems Architect, 3D tool for interior designers", value: "2025" },
     ],
   },
   {
