@@ -4,3 +4,14 @@
 # The product's own address leads to its demo.
 /work/tillwright /work/tillwright/demo/ 301
 /work/tillwright/ /work/tillwright/demo/ 301
+
+# Old Tillwright demo builds (before 11 Dec 2026) are retired: their files lead to the current demo.
+/work/tillwright/demo/assets/index--bLGCbJN.css /work/tillwright/demo/ 301
+/work/tillwright/demo/assets/index-B90IpOlJ.js /work/tillwright/demo/ 301
+/work/tillwright/demo/assets/index-BsTqPttr.css /work/tillwright/demo/ 301
+/work/tillwright/demo/assets/index-CQnowokY.js /work/tillwright/demo/ 301
+/work/tillwright/demo/assets/index-DYxZwt-c.js /work/tillwright/demo/ 301
+/work/tillwright/demo/assets/index-Qo4PQh8R.js /work/tillwright/demo/ 301
+/work/tillwright/demo/assets/index-j5771q0q.js /work/tillwright/demo/ 301
+/work/tillwright/demo/assets/index-rnhPMR35.css /work/tillwright/demo/ 301
+/work/tillwright/demo/models/e700.glb /work/tillwright/demo/ 301
