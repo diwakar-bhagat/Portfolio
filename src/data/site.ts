@@ -4,7 +4,7 @@ export const site = {
   name: "Diwakar Bhagat",
   description:
     "Diwakar Bhagat, AI engineer in Model Town, New Delhi. Took Pine Labs payments live on Odoo 19 POS, founded HireOX.AI. Open to freelance and full-time work.",
-  updated: "2026-12-09",
+  updated: "2026-12-10",
   about:
     "AI engineer in Model Town, New Delhi. I build backend and payment systems that run in stores every day, and AI products I ship on my own. Studying AI and machine learning at B.M. Institute of Engineering & Technology.",
 };
@@ -31,14 +31,14 @@ export const sections: Section[] = [
           { name: "D2C shop", href: "https://shop.zenzebra.in", what: "direct to consumer storefront", value: "live" },
         ],
       },
-      { name: "HireOX.AI", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, AI voice agent that screens and hires candidates", value: "2025 – 2026" },
-      { name: "Insee", href: "https://insee.live", what: "Builder & Systems Architect, 3D tool for interior designers", value: "2025" },
+      { name: "HireOX.AI", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, full ATS with resume parsing, match scoring and admin panel", value: "2025 – 2026" },
+      { name: "Insee", href: "https://insee.live", what: "Builder & Systems Architect, Instagram DM work platform with agents and queueing", value: "2025" },
     ],
   },
   {
     label: "Software",
     rows: [
-      { name: "HireOX.AI", href: "/work/hireox", what: "adaptive interviews, JSON scoring, PDF reports", value: "~10 paying users" },
+      { name: "HireOX.AI", href: "/work/hireox", what: "full ATS, resume parsing, match scoring, admin panel", value: "~10 paying users" },
       { name: "TruTrace", href: "/work/trutrace", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
       { name: "The Secret Life of Diwakar Bhagat", href: "/movie", what: "a hand-drawn manga film on my GitHub", value: "2026" },
