@@ -1,6 +1,6 @@
-# The till demo moved when it was renamed Tillwright (10 Dec 2026).
-/work/pine-labs-odoo/demo/* /work/tillwright/demo/:splat 301
-/work/pine-labs-odoo/demo /work/tillwright/demo/ 301
+# The old demo address under the case study is gone (11 Dec 2026): it leads back to the case study.
+/work/pine-labs-odoo/demo/* /work/pine-labs-odoo 301
+/work/pine-labs-odoo/demo /work/pine-labs-odoo 301
 # The product's own address leads to its demo.
 /work/tillwright /work/tillwright/demo/ 301
 /work/tillwright/ /work/tillwright/demo/ 301
