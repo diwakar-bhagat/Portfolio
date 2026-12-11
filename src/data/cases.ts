@@ -23,7 +23,9 @@ export const cases: Case[] = [
     description:
       "How Diwakar Bhagat took Pine Labs terminal and dynamic QR payments live on Odoo 19 POS for six retail stores in New Delhi, from UAT to go-live.",
     role: "ZenZebra, 2026",
-    link: { href: "https://zenzebra.in", label: "zenzebra.in" },
+    // The till rebuilt in the browser on a 3D terminal (built in the diwakar-bhagat.github.io repo, copied to
+    // public/work/tillwright/demo/). Nothing is charged; it talks to no Odoo or payment server.
+    demo: { href: "/work/tillwright/demo/", label: "Try the working demo" },
     context: [
       "ZenZebra runs lifestyle retail stores inside coworking spaces in New Delhi. Every store bills on Odoo 19 POS, 150 to 200 bills a store a day, about 300 at peak.",
       "The stores needed payments on Pine Labs terminals and dynamic QR, with each result written back to the POS order.",
