@@ -5,8 +5,8 @@ import { existsSync, writeFileSync } from "node:fs";
 
 const user = "diwakar-bhagat";
 const limit = 6;
-// repos not to feature on the homepage
-const hidden = new Set(["benji-learn", "studyhiregram"]);
+// repos not to feature on the homepage (diwakar-bhagat.github.io is only a redirect to this site)
+const hidden = new Set(["benji-learn", "studyhiregram", "diwakar-bhagat.github.io"]);
 const out = new URL("../src/data/repos.json", import.meta.url);
 
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "portfolio-build" };
