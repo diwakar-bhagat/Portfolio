@@ -9,3 +9,6 @@ kylon-report/
 dist-ssr
 src/data/contribs.json
 src/data/ghstats.json
+
+# my daily practice log: private, this repo is public
+practice/

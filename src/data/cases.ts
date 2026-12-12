@@ -45,7 +45,7 @@ export const cases: Case[] = [
   {
     slug: "trutrace",
     title: "TruTrace: checking LLM answers against their sources",
-    seoTitle: "TruTrace, LLM evaluation and reliability platform · Diwakar Bhagat",
+    seoTitle: "TruTrace, an LLM evaluation platform · Diwakar Bhagat",
     description:
       "TruTrace checks LLM-generated answers against source transcripts with versioned prompts, Promptfoo and DeepEval runs and a human review queue. Built by Diwakar Bhagat.",
     role: "Side project, 2026",

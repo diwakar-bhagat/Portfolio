@@ -94,7 +94,7 @@ const readmeWork = { "@type": "CreativeWork", "@id": README_ID, name: "Diwakar B
 // /movie: the film, as a page search engines can read, with Movie structured data
 {
   const F = ssr.FILM, url = `${SITE}/movie`;
-  const desc = "The Secret Life of Diwakar Bhagat (2026): a hand-drawn animated manga movie by Diwakar Bhagat, released on GitHub in English and Japanese. A pencil man, a stolen pencil, a panda samurai and an iron mask that cracks.";
+  const desc = "A hand-drawn animated manga movie by Diwakar Bhagat, released on GitHub in English and Japanese: a pencil man, a stolen pencil and a panda samurai.";
   const ld = { "@context": "https://schema.org", "@graph": [
     { "@type": "Movie", "@id": MOVIE_ID, name: F.title, alternateName: F.titleJa, url, description: desc, datePublished: F.released, duration: F.runtime,
       genre: ["Animation", "Action", "Drama"], inLanguage: ["en", "ja"], image: MOVIE_IMG, thumbnailUrl: MOVIE_IMG, keywords: F.tags.map((t) => t.slice(1)).join(", "),
@@ -106,7 +106,7 @@ const readmeWork = { "@type": "CreativeWork", "@id": README_ID, name: "Diwakar B
       { "@type": "ListItem", position: 1, name: "Diwakar Bhagat", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: F.title, item: url } ] } ] };
   writeFileSync(new URL("../dist/movie.html", import.meta.url), staticPage({ url, desc, ld, ogType: "video.movie", image: MOVIE_IMG, imageAlt: `${F.title}, a movie by Diwakar Bhagat`,
-    title: `${F.title} (2026) · a movie by Diwakar Bhagat on GitHub`,
+    title: `${F.title} · a movie on GitHub (2026)`,
     keywords: "The Secret Life of Diwakar Bhagat, Diwakar Bhagat movie, diwakarbhagat movie, GitHub movie, Diwakar Bhagat Productions, animated manga, GitHub README film, ディワカル・バガットの秘密の人生",
     body: ssr.renderMovie() }));
 }
@@ -124,7 +124,7 @@ const readmeWork = { "@type": "CreativeWork", "@id": README_ID, name: "Diwakar B
       { "@type": "ListItem", position: 1, name: "Diwakar Bhagat", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: A.title, item: url } ] } ] };
   writeFileSync(new URL(`../dist/${A.slug}.html`, import.meta.url), staticPage({ url, desc: A.description, ld, ogType: "article", image: MOVIE_IMG, imageAlt: "The Secret Life of Diwakar Bhagat, an animated manga GitHub profile README",
-    title: `${A.title} · Diwakar Bhagat`,
+    title: "Animated GitHub profile README as a manga film · Diwakar Bhagat",
     keywords: "unique GitHub profile README, animated GitHub profile README, GitHub README ideas, manga GitHub README, SVG animation README, contribution snake without GitHub Actions, Diwakar Bhagat",
     body: ssr.renderArticle() }));
 }

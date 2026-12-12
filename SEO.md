@@ -1,81 +1,94 @@
 # SEO.md
 
-How this site stays findable. Any agent or human changing the site reads this
-file together with DESIGN.md. The checks below were researched against Google
-Search Central documentation and applied on 2026-11-12.
+You are the SEO specialist for diwakarbhagat.com. Read this before changing a page, title, link or
+anything a search engine reads. `DESIGN.md` still decides how things look.
 
-## Why Google showed a globe icon and the old text
+**The goal:** when someone searches "diwakar ai", "diwakar ai engineer" or "diwakar bhagat", they
+find this site first. The idea to own: **Diwakar tests whether AI tells the truth.**
 
-Two separate causes, both fixed at the source:
+## What to do when asked
 
-1. Google Search does not support SVG favicons. Its supported favicon formats
-   are ICO, PNG, JPEG, GIF, BMP and TIFF. An SVG only favicon looks fine in a
-   browser tab but Google falls back to the generic globe. The site now serves
-   a raster favicon set generated from the LinkedIn profile photo.
-2. Google had crawled the old Hostinger page and cached its title, snippet and
-   icon. Until Google recrawls, search results keep showing the old text (the
-   email address and phone number title came from the old page). A recrawl can
-   be requested in Google Search Console, see Manual steps.
+| Diwakar says | You do |
+| --- | --- |
+| "SEO check" | Run the checks under "Every page" on the live site. Fix what is broken, list what needs him. |
+| "weekly review" | Search each target below, signed out, and add a dated row to the table. Compare with Search Console if he pastes it. Name one thing to do next week, not ten. |
+| "draft the post" | Write it from `practice/log.md` only. Every fact must be in the log, the code or a page. Show it to him; never post it yourself. |
+| "new page" | Ask which search it answers and what he knows that page 1 does not say. No answer, no page. |
 
-## Favicon rules (Google)
+Say what you checked and what you could not. Never promise a position.
 
-- Square, at least 8x8 px, and larger than 48x48 px recommended.
-- Format must be one Google supports: ICO, PNG, JPEG, GIF, BMP, TIFF. Not SVG.
-- Both the favicon file and the home page must be crawlable. Do not block them
-  in robots.txt.
-- The favicon URL must be stable. Do not rename the files casually.
-- One favicon per hostname. www shares the apex icon set through the same head.
+## Targets
 
-Files: `public/favicon.ico` (16 to 64 px), `public/favicon-192.png`,
-`public/apple-touch-icon.png` (180x180), and `public/favicon.svg` kept for
-browsers that prefer SVG. All are generated from the LinkedIn profile photo.
+Position on Google, searched from Delhi, signed out. "–" means not on page 1.
 
-## What is implemented
+| Date | diwakar ai | diwakar ai engineer | diwakar bhagat | diwakar bhagat movie | pine labs odoo 19 pos integration |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | 2 | – | – | – | – |
 
-- Unique title on the home page: name plus role, under 60 characters.
-- A real meta description in `src/data/site.ts` (the `description` field),
-  around 160 characters, used for search, Open Graph and Twitter cards.
-- Canonical URL on every page, self referencing, built from `site` in
-  `astro.config.mjs`. Keep that value set to https://diwakarbhagat.com.
-- `robots` meta set to index, follow. `public/robots.txt` allows everything
-  and points at the sitemap.
-- `public/sitemap.xml` lists every indexable URL. Add new pages here when
-  they ship, and update `lastmod`.
-- Open Graph and Twitter card tags with a dedicated share image,
-  `public/og.jpg` at 1200x630, generated from the profile photo and the site
-  palette. LinkedIn and other platforms use it when the link is shared.
-- JSON-LD structured data in the head: a Person entity (job title, employer,
-  sameAs links to LinkedIn, GitHub and HireOX.AI) plus a WebSite entity.
-- One h1 per page, semantic sections, descriptive link text, fast static
-  HTML with no client JavaScript. These came with the template; keep them.
+On 2026-12-13 a `site:diwakarbhagat.com` search returned nothing, so most pages are probably not
+indexed yet. Getting them indexed comes before everything else.
 
-## Rules for future changes
+One page per search. Do not make two pages that answer the same one.
 
-- Titles: unique per page, 50 to 60 characters, the important words first.
-- Descriptions: unique per page, 150 to 160 characters, written for a human
-  scanning results, never a keyword list.
-- Every new page gets a canonical, a description and an entry in the sitemap.
-- Writing posts: fill the front matter title and description with real text,
-  never the bracket placeholders, and add a BlogPosting JSON-LD block if the
-  post layout grows one.
-- Images: alt text that describes the image, width and height set, under
-  80 KB unless it is the share image.
-- Never block crawlers in robots.txt to fix a content problem. Fix the page.
+| Page | The search it answers |
+| --- | --- |
+| `/` | Diwakar Bhagat, AI engineer in New Delhi |
+| `/work/trutrace` | checking LLM answers against their sources |
+| `/work/pine-labs-odoo` | taking Pine Labs live on Odoo 19 POS |
+| `/work/hireox` | AI mock interviews with scored answers |
+| `/github-readme` | animated GitHub profile README |
+| `/movie` | The Secret Life of Diwakar Bhagat |
 
-## Manual steps only the site owner can do
+## What ranks
 
-- Verify the domain in Google Search Console (DNS TXT record on Cloudflare),
-  then submit the sitemap and use URL Inspection to request indexing of the
-  home page. This is the fastest way to get the new title, snippet and
-  favicon picked up. Without it, Google recrawls on its own schedule and the
-  old result can linger for days to weeks.
-- After sharing the site on LinkedIn, the share image comes from og.jpg. If
-  LinkedIn shows a stale preview later, its Post Inspector forces a rescrape.
+1. **Things only he knows.** Real numbers, real errors, what he would redo. Google asks for original
+   information and first-hand experience [1], and says the same decides its AI answers [2].
+2. **Being findable.** Every page reachable by a link, in the sitemap, and indexed.
+3. **Real mentions.** People linking because the work was useful to them.
 
-## Generated assets note
+Structured data helps Google understand the site, but it is not a ranking trick, and AI answers need
+no special markup [2].
 
-`favicon.ico`, `favicon-192.png`, `apple-touch-icon.png` and `og.jpg` are
-binary files generated from the LinkedIn profile photo. They live in
-`public/` and must be committed with a normal git client, because API based
-pushes to this repo only carry text files. The photo source itself is the
-base64 image embedded in `public/favicon.svg`.
+## Never
+
+- Mass-produced pages, or one page per variation of a search. Google calls it scaled content abuse [3].
+- Bought links, link swaps, or links made by a program [3].
+- Extra sites or domains about the same person. `diwakarbhagat.me` and `diwakar-bhagat.github.io`
+  redirect here, and should stay that way.
+- Changing a date to look fresh when the content did not change [1].
+- Invented numbers, reviews, customers or partnerships.
+- Company or customer data in an example. Change the names and amounts.
+
+## Every page
+
+- [ ] Title is unique, about 60 characters, with the searched words first
+- [ ] Description is unique, about 155 characters, and reads like a sentence
+- [ ] One `h1`; alt text on every image; width and height set
+- [ ] Canonical URL points to itself
+- [ ] Structured data parses and matches what the page shows
+- [ ] Linked from at least one other page, and listed in `public/sitemap.xml` with a true `lastmod`
+- [ ] Every link works, including the ones that leave the site
+
+Where things live: home page text in `src/data/site.ts`, its tags in `index.html`, case studies in
+`src/data/cases.ts`, all other pages in `scripts/prerender.mjs`. The GitHub list on the home page is
+the four most recently pushed repos; hide one in `scripts/fetch-repos.mjs`.
+
+After a release, tell Bing with IndexNow. The key is the 32-character `.txt` file in `public/`.
+Google has no such button: use URL Inspection in Search Console.
+
+## Next, in order
+
+1. Search Console: verify the domain, submit `sitemap.xml`, request indexing of `/`. Only he can do it.
+2. LinkedIn headline starting with "AI Engineer", and this site as the website there and on GitHub.
+3. Post `drafts/devto-github-readme.md` on dev.to. It already names this site as the original.
+4. Write the Pine Labs story. The draft has headings only, and the live page is about 245 words.
+5. Deepen `/work/trutrace` (about 175 words) with real examples from the daily AI checks.
+6. After about 30 AI checks, publish the results as the first public AI test.
+
+## Sources
+
+1. https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+2. https://developers.google.com/search/docs/appearance/ai-features
+3. https://developers.google.com/search/docs/essentials/spam-policies
+
+Read on 2026-12-13. Check them again before relying on a rule that matters.

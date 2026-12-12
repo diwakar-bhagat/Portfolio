@@ -9,7 +9,7 @@ export const ARTICLE = {
   title: "How I turned my GitHub profile README into a manga film",
   date: "2026-12-08",
   description:
-    "My GitHub profile README is a 12-page animated manga, hand-drawn by code in SVG, in Japanese and English, with no JavaScript, no GIFs and no GitHub Actions. How it works, and what GitHub allows.",
+    "My GitHub profile README is a 12-page animated manga, drawn by code in SVG: no JavaScript, GIFs or GitHub Actions. How it works, and what GitHub allows.",
 };
 
 const link = "row-name underline decoration-rule underline-offset-4";

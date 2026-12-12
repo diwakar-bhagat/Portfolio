@@ -32,7 +32,7 @@ export const sections: Section[] = [
         ],
       },
       { name: "HireOX.AI", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, full ATS with resume parsing, match scoring and admin panel", value: "2025 – 2026" },
-      { name: "Insee", href: "https://insee.live", what: "Builder & Systems Architect, Instagram DM work platform with agents and queueing", value: "2025" },
+      { name: "Insee", what: "Builder & Systems Architect, Instagram DM work platform with agents and queueing", value: "2025" },
     ],
   },
   {
