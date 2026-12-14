@@ -71,7 +71,7 @@ export const cases: Case[] = [
     seoTitle: "hireox, proof reports from public code · Diwakar Bhagat",
     description:
       "hireox reads public GitHub, Codeforces, LeetCode and Stack Overflow work and builds a report with a link for every line. Built solo by Diwakar Bhagat.",
-    role: "Founder, 2025 – present",
+    role: "Figuring out, 2025 – present",
     link: { href: "https://hireox.in", label: "hireox.in" },
     context: [
       "A resume says what someone can do. An interviewer still has to find out whether anyone checked it.",
