@@ -35,7 +35,7 @@ One page per search. Do not make two pages that answer the same one.
 | `/` | Diwakar Bhagat, AI engineer in New Delhi |
 | `/work/trutrace` | checking LLM answers against their sources |
 | `/work/pine-labs-odoo` | taking Pine Labs live on Odoo 19 POS |
-| `/work/hireox` | AI mock interviews with scored answers |
+| `/work/hireox` | hireox, a proof report from public code |
 | `/github-readme` | animated GitHub profile README |
 | `/movie` | The Secret Life of Diwakar Bhagat |
 

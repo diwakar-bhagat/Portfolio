@@ -12,7 +12,7 @@ type Gen = {
 };
 
 const PROJECTS = [
-  { id: "hireox", tab: "HireOX.AI", short: "HireOX", steps: ["Reading the brief", "Laying out the interview", "Scoring the answer", "Adding motion"], done: "HireOX card ready" },
+  { id: "hireox", tab: "hireox", short: "hireox", steps: ["Reading public work", "Finding who checked it", "Linking every line"], done: "Proof report ready" },
   { id: "pos", tab: "ZenZebra POS", short: "POS", steps: ["Reading the order", "Opening the QR flow", "Writing back to Odoo"], done: "Payment captured" },
   { id: "mcp", tab: "Pine Labs MCP", short: "MCP", steps: ["Connecting the MCP server", "Calling payment tools"], done: "Agent answer ready" },
 ] as const;

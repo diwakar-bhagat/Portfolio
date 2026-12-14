@@ -88,7 +88,7 @@ export function scene(key: NavKey): string {
 
 // ---------- cooked by: five panels, like the logos before a film ----------
 export type Cook = "americano" | "claude" | "llm" | "hireox" | "insee";
-const COOK: Record<Cook, [string, string]> = { americano: ["Americano", "アメリカーノ"], claude: ["Claude", "クロード"], llm: ["An LLM", "大規模言語モデル"], hireox: ["HireOX", "ハイヤーオックス"], insee: ["Insee", "インシー"] };
+const COOK: Record<Cook, [string, string]> = { americano: ["Americano", "アメリカーノ"], claude: ["Claude", "クロード"], llm: ["An LLM", "大規模言語モデル"], hireox: ["hireox", "ハイヤーオックス"], insee: ["Insee", "インシー"] };
 export const COOK_W = 100, COOK_H = 118;
 export function cookedHeader(): string {
   const W = 180, H = 40;
@@ -162,7 +162,7 @@ export function profileCard(kind: Card): string {
 export type Made = "hireox" | "trutrace" | "insee" | "pinelabs" | "film";
 export const MADE_W = 420, MADE_H = 80;
 const MADE: Record<Made, { name: string; ja: string; line: string; proof: string; cta: string }> = {
-  hireox: { name: "HireOX", ja: "ハイヤーオックス", line: "AI mock interviews with scored answers", proof: "~10 paying users", cta: "Open" },
+  hireox: { name: "hireox", ja: "ハイヤーオックス", line: "Proof reports from your public code", proof: "a link for every line", cta: "Open" },
   trutrace: { name: "TruTrace", ja: "トゥルートレース", line: "Checks LLM answers against their sources", proof: "55/70 correct", cta: "Open" },
   insee: { name: "Insee", ja: "インシー", line: "Scribes for visually impaired students", proof: "in progress", cta: "Open" },
   pinelabs: { name: "Pine Labs × Odoo", ja: "パインラボ", line: "Card and QR payments live on Odoo 19 POS", proof: "150–200 bills / store / day", cta: "Read" },

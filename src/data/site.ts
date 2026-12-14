@@ -3,7 +3,7 @@
 export const site = {
   name: "Diwakar Bhagat",
   description:
-    "Diwakar Bhagat is an AI engineer in New Delhi, India. Took Pine Labs payments live on Odoo 19 POS, founded HireOX.AI. Open to freelance and full-time work.",
+    "Diwakar Bhagat is an AI engineer in New Delhi, India. Took Pine Labs payments live on Odoo 19 POS, founded hireox. Open to freelance and full-time work.",
   updated: "2026-12-14",
   about:
     "I'm Diwakar Bhagat, an AI engineer in Model Town, New Delhi. I build backend and payment systems that run in stores every day, and AI products I ship on my own. Studying AI and machine learning at B.M. Institute of Engineering & Technology.",
@@ -31,7 +31,7 @@ export const sections: Section[] = [
           { name: "D2C shop", href: "https://shop.zenzebra.in", what: "direct to consumer storefront", value: "live" },
         ],
       },
-      { name: "HireOX.AI", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, AI mock interviews with adaptive questioning and scored reports", value: "2025 – 2026" },
+      { name: "hireox", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, proof reports from public code, a link for every line", value: "2025 – 2026" },
       { name: "TA Apparels LTD", what: "Full Stack Engineer, order tracking and production coordination dashboard", value: "2025 – 2026" },
       { name: "Insee", what: "Builder & Systems Architect, scribe matching for visually impaired students", value: "2025" },
     ],
@@ -39,7 +39,7 @@ export const sections: Section[] = [
   {
     label: "Software",
     rows: [
-      { name: "HireOX.AI", href: "/work/hireox", what: "AI mock interviews, adaptive questioning, scored reports", value: "~10 paying users" },
+      { name: "hireox", href: "/work/hireox", what: "proof reports, open issues and coding assignments", value: "live" },
       { name: "TruTrace", href: "/work/trutrace", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
       { name: "The Secret Life of Diwakar Bhagat", href: "/movie", what: "a hand-drawn manga film on my GitHub", value: "2026" },

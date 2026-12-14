@@ -120,7 +120,7 @@ ${links(LINKS)}
 const LINKEDIN = "https://www.linkedin.com/in/diwakarbhagat";
 /** Cooked stuff: what he made, in reading order, each card opening the thing itself. */
 const MADE_LINKS: [string, string, string][] = [
-  ["hireox", "https://hireox.in", "HireOX: AI mock interviews with scored answers, about 10 paying users"],
+  ["hireox", "https://hireox.in", "hireox: proof reports from your public code, with a link for every line"],
   ["trutrace", "https://trutrace.pages.dev", "TruTrace: checks LLM answers against their sources, 55 of 70 correct"],
   ["insee", "https://insee.in", "Insee: verified scribes for visually impaired exam candidates"],
   ["pinelabs", `${SITE}/work/pine-labs-odoo`, "Pine Labs on Odoo 19 POS: payments live, 150 to 200 bills per store per day"],
@@ -136,7 +136,7 @@ export const LINKS: [string, string, string][] = [
 ];
 /** The buttons in each section: English, Japanese, address. */
 export const ABOUT: [string, string, string][] = [["About me", "自己紹介", LINKEDIN], ["Resume", "履歴書", `${SITE}/resume.pdf`], ["The film", "映画", `${SITE}/movie`]];
-export const WORK: [string, string, string][] = [["Portfolio", "ポートフォリオ", SITE], ["HireOX", "ハイヤーオックス", "https://hireox.in"], ["TruTrace", "トゥルートレース", "https://trutrace.pages.dev"], ["Insee", "インシー", "https://insee.in"],
+export const WORK: [string, string, string][] = [["Portfolio", "ポートフォリオ", SITE], ["hireox", "ハイヤーオックス", "https://hireox.in"], ["TruTrace", "トゥルートレース", "https://trutrace.pages.dev"], ["Insee", "インシー", "https://insee.in"],
   ["Pine Labs", "パインラボ", `${SITE}/work/pine-labs-odoo`], ["ZenZebra", "ゼンゼブラ", "https://zenzebra.in"]];
 export const CONNECT: [string, string, string][] = [["Reddit", "レディット", "https://www.reddit.com/user/D_SLimSHady/"], ["Email", "メール", "mailto:diwakarbhagat.pro@gmail.com"], ["Website", "ウェブサイト", SITE]];
 /** Label widths (the nav label images are as wide as their word). */

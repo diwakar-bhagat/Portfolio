@@ -67,21 +67,22 @@ export const cases: Case[] = [
   },
   {
     slug: "hireox",
-    title: "HireOX.AI: AI mock interviews with scored answers",
-    seoTitle: "HireOX.AI, AI mock interview platform · Diwakar Bhagat",
+    title: "hireox: show your work before the interview",
+    seoTitle: "hireox, proof reports from public code · Diwakar Bhagat",
     description:
-      "HireOX.AI runs adaptive AI mock interviews, scores every answer as structured JSON and sends a PDF report. Built solo by Diwakar Bhagat, with about 10 paying users.",
+      "hireox reads public GitHub, Codeforces, LeetCode and Stack Overflow work and builds a report with a link for every line. Built solo by Diwakar Bhagat.",
     role: "Founder, 2025 – present",
     link: { href: "https://hireox.in", label: "hireox.in" },
     context: [
-      "Candidates practise interviews with no one to tell them which answers were weak, or why.",
+      "A resume says what someone can do. An interviewer still has to find out whether anyone checked it.",
     ],
     built: [
-      "Built solo, end to end: adaptive questioning, answer scoring as structured JSON and a PDF report after each interview.",
-      "The scoring rubric went through five rewrites, each driven by user feedback.",
-      "Auth and billing: Firebase Admin token verification with JWT session cookies, Razorpay credits that charge once, recovery when a candidate drops out, and one active session per account.",
+      "A proof report from public GitHub, Codeforces, LeetCode and Stack Overflow names. Every line links to its source and is sorted by who checked it: another person, a judge, or only the author. There is never one overall score.",
+      "Where the report finds a gap it points to real work: open issues in other people's projects, or one of three coding assignments with eight checks each.",
+      "The site, a command-line tool and an MCP server for AI agents all run on the same code, so they give the same answer.",
+      "The first version ran AI mock interviews: adaptive questions, answers scored as structured JSON, a PDF report, and Razorpay credits that charge once.",
     ],
-    result: ["About 10 paying users."],
-    stack: "React · Node.js · PostgreSQL · OpenRouter · Firebase Admin · Razorpay",
+    result: ["The report, open work and assignments are live at hireox.in.", "The first version, the mock interviews, had about 10 paying users. Interviews are paused for now."],
+    stack: "Next.js · React · TypeScript · Model Context Protocol (MCP) · Node.js",
   },
 ];

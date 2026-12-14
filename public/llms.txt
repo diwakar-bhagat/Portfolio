@@ -15,7 +15,7 @@
 ## Work
 
 - AI Engineer at ZenZebra (2026 – present), New Delhi. Took Pine Labs terminal and dynamic QR payments live in production on Odoo 19 POS, about 150–200 bills per store per day across 6 stores. Built a founder dashboard on live Odoo data (26,408+ sales records). Led a team of three through the Basket ERP to Odoo 19 migration.
-- Founder of HireOX.AI (2025 – present): AI mock interviews with structured-JSON answer scoring and PDF reports, built solo, about 10 paying users.
+- Founder of hireox (2025 – present), https://hireox.in: builds a proof report from public GitHub, Codeforces, LeetCode and Stack Overflow work, with a link for every line, plus open issues and coding assignments. Built solo. The first version, AI mock interviews, had about 10 paying users.
 - Founder of Insee (2026 – present): verified scribes for visually impaired exam candidates.
 
 ## The Secret Life of Diwakar Bhagat (2026)
@@ -28,7 +28,7 @@
 
 - [Pine Labs payments on Odoo 19 POS](https://diwakarbhagat.com/work/pine-labs-odoo): Android payment app, UAT to go-live, HTTP 429 fix across stores.
 - [TruTrace](https://diwakarbhagat.com/work/trutrace): checks LLM answers against their sources; correct fields 38/70 to 55/70 in internal benchmark runs.
-- [HireOX.AI](https://diwakarbhagat.com/work/hireox): adaptive AI mock interviews, scored answers, Razorpay credits.
+- [hireox](https://diwakarbhagat.com/work/hireox): proof reports from public code, sorted by who checked the work; a site, a command-line tool and an MCP server.
 
 ## Skills
 

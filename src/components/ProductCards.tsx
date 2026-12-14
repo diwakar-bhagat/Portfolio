@@ -19,10 +19,14 @@ const Card = forwardRef<HTMLElement, { label: string; hidden?: boolean; children
   );
 });
 
-function Head({ mark, name, chip }: { mark: string; name: string; chip: string }) {
+function Head({ mark, logo, name, chip }: { mark?: string; logo?: string; name: string; chip: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="grid size-6 place-items-center rounded-[7px] bg-fg font-mono text-[11px] font-bold leading-none text-bg">{mark}</span>
+      {logo ? (
+        <img src={logo} alt="" width={24} height={24} className="size-6" />
+      ) : (
+        <span className="grid size-6 place-items-center rounded-[7px] bg-fg font-mono text-[11px] font-bold leading-none text-bg">{mark}</span>
+      )}
       <span className="font-semibold">{name}</span>
       <span className="ml-auto whitespace-nowrap rounded-full border border-card-line px-2 py-[5px] font-mono text-[12px] leading-none text-muted">{chip}</span>
     </div>
@@ -39,36 +43,34 @@ const Btn = ({ primary, children }: { primary?: boolean; children: ReactNode }) 
 );
 const Actions = ({ children }: { children: ReactNode }) => <div className="mt-4 flex justify-end gap-2">{children}</div>;
 
-// A recorded answer: 23 bars played (accent), the rest still to come.
-const HEIGHTS = [30, 55, 80, 45, 95, 60, 35, 70, 100, 50, 40, 85, 65, 30, 75, 90, 45, 60, 35, 80, 55, 70, 40];
-const WAVE = Array.from({ length: 36 }, (_, i) => ({ on: i < 23, h: HEIGHTS[i % HEIGHTS.length] }));
-const SCORES = [["Structure", 8.4], ["Clarity", 7.9], ["Depth", 8.8]] as const;
+// Who checked the work, strongest first: the order hireox sorts a report in.
+const EVIDENCE = [
+  ["Someone else approved it", "Pull request merged by a maintainer", "GitHub"],
+  ["A judge ran it", "Solution passed tests you didn't write", "Codeforces"],
+  ["You published it", "Public code nobody has checked yet", "GitHub"],
+] as const;
 
 export const HireoxCard = forwardRef<HTMLElement, CardProps>(function HireoxCard({ hidden }, ref) {
   return (
-    <Card ref={ref} label="HireOX mock interview" hidden={hidden}>
-      <Head mark="HX" name="HireOX" chip="question 3 of 8 · 01:42" />
-      <Eyebrow>Mock interview · Backend engineer</Eyebrow>
-      <Big>Walk me through a payment flow you took to production.</Big>
+    <Card ref={ref} label="hireox proof report" hidden={hidden}>
+      <Head logo="/hireox-coin.png" name="hireox" chip="proof report" />
+      <Eyebrow>From your public work</Eyebrow>
+      <Big>Show your work before the interview.</Big>
       <Well>
-        <div aria-hidden className="flex h-[34px] items-center gap-[3px]">
-          {WAVE.map((b, i) => (
-            <i key={i} className={`flex-1 rounded-[2px] ${b.on ? "bg-accent" : "bg-muted opacity-45"}`} style={{ height: `${b.h}%` }} />
+        <ul className="grid gap-3">
+          {EVIDENCE.map(([who, what, source], i) => (
+            <li key={who} className="flex items-start gap-2.5">
+              <i aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full border ${i < 2 ? "border-accent bg-accent" : "border-muted"}`} />
+              <span className="min-w-0 flex-1">
+                <b className="block font-semibold">{who}</b>
+                <span className="block text-[13px] text-muted">{what}</span>
+              </span>
+              <span className="whitespace-nowrap font-mono text-[12px] leading-5 text-muted">{source} ↗</span>
+            </li>
           ))}
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {SCORES.map(([k, v]) => (
-            <div key={k} className="rounded-[10px] border border-card-line bg-card p-2.5">
-              <span className="block font-mono text-[11px] leading-[1.3] text-muted">{k}</span>
-              <b className="mt-0.5 block text-[18px] tabular-nums">{v}</b>
-              <div className="mt-1.5 h-1 overflow-hidden rounded-sm bg-card-line">
-                <i className="block h-full rounded-sm bg-fg" style={{ width: `${v * 10}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
+        </ul>
       </Well>
-      <Actions><Btn>Retry</Btn><Btn primary>Next question</Btn></Actions>
+      <Actions><Btn>Find an issue</Btn><Btn primary>Open sources</Btn></Actions>
     </Card>
   );
 });

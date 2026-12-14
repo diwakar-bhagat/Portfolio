@@ -77,7 +77,7 @@ export default function App() {
   const github: SectionData | null = recent.length
     ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: r.description ?? undefined, value: monthYear(r.pushed) })) }
     : null;
-  // the Payments, HireOX.AI and TruTrace rows link to their case study pages (/work/<slug>)
+  // the Payments, hireox and TruTrace rows link to their case study pages (/work/<slug>)
   const all = github ? [sections[0], sections[1], github, ...sections.slice(2)] : sections;
   const aboutAt = all.findIndex((s) => s.label === "Elsewhere");
 
