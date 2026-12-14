@@ -4,7 +4,7 @@ export const site = {
   name: "Diwakar Bhagat",
   description:
     "Diwakar Bhagat is an AI engineer in New Delhi, India. Took Pine Labs payments live on Odoo 19 POS, founded HireOX.AI. Open to freelance and full-time work.",
-  updated: "2026-12-13",
+  updated: "2026-12-14",
   about:
     "I'm Diwakar Bhagat, an AI engineer in Model Town, New Delhi. I build backend and payment systems that run in stores every day, and AI products I ship on my own. Studying AI and machine learning at B.M. Institute of Engineering & Technology.",
 };
@@ -22,7 +22,7 @@ export const sections: Section[] = [
       {
         name: "ZenZebra",
         href: "https://zenzebra.in",
-        what: "AI Engineer",
+        what: "AI Engineer, Retail Operating Intelligence and Pine Labs × Odoo POS",
         value: "2026 – Present",
         children: [
           { name: "Payments", href: "/work/pine-labs-odoo", what: "Pine Labs terminal and QR on Odoo 19 POS, live", value: "150–200 bills/store/day" },
@@ -31,14 +31,15 @@ export const sections: Section[] = [
           { name: "D2C shop", href: "https://shop.zenzebra.in", what: "direct to consumer storefront", value: "live" },
         ],
       },
-      { name: "HireOX.AI", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, full ATS with resume parsing, match scoring and admin panel", value: "2025 – 2026" },
-      { name: "Insee", what: "Builder & Systems Architect, Instagram DM work platform with agents and queueing", value: "2025" },
+      { name: "HireOX.AI", href: "https://hireox.in", what: "Builder & Full-Stack Engineer, AI mock interviews with adaptive questioning and scored reports", value: "2025 – 2026" },
+      { name: "TA Apparels LTD", what: "Full Stack Engineer, order tracking and production coordination dashboard", value: "2025 – 2026" },
+      { name: "Insee", what: "Builder & Systems Architect, scribe matching for visually impaired students", value: "2025" },
     ],
   },
   {
     label: "Software",
     rows: [
-      { name: "HireOX.AI", href: "/work/hireox", what: "full ATS, resume parsing, match scoring, admin panel", value: "~10 paying users" },
+      { name: "HireOX.AI", href: "/work/hireox", what: "AI mock interviews, adaptive questioning, scored reports", value: "~10 paying users" },
       { name: "TruTrace", href: "/work/trutrace", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
       { name: "The Secret Life of Diwakar Bhagat", href: "/movie", what: "a hand-drawn manga film on my GitHub", value: "2026" },
@@ -55,7 +56,7 @@ export const sections: Section[] = [
     label: "Education",
     rows: [
       { name: "B.Tech", what: "AI and Machine Learning, B.M. Institute of Engineering & Technology", value: "2024 – 2028" },
-      { name: "Open source", what: "GSSoC contributor, GDG New Delhi DAIS member" },
+      { name: "Open source", what: "GSSoC contributor, GDG DAIS member" },
     ],
   },
   {
