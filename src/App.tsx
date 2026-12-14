@@ -90,6 +90,7 @@ export default function App() {
             <time data-story="date" className="lf-text" suppressHydrationWarning dateTime={new Date().toISOString().slice(0, 10)}>{today}</time>
           </span>
         </header>
+        <p data-in style={{ ["--i" as string]: 1 }} className="mt-3 text-muted">{site.tagline}</p>
 
         <div className="mt-8 space-y-9">
           {all.map((s, i) => (

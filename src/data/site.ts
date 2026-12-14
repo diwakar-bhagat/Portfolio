@@ -3,10 +3,11 @@
 export const site = {
   name: "Diwakar Bhagat",
   description:
-    "Diwakar Bhagat is an AI engineer in New Delhi, India. Took Pine Labs payments live on Odoo 19 POS, founded hireox. Open to freelance and full-time work.",
+    "Diwakar Bhagat is an AI engineer in New Delhi who builds things you can check: hireox, TruTrace and live Pine Labs payments on Odoo 19. Open to work.",
+  tagline: "AI engineer. I build things you can check.",
   updated: "2026-12-14",
   about:
-    "I'm Diwakar Bhagat, an AI engineer in Model Town, New Delhi. I build backend and payment systems that run in stores every day, and AI products I ship on my own. Studying AI and machine learning at B.M. Institute of Engineering & Technology.",
+    "I'm Diwakar Bhagat, an AI engineer in Model Town, New Delhi. I build things you can check: backend and payment systems that run in stores every day, and AI products that show their sources. Studying AI and machine learning at B.M. Institute of Engineering & Technology.",
 };
 
 // A row: the name (dark), a short description (grey), and one right-aligned value.

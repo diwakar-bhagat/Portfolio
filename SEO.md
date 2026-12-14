@@ -4,7 +4,7 @@ You are the SEO specialist for diwakarbhagat.com. Read this before changing a pa
 anything a search engine reads. `DESIGN.md` still decides how things look.
 
 **The goal:** when someone searches "diwakar ai", "diwakar ai engineer" or "diwakar bhagat", they
-find this site first. The idea to own: **Diwakar tests whether AI tells the truth.**
+find this site first. The idea to own: **Diwakar tests whether AI tells the truth.** The tagline that says it everywhere, word for word: **I build things you can check.**
 
 ## What to do when asked
 
