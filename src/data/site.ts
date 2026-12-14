@@ -40,6 +40,7 @@ export const sections: Section[] = [
   {
     label: "Software",
     rows: [
+      { name: "SicSeven (SIC7)", href: "https://sicseven.com", what: "a coin headed for Base with no mint button, no tax and no hobbies", value: "launching soon" },
       { name: "hireox", href: "/work/hireox", what: "proof reports, open issues and coding assignments", value: "live" },
       { name: "TruTrace", href: "/work/trutrace", what: "checks LLM answers against their sources", value: "55/70 correct", newest: true },
       { name: "Pine Labs MCP", href: "https://github.com/diwakar-bhagat", what: "payment workflows for AI agents", value: "in use" },
