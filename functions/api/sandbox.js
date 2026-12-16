@@ -111,7 +111,9 @@ export async function onRequestPost({ request, env }) {
       temperature: 0.8,
     });
     const out = parse(textOf(res));
-    return out ? json(out) : json({ limited: true, why: "empty" });
+    // TEMP: shape of an empty answer, to see where the model put its text
+    const c = res?.choices?.[0];
+    return out ? json(out) : json({ limited: true, why: "empty", keys: Object.keys(res ?? {}), choice: c ? { finish: c.finish_reason, msg: Object.fromEntries(Object.entries(c.message ?? {}).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 120) : v])) } : null, usage: res?.usage });
   } catch {
     return json({ limited: true, why: "model" });
   }
