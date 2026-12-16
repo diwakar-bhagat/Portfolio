@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { BorderBeam } from "border-beam";
 
-// An agent builds my work live, one project at a time, the way the Creative agent thread reads: the
-// prompt, what the agent is doing, its one-line plan. Then the real site, running live in a browser
+// A prompt box (transitions.dev's composer look, with libraries.dev's Border beam): a one-line
+// description of a project goes in, and the real site, running live in a browser
 // frame, is built in on the dotted grid with the transitions.dev UI generation effect, the way
 // transitions.dev shows working components instead of pictures of them. Nothing here is drawn.
 // A collaborator cursor named "Diwakar" picks the next project and the frame morphs into it.
@@ -14,22 +15,33 @@ type Gen = {
 };
 
 const PROJECTS = [
-  { id: "hireox", name: "hireox", url: "https://hireox.in", plan: "Proof reports from public code, a link for every line.",
+  { id: "hireox", ask: "A proof report from public code, every line linked to its source", keys: "hireox proof report resume interview github code", name: "hireox", url: "https://hireox.in", plan: "Proof reports from public code, a link for every line.",
     steps: ["Opening hireox.in", "Loading the live site"], done: "Live" },
-  { id: "pos", name: "Payments", url: "/work/tillwright/demo/", plan: "The Pine Labs till I took live on Odoo 19, rebuilt to try in the browser. Nothing is charged.",
+  { id: "pos", ask: "Pine Labs QR payments on an Odoo 19 till, written back to the order", keys: "pine labs payment payments pos till odoo qr upi terminal tillwright", name: "Payments", url: "/work/tillwright/demo/", plan: "The Pine Labs till I took live on Odoo 19, rebuilt to try in the browser. Nothing is charged.",
     steps: ["Opening the till demo", "Loading the terminal"], done: "Live" },
-  { id: "trutrace", name: "TruTrace", url: "https://trutrace.pages.dev", plan: "Checks LLM answers against their sources: every field carries its evidence, or it is not asserted.",
+  { id: "trutrace", ask: "A checker that tests LLM answers against their sources", keys: "trutrace llm eval evaluation hallucination answers sources check", name: "TruTrace", url: "https://trutrace.pages.dev", plan: "Checks LLM answers against their sources: every field carries its evidence, or it is not asserted.",
     steps: ["Opening trutrace.pages.dev", "Loading the live site"], done: "Live" },
-  { id: "shop", name: "D2C shop", url: "https://shop.zenzebra.in", plan: "ZenZebra's direct to consumer storefront.",
+  { id: "shop", ask: "ZenZebra's direct to consumer storefront", keys: "shop store storefront d2c ecommerce zenzebra buy", name: "D2C shop", url: "https://shop.zenzebra.in", plan: "ZenZebra's direct to consumer storefront.",
     steps: ["Opening shop.zenzebra.in", "Loading the live site"], done: "Live" },
-  { id: "sic7", name: "SicSeven", url: "https://sicseven.com", plan: "A coin headed for Base with no mint button, no tax and no hobbies. Launching soon.",
+  { id: "sic7", ask: "A coin headed for Base with no mint button and no tax", keys: "sicseven sic7 coin token crypto base", name: "SicSeven", url: "https://sicseven.com", plan: "A coin headed for Base with no mint button, no tax and no hobbies. Launching soon.",
     steps: ["Opening sicseven.com", "Loading the live site"], done: "Live" },
-  { id: "film", name: "Film", url: "/movie", plan: "My GitHub README as a hand-drawn manga film: SVG pages played by CSS.",
+  { id: "film", ask: "My GitHub README as a hand-drawn manga film", keys: "film movie manga readme anime github svg", name: "Film", url: "/movie", plan: "My GitHub README as a hand-drawn manga film: SVG pages played by CSS.",
     steps: ["Opening the film", "Loading the pages"], done: "Live" },
 ] as const;
 type Id = (typeof PROJECTS)[number]["id"];
 const byId = (id: Id) => PROJECTS.find((p) => p.id === id)!;
 const FIRST: Id = "hireox";
+// A visitor's own line goes to the project whose words it shares most; none shared, no build.
+const match = (text: string): Id | null => {
+  const words = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  let best: Id | null = null, top = 0;
+  for (const p of PROJECTS) {
+    const keys = p.keys.split(" ");
+    const score = words.filter((w) => w.length > 2 && keys.some((k) => k.startsWith(w) || w.startsWith(k))).length;
+    if (score > top) { top = score; best = p.id; }
+  }
+  return best;
+};
 const host = (url: string) => (url.startsWith("/") ? `diwakarbhagat.com${url}` : url.replace(/^https?:\/\//, ""));
 
 const EASE_MOVE = [0.45, 0, 0.15, 1] as const;
@@ -79,6 +91,10 @@ export function LiveBuild() {
   const seconds = useStopwatch(busy && started);
   const cursor = useAnimationControls();
   const [pressed, setPressed] = useState(false);
+  const [draft, setDraft] = useState(""); // what is in the box
+  const [asked, setAsked] = useState<string>(byId(FIRST).ask); // the last line sent
+  const [miss, setMiss] = useState(false); // the visitor's line matched no project
+  const sendBtn = useRef<HTMLButtonElement>(null);
 
   // Start loading a site, and wait (up to LOAD_WAIT) until it has loaded.
   const load = useCallback((id: Id) => {
@@ -134,20 +150,35 @@ export function LiveBuild() {
     return { x: r.left - w.left + r.width * fx, y: r.top - w.top + r.height * fy };
   };
 
-  const clickChip = useCallback(async (to: Id) => {
-    const frame = frames.current[currentRef.current], chip = chips.current[to];
-    if (!frame || !chip) return;
-    load(to); // start the next site while the cursor travels
-    await cursor.start({ ...pointAt(frame, 0.92, 0.8), opacity: 1, transition: { opacity: { duration: 0.2 }, x: { duration: 0 }, y: { duration: 0 } } });
-    await sleep(250);
-    await cursor.start({ ...pointAt(chip), transition: { duration: 0.7, ease: EASE_MOVE } });
-    if (!autoplay.current) return; // the visitor took over while the cursor was on its way
+  // Send a project's line: build it in place if it is already shown, else morph to it.
+  const send = useCallback(async (to: Id, text: string) => {
+    setAsked(text);
+    setMiss(false);
+    setDraft("");
+    if (to === currentRef.current) await build(to);
+    else await go(to);
+  }, [build, go]);
+
+  // Autoplay: the line types itself into the box, the cursor presses send.
+  const typeAndSend = useCallback(async (to: Id) => {
+    const btn = sendBtn.current;
+    if (!btn) return;
+    const text = byId(to).ask;
+    load(to); // start the next site while the line is typed
+    for (let n = 1; n <= text.length; n++) {
+      if (!autoplay.current) return; // the visitor took over mid-line
+      setDraft(text.slice(0, n));
+      await sleep(text[n - 1] === " " ? 34 : 22);
+    }
+    await cursor.start({ ...pointAt(btn, 0.5, 1.6), opacity: 1, transition: { opacity: { duration: 0.2 }, x: { duration: 0 }, y: { duration: 0 } } });
+    await cursor.start({ ...pointAt(btn, 0.5, 0.55), transition: { duration: 0.5, ease: EASE_MOVE } });
+    if (!autoplay.current) return;
     setPressed(true);
     await sleep(140);
     setPressed(false);
-    await go(to);
-    await cursor.start({ ...pointAt(frames.current[to]!, 0.95, 0.35), transition: { duration: 0.7, ease: EASE_MOVE } });
-  }, [cursor, go, load]);
+    cursor.start({ opacity: 0, transition: { duration: 0.3, delay: 0.2 } });
+    await send(to, text);
+  }, [cursor, load, send]);
 
   const takeOver = () => {
     autoplay.current = false;
@@ -166,16 +197,16 @@ export function LiveBuild() {
       if (!alive) return;
       await build(FIRST);
       while (alive && autoplay.current) {
-        await sleep(4200); // long enough to look at the live site
+        await sleep(3600); // long enough to look at the live site
         await whenVisible();
         if (!alive || !autoplay.current) break;
         const i = PROJECTS.findIndex((p) => p.id === currentRef.current);
-        await clickChip(PROJECTS[(i + 1) % PROJECTS.length].id);
+        await typeAndSend(PROJECTS[(i + 1) % PROJECTS.length].id);
       }
     }, { threshold: 0.4 });
     if (stage.current) io.observe(stage.current);
     return () => { alive = false; io.disconnect(); };
-  }, [build, clickChip, load]);
+  }, [build, typeAndSend, load]);
 
   const p = byId(current);
   // Inside one of these frames (this site showing itself), never build frames again.
@@ -184,25 +215,62 @@ export function LiveBuild() {
   return (
     <section aria-label="Live build" className="mx-auto mt-14 max-w-[1120px] overflow-x-clip px-5">
       <div ref={wrap} className="relative">
-        {/* The thread: prompt, status, plan. The Creative agent's reading order, in this page's voice. */}
-        <div aria-live="polite" className="mx-auto mb-4 grid max-w-[600px] gap-2">
-          <p className="ml-auto max-w-[85%] rounded-[14px_14px_4px_14px] bg-card-2 px-3.5 py-2 text-[14px] leading-[1.45]">
-            Show {p.name}, live
-          </p>
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[12px] leading-[1.4] text-muted tabular-nums">
-              {!started ? "▸ Waiting for the canvas" : busy ? `▸ Building · ${seconds}s` : `✓ Live in ${seconds}s`}
-            </p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => { takeOver(); build(currentRef.current); }}
-              className="-my-2 min-h-9 cursor-pointer rounded-full px-2 font-mono text-[12px] text-muted transition-colors duration-150 hover:text-fg active:scale-[0.97] disabled:cursor-progress disabled:opacity-50"
+        {/* The prompt box: a one-line description of a project goes in, the grid builds its live site below.
+            The glow is Border beam (libraries.dev, MIT), the same one on transitions.dev's prompt box. */}
+        <div className="mx-auto mb-4 grid max-w-[600px] gap-2.5">
+          <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const text = draft.trim();
+                if (!text || busy) return;
+                takeOver();
+                const to = match(text);
+                if (to) send(to, text);
+                else { setAsked(text); setMiss(true); }
+              }}
+              className="rounded-[20px] border border-card-line bg-card p-3 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_2px_6px_rgba(0,0,0,0.05),0_4px_42px_rgba(0,0,0,0.12)]"
             >
-              ↻ Rebuild
-            </button>
+              <label htmlFor="live-build-ask" className="sr-only">Describe one of my projects</label>
+              <textarea
+                id="live-build-ask"
+                rows={2}
+                value={draft}
+                placeholder="Describe one of my projects, like “a payment till on Odoo”"
+                onFocus={() => { if (autoplay.current) { takeOver(); setDraft(""); } }}
+                onChange={(e) => { setDraft(e.target.value); setMiss(false); }}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+                className="block w-full resize-none bg-transparent px-1.5 text-[15px] leading-[1.5] text-fg outline-none placeholder:text-muted"
+              />
+              <div className="mt-2 flex items-center gap-2">
+                <span className="truncate font-mono text-[12px] text-muted tabular-nums" aria-live="polite">
+                  {miss ? "No project of mine matches that" : !started ? "▸ Waiting for the canvas" : busy ? `▸ Building ${p.name} · ${seconds}s` : `✓ ${p.name} is live · ${seconds}s`}
+                </span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => { takeOver(); send(currentRef.current, byId(currentRef.current).ask); }}
+                  aria-label="Rebuild"
+                  className="ml-auto min-h-9 min-w-9 shrink-0 cursor-pointer rounded-full px-2 font-mono text-[12px] text-muted transition-colors duration-150 hover:text-fg active:scale-[0.97] disabled:cursor-progress disabled:opacity-50"
+                >
+                  ↻<span className="hidden sm:inline"> Rebuild</span>
+                </button>
+                <button
+                  ref={sendBtn}
+                  type="submit"
+                  aria-label="Build it"
+                  disabled={busy || (!draft.trim() && !autoplay.current)}
+                  className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-fg text-bg transition-[transform,opacity] duration-150 active:scale-[0.94] disabled:cursor-default disabled:opacity-40 ${pressed ? "scale-[0.94]" : ""}`}
+                >
+                  <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>
+                </button>
+              </div>
+            </form>
+          </BorderBeam>
+          <div className="grid gap-1 px-1">
+            <p className="truncate font-mono text-[12px] text-muted">› {asked}</p>
+            <p className="text-[14px] leading-[1.55]">{miss ? "I only build what I have shipped. Try one of the names under the preview." : p.plan}</p>
           </div>
-          <p className="text-[14px] leading-[1.55]">{p.plan}</p>
         </div>
 
         <div
@@ -261,7 +329,7 @@ export function LiveBuild() {
           </div>
         </div>
 
-        {/* What to show next: every live project, one tap each. */}
+        {/* Starter lines: every live project, one tap each. */}
         <div role="group" aria-label="Show a project" className="mx-auto mt-4 flex max-w-[600px] flex-wrap gap-1.5">
           {PROJECTS.map((x) => (
             <button
@@ -270,7 +338,7 @@ export function LiveBuild() {
               type="button"
               aria-pressed={current === x.id}
               disabled={busy}
-              onClick={(e) => { if (e.isTrusted) takeOver(); go(x.id); }}
+              onClick={() => { takeOver(); send(x.id, x.ask); }}
               className="min-h-9 cursor-pointer whitespace-nowrap rounded-full border border-rule px-3 text-[13px] text-muted transition-colors duration-150 ease-out-soft hover:border-muted hover:text-fg active:scale-[0.97] disabled:cursor-progress aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
             >
               {x.name}
