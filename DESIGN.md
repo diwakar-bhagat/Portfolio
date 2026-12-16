@@ -51,14 +51,17 @@ Links are `--fg` with an underline in `--rule`; on hover the underline and text 
 
 The page itself stays still: link color transitions of `120ms` and nothing else.
 
-The one exception is the **live build** under the header (`src/components/LiveBuild.tsx`): an agent draws one of my projects on a dotted canvas with the transitions.dev UI generation effect, then a cursor named "Diwakar" clicks the next project and the card morphs into it. It covers all my work (hireox, Payments, Retail, TruTrace, Pine Labs MCP, Insee, the film), one card each. Above the canvas sits a thread in the order of my Creative agent app: the prompt as a pill ("Build the TruTrace card"), a mono status line ("▸ Building · 1.4s", then "✓ Built in 2.9s") with Rebuild, and the agent's one-line plan. The project names sit under the canvas as a row of pills. Rules for it:
+The one exception is the **live build** under the header (`src/components/LiveBuild.tsx`). Nothing in it is drawn: each project is the real site, running live in a browser frame (an iframe rendered at twice the frame's size and scaled down), built in on a dotted canvas with the transitions.dev UI generation effect. Then a cursor named "Diwakar" clicks the next project and the frame morphs into it, the way transitions.dev shows working components instead of pictures. It shows hireox, Payments (the Tillwright till demo), TruTrace, the D2C shop, SicSeven and the film. Above the canvas sits a thread in the order of my Creative agent app: the prompt as a pill ("Show TruTrace, live"), a mono status line ("▸ Building · 1.4s", then "✓ Live in 2.9s") with Rebuild, and one line on the project. Rules for it:
 
 - It plays once the canvas is in view, then autoplays. Any real click on a project or "Rebuild" stops the autoplay; the visitor drives from then on.
 - One build at a time: a tap that lands while the cursor is moving or a card is building is ignored, so the thread, the selected pill and the card always agree.
 - The cursor's targets are measured from the real elements, never hard-coded. It moves on `cubic-bezier(.45,0,.15,1)` over `700ms` and presses at `scale(.86)`.
 - Do not retune the generation runtime in `src/vendor/transitions`; its timings are tuned together.
 - `prefers-reduced-motion: reduce`: no cursor, no autoplay, the effect falls back to a `200ms` fade.
-- The product cards are illustrations: real words only where the story is, and a visible caption says they are not live data.
+- Only live sites go in, never mock-ups. A site loads only when it is about to be shown, and the build waits for it at most 8 seconds.
+- A frame takes no scrolling until the visitor clicks into it ("Click to use it"), so the page never scrolls into a site by accident. Each frame has an "Open ↗" link to the site.
+- The plan line never states a number the live site could contradict.
+- The Tillwright demo may be framed by this site only (`public/_headers`: `SAMEORIGIN`, `frame-ancestors 'self'`). A page framed inside the live build never builds frames itself.
 
 ## 7. Performance budget
 
