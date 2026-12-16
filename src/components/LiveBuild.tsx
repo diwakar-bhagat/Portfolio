@@ -387,11 +387,14 @@ export function LiveBuild() {
 
         {!reduced && (
           <motion.div aria-hidden initial={{ opacity: 0, x: 0, y: 0 }} animate={cursor} className="pointer-events-none absolute left-0 top-0 z-30">
-            <motion.svg width="18" height="20" viewBox="0 0 18 20" animate={{ scale: pressed ? 0.86 : 1 }} transition={{ duration: 0.12 }}
-              style={{ originX: "2px", originY: "2px" }} className="block drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">
-              <path d="M2 2 L2 16.5 L6 12.8 L8.8 18.6 L11.4 17.4 L8.7 11.8 L14.2 11.6 Z" fill="var(--accent)" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+            {/* A collaborator pointer in today's design-tool style: a rounded arrowhead, no tail, and a
+                pill name tag. Drawn here, in the page's own ink (no accent colour), outlined in the background. */}
+            <motion.svg width="20" height="20" viewBox="0 0 20 20" animate={{ scale: pressed ? 0.86 : 1 }} transition={{ duration: 0.12 }}
+              style={{ originX: "3px", originY: "3px" }} className="block drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              <path d="M3.4 2.6 L16.6 8.1 Q17.6 8.6 16.6 9.1 L10.6 11 L8.4 16.8 Q7.9 17.8 7.4 16.8 L2.6 3.4 Q2.3 2.3 3.4 2.6 Z"
+                fill="var(--fg)" stroke="var(--bg)" strokeWidth="1.5" strokeLinejoin="round" />
             </motion.svg>
-            <span className="absolute left-4 top-[18px] whitespace-nowrap rounded-[6px_6px_6px_2px] bg-accent px-[7px] py-[2px] font-sans text-[11px] font-semibold leading-[1.5] text-white">
+            <span className="absolute left-[15px] top-[17px] whitespace-nowrap rounded-full bg-fg px-2 py-[2px] font-sans text-[11px] font-medium leading-[1.5] text-bg shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
               Diwakar
             </span>
           </motion.div>

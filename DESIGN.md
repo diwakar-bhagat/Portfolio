@@ -18,9 +18,9 @@ Two themes, chosen by the visitor's system setting. Never more colors than these
 | `--fg`       | `#1A1A17`      | `#E6E6E1`       | Body text, headings                  |
 | `--muted`    | `#6B6B63`      | `#8C8C86`       | Dates, metadata, secondary text      |
 | `--rule`     | `#DCDCD2`      | `#24262A`       | Hairlines and dividers               |
-| `--accent`   | `#C2410C`      | `#F28C4B`       | Links on hover, the status dot, one highlight per section at most |
+| `--accent`   | `#C2410C`      | `#F28C4B`       | Not used on the page (Dec 2026): it read as odd against the greys. Kept as a token only |
 
-Links are `--fg` with an underline in `--rule`; on hover the underline and text go `--accent`.
+Links are `--fg` with an underline in `--rule`; on hover the underline darkens to the text colour. No colour but greys: no orange on hover, focus, selection or the sandbox cursor.
 
 ## 3. Typography
 
@@ -80,7 +80,7 @@ First person, short sentences, concrete. Every claim points at an artifact: a UR
 
 ## 9. Accessibility
 
-Contrast at least 4.5:1 for all text in both themes. Visible focus ring (`2px solid var(--accent)`). Semantic HTML: one `h1`, sections with `h2`, lists as `ol`/`ul`.
+Contrast at least 4.5:1 for all text in both themes. Visible focus ring (`2px solid var(--fg)`). Semantic HTML: one `h1`, sections with `h2`, lists as `ol`/`ul`.
 
 
 ## 10. The line figure: his story
