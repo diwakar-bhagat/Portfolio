@@ -331,7 +331,7 @@ export function LiveBuild() {
                 setDraft("");
                 setThinking(true);
                 // The agent answers first; if it can't (daily limit, model down), the keyword match decides.
-                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) })
+                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12000) })
                   .then((r) => (r.ok ? r.json() : null))
                   .catch(() => null)
                   .then((out: { reply?: string; project?: string | null; limited?: boolean } | null) => {
