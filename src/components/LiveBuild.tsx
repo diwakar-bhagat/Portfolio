@@ -243,13 +243,13 @@ export function LiveBuild() {
   if (typeof window !== "undefined" && window.self !== window.top) return null;
 
   return (
-    <section aria-labelledby="s-sandbox" className="mx-auto mt-14 max-w-[1120px] overflow-x-clip px-5">
+    <section aria-labelledby="s-sandbox" className="overflow-x-clip">
       <div ref={wrap} className="relative">
         {/* The sandbox, introduced like the page's other sections, so a visitor knows the box is there. */}
-        <div className="mx-auto mb-4 grid max-w-[600px] gap-y-2 sm:grid-cols-[88px_minmax(0,1fr)]">
+        <div className="mb-4 grid gap-y-2 sm:grid-cols-[88px_minmax(0,1fr)]">
           <h2 id="s-sandbox" className="font-normal text-muted">Sandbox</h2>
           <div className="grid gap-1">
-            <p className="text-pretty">Describe one of my projects in a line, in the box under the preview. An agent builds the live site on the grid.</p>
+            <p className="text-pretty">Describe a project of mine in the box below. An agent builds the live site.</p>
             <p className="mt-1 truncate font-mono text-[12px] text-muted">› {asked}</p>
             <p className="text-[14px] leading-[1.55]">{miss ? "I only build what I have shipped. Try one of the names under the box." : p.plan}</p>
           </div>
@@ -257,7 +257,7 @@ export function LiveBuild() {
 
         <div
           ref={stage}
-          className="dot-grid relative grid min-h-[480px] place-items-center overflow-hidden rounded-[18px] border border-rule px-3 py-10 sm:min-h-[560px] sm:px-6 sm:py-14"
+          className="dot-grid relative grid place-items-center overflow-hidden rounded-[14px] px-3 py-6 sm:px-5 sm:py-8"
         >
           <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-rule" />
           <span aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-rule" />
@@ -313,7 +313,7 @@ export function LiveBuild() {
 
         {/* The prompt box: a one-line description of a project goes in, the grid builds its live site below.
             The glow is Border beam (libraries.dev, MIT), the same one on transitions.dev's prompt box. */}
-        <div className="mx-auto mt-4 grid max-w-[600px] gap-2.5">
+        <div className="mt-4 grid gap-2.5">
           <div ref={box} data-gen-pending="">
           <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
             <form
@@ -368,7 +368,7 @@ export function LiveBuild() {
         </div>
 
         {/* Starter lines: every live project, one tap each. */}
-        <div role="group" aria-label="Try a project" className="mx-auto mt-3 flex max-w-[600px] flex-wrap items-center gap-1.5">
+        <div role="group" aria-label="Try a project" className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-[13px] text-muted">Try</span>
           {PROJECTS.map((x) => (
             <button

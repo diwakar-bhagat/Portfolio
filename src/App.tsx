@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { site, sections, type Row as RowData, type Section as SectionData } from "./data/site";
+import { site, sections, githubSkip, githubWhat, type Row as RowData, type Section as SectionData } from "./data/site";
 import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
 import { FooterStory } from "./components/line-figure/FooterStory";
@@ -19,7 +19,6 @@ function Row({ row, child = false }: { row: RowData; child?: boolean }) {
       <div className="flex items-baseline justify-between gap-6">
         <p className="flex min-w-0">
           {/* hanging indent: wrapped lines align with the text, not under the glyph */}
-          {child && <span aria-hidden className="me-2 shrink-0 text-faint">└</span>}
           <span className="min-w-0">
             {row.href ? <a href={row.href} className="row-name">{row.name}</a> : <span className="text-fg">{row.name}</span>}
             {/* room for the handwritten "New" the line figure adds, right after the name */}
@@ -30,7 +29,7 @@ function Row({ row, child = false }: { row: RowData; child?: boolean }) {
         {row.value && <span className="shrink-0 whitespace-nowrap text-muted tabular-nums">{row.value}</span>}
       </div>
       {row.children && (
-        <ul className="ms-1 mt-1 space-y-1">
+        <ul className="mt-1 space-y-1 ps-4">
           {row.children.map((c) => <Row key={c.name} row={c} child />)}
         </ul>
       )}
@@ -73,9 +72,9 @@ function About({ index }: { index: number }) {
 
 export default function App() {
   const visits = useVisits();
-  const recent = (repos as Repo[]).slice(0, 4);
+  const recent = (repos as Repo[]).filter((r) => !githubSkip.includes(r.name)).slice(0, 4);
   const github: SectionData | null = recent.length
-    ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: r.description ?? undefined, value: monthYear(r.pushed) })) }
+    ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: githubWhat[r.name] ?? r.description?.split(/[.:]/)[0] ?? undefined, value: monthYear(r.pushed) })) }
     : null;
   // the Payments, hireox and TruTrace rows link to their case study pages (/work/<slug>)
   const all = github ? [sections[0], sections[1], github, ...sections.slice(2)] : sections;
@@ -95,17 +94,20 @@ export default function App() {
         <div className="mt-8 space-y-9">
           {all.map((s, i) => (
             <Fragment key={s.label}>
-              {i === aboutAt && <About index={2 + i * 2} />}
+              {i === aboutAt && (
+                <>
+                  <About index={2 + i * 2} />
+                  <div id="live-build" data-in style={{ ["--i" as string]: 2 + i * 2 }} className="scroll-mt-8">
+                    <LiveBuild />
+                  </div>
+                </>
+              )}
               <Section section={s} index={3 + i * 2} />
             </Fragment>
           ))}
         </div>
         <HeaderStory today={today} newest={sections.flatMap((x) => x.rows).find((r) => r.newest)?.name ?? ""} />
       </main>
-
-      <div id="live-build" data-in style={{ ["--i" as string]: 3 + all.length * 2 }} className="mt-16 scroll-mt-8">
-        <LiveBuild />
-      </div>
 
       <footer data-in style={{ ["--i" as string]: 4 + all.length * 2 }} className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
         <div data-story="foot" className="relative flex min-h-[1.4em] items-end justify-end border-b border-rule pb-2">
