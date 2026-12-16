@@ -5,15 +5,12 @@ DESIGN.md says how it looks; this file says what the visitor does and what they 
 
 ## 1. How they find it
 
-1. **In the list.** The Software section has a row named **Sandbox**: "describe a project in one line,
-   watch an agent build it live", with a ↓. It links to the sandbox (`#live-build`).
-2. **By scrolling.** Under the lists, the sandbox opens like every other section: the muted label
-   **Sandbox** on the left, and one sentence on the right that says what to do: "Describe one of my
-   projects in a line, in the box under the preview. An agent builds the live site on the grid."
-3. **It is already moving.** As soon as the grid is on screen, the box itself is built in from fine dots, then the first project is built in, then the
+1. **By scrolling.** Between About and Elsewhere, in the same column, the sandbox opens like every other section: the muted label
+   **Sandbox** on the left, and one sentence on the right that says what to do: "Describe a project of mine in the box below. An agent builds the live site."
+2. **It is already moving.** As soon as the grid is on screen, the box itself is built in from fine dots, then the first project is built in, then the
    next project's line types itself into the box and a cursor named "Diwakar" presses send. Nobody has
    to guess that the box takes text: they watch it being used.
-4. **The box glows.** The prompt box carries the Border beam: a soft glow that breathes outside it while
+3. **The box glows.** The prompt box carries the Border beam: a soft glow that breathes outside it while
    it waits, and travels round it while a site builds. It is the one gradient on the page, so it reads
    as the thing to touch.
 
