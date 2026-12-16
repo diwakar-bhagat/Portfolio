@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { BorderBeam } from "border-beam";
 
@@ -95,6 +95,12 @@ export function LiveBuild() {
   const [asked, setAsked] = useState<string>(byId(FIRST).ask); // the last line sent
   const [miss, setMiss] = useState(false); // the visitor's line matched no project
   const sendBtn = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLFormElement>(null);
+
+  // The box is built in on the grid first, as on transitions.dev: hold it hidden until then so it never flashes.
+  useLayoutEffect(() => {
+    if (!reduced && box.current && window.self === window.top) box.current.style.opacity = "0";
+  }, [reduced]);
 
   // Start loading a site, and wait (up to LOAD_WAIT) until it has loaded.
   const load = useCallback((id: Id) => {
@@ -195,6 +201,14 @@ export function LiveBuild() {
       gen.current = await import("../vendor/transitions/ui-generation.js");
       await document.fonts.ready;
       if (!alive) return;
+      // The prompt box first: its own outline and parts in fine dots, then the real box fades in
+      // (the runtime's "generation" variant, the one transitions.dev plays on its prompt box).
+      const form = box.current;
+      if (form) {
+        form.style.opacity = "";
+        try { await gen.current.generate(form, { variant: "generation" }).finished; } catch { /* the box just shows */ }
+      }
+      if (!alive) return;
       await build(FIRST);
       while (alive && autoplay.current) {
         await sleep(3600); // long enough to look at the live site
@@ -203,7 +217,7 @@ export function LiveBuild() {
         const i = PROJECTS.findIndex((p) => p.id === currentRef.current);
         await typeAndSend(PROJECTS[(i + 1) % PROJECTS.length].id);
       }
-    }, { threshold: 0.4 });
+    }, { threshold: 0.3 });
     if (stage.current) io.observe(stage.current);
     return () => { alive = false; io.disconnect(); };
   }, [build, typeAndSend, load]);
@@ -286,6 +300,7 @@ export function LiveBuild() {
         <div className="mx-auto mt-4 grid max-w-[600px] gap-2.5">
           <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
             <form
+              ref={box}
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = draft.trim();
