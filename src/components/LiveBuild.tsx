@@ -317,6 +317,10 @@ export function LiveBuild() {
         {/* The prompt box: a one-line description of a project goes in, the grid builds its live site below.
             The glow is Border beam (libraries.dev, MIT), the same one on transitions.dev's prompt box. */}
         <div className="mt-4 grid gap-2.5">
+          {/* The agent's answer, just above the box the visitor typed in, like a chat thread. */}
+          <p aria-live="polite" className="text-pretty break-words px-1 text-[14px] leading-[1.55] empty:hidden">
+            {thinking ? <span className="text-muted">…</span> : reply}
+          </p>
           <div ref={box} data-gen-pending="">
           <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
             <form
@@ -386,10 +390,6 @@ export function LiveBuild() {
             </form>
           </BorderBeam>
           </div>
-          {/* The agent's answer, right under the box the visitor typed in. */}
-          <p aria-live="polite" className="min-h-0 text-pretty break-words px-1 text-[14px] leading-[1.55] empty:hidden">
-            {thinking ? <span className="text-muted">…</span> : reply}
-          </p>
         </div>
 
         {/* Starter lines: every live project, one tap each. */}
