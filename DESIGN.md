@@ -44,16 +44,17 @@ Links are `--fg` with an underline in `--rule`; on hover the underline and text 
 - **Shipped list**: numbered `01`, `02`, `03` in `--muted`. Each row: name (link), one line on what it does, and one hard metric or proof (stars, users, MRR, PR merged). If there is no metric, show the raw URL instead. Never a vague adjective.
 - **Recent on github**: after Shipped. Up to 6 latest-pushed public repos (no forks), fetched at build time by `scripts/fetch-repos.mjs` and refreshed by a daily rebuild. Same row layout as Writing: push date (muted), repo link, `★ n` only if n > 0, description in muted small text. Hidden if the fetch fails or returns nothing.
 - **Writing list**: date (`YYYY-MM-DD`, muted) then title. Newest first.
-- **Footer**: one muted line on a hairline: last updated, and the visit count delivered by the second line figure. No credits on the page; credits live in the README.
+- **Footer**: one muted line on a hairline: last updated, and the visit count delivered by the second line figure, written "12 today · 1,284 all time" (today is the calendar day in India). No credits on the page; credits live in the README.
 - **Article page**: same column, title, date, body. Code blocks use `--rule` background tint, no syntax-theme rainbow.
 
 ## 6. Motion
 
 The page itself stays still: link color transitions of `120ms` and nothing else.
 
-The one exception is the **live build** under the header (`src/components/LiveBuild.tsx`): an agent draws one of my products on a dotted canvas with the transitions.dev UI generation effect, then a cursor named "Diwakar" clicks the next project tab and the card morphs into it. Rules for it:
+The one exception is the **live build** under the header (`src/components/LiveBuild.tsx`): an agent draws one of my projects on a dotted canvas with the transitions.dev UI generation effect, then a cursor named "Diwakar" clicks the next project and the card morphs into it. It covers all my work (hireox, Payments, Retail, TruTrace, Pine Labs MCP, Insee, the film), one card each. Above the canvas sits a thread in the order of my Creative agent app: the prompt as a pill ("Build the TruTrace card"), a mono status line ("▸ Building · 1.4s", then "✓ Built in 2.9s") with Rebuild, and the agent's one-line plan. The project names sit under the canvas as a row of pills. Rules for it:
 
-- It plays once the canvas is in view, then autoplays. Any real click on a tab or "rebuild" stops the autoplay; the visitor drives from then on.
+- It plays once the canvas is in view, then autoplays. Any real click on a project or "Rebuild" stops the autoplay; the visitor drives from then on.
+- One build at a time: a tap that lands while the cursor is moving or a card is building is ignored, so the thread, the selected pill and the card always agree.
 - The cursor's targets are measured from the real elements, never hard-coded. It moves on `cubic-bezier(.45,0,.15,1)` over `700ms` and presses at `scale(.86)`.
 - Do not retune the generation runtime in `src/vendor/transitions`; its timings are tuned together.
 - `prefers-reduced-motion: reduce`: no cursor, no autoplay, the effect falls back to a `200ms` fade.
@@ -90,7 +91,7 @@ A small pencil figure lives on the page (`src/components/line-figure/HeaderStory
 
 **Then, and on every later visit:** he is sitting there. His legs swing; his eyes follow your cursor; he blinks; every 9 to 17 seconds he leans back on his arms (he sits up if your cursor comes near). A few seconds after he settles, **a paper plane glides in** from the top right and lands on the line to his left. He watches it fly. A few seconds after that, **a butterfly** flutters in from the left, wanders in loops above the line, **lands on his head** for a few seconds and flutters off to the right; he watches it the whole time. It comes back about once a minute.
 
-**The footer: the cowboy story** (`src/components/line-figure/FooterStory.tsx`). The visit count sits at the right end of the footer hairline (it comes from `/api/visits`, a Cloudflare Pages Function with one number in KV). Once per browser session, when the footer row is fully on screen:
+**The footer: the cowboy story** (`src/components/line-figure/FooterStory.tsx`). The visit count sits at the right end of the footer hairline (it comes from `/api/visits`, a Cloudflare Pages Function with one all-time number and one number per day in KV). Once per browser session, when the footer row is fully on screen:
 
 1. He climbs out of the footer line, just before the count, the same way as in the header.
 2. **A small orange bot** (an original robot drawn in a warm orange, not anyone's logo) pops up out of the line at the far right, runs to the count, **grabs it and runs off left** holding it over its head.

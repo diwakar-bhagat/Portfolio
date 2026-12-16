@@ -4,7 +4,7 @@ import repos from "./data/repos.json";
 import { LiveBuild } from "./components/LiveBuild";
 import { FooterStory } from "./components/line-figure/FooterStory";
 import { HeaderStory } from "./components/line-figure/HeaderStory";
-import { useVisitTotal } from "./components/VisitorCount";
+import { useVisits, visitsLabel, visitsText } from "./components/VisitorCount";
 
 type Repo = { name: string; url: string; description: string | null; stars: number; pushed: string };
 
@@ -72,7 +72,7 @@ function About({ index }: { index: number }) {
 }
 
 export default function App() {
-  const visits = useVisitTotal();
+  const visits = useVisits();
   const recent = (repos as Repo[]).slice(0, 4);
   const github: SectionData | null = recent.length
     ? { label: "GitHub", rows: recent.map((r) => ({ name: r.name, href: r.url, what: r.description ?? undefined, value: monthYear(r.pushed) })) }
@@ -109,12 +109,7 @@ export default function App() {
 
       <footer data-in style={{ ["--i" as string]: 4 + all.length * 2 }} className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
         <div data-story="foot" className="relative flex min-h-[1.4em] items-end justify-end border-b border-rule pb-2">
-          {visits && (
-            <FooterStory
-              text={`${visits.toLocaleString("en-US")} ${visits === 1 ? "visit" : "visits"}`}
-              label={`${visits} visits, counted without cookies`}
-            />
-          )}
+          {visits && <FooterStory text={visitsText(visits)} label={visitsLabel(visits)} />}
         </div>
       </footer>
     </>

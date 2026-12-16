@@ -125,3 +125,115 @@ export const McpCard = forwardRef<HTMLElement, CardProps>(function McpCard({ hid
     </Card>
   );
 });
+
+// A labelled bar out of a whole: the TruTrace before/after runs.
+const Bar = ({ label, n, of, strong }: { label: string; n: number; of: number; strong?: boolean }) => (
+  <div className="grid gap-1.5">
+    <div className="flex justify-between text-[13px]">
+      <span className={strong ? "font-semibold" : "text-muted"}>{label}</span>
+      <span className="font-mono text-[12px] tabular-nums text-muted">{n} / {of}</span>
+    </div>
+    <div className="h-2 overflow-hidden rounded-full bg-card-line">
+      <div className={`h-full rounded-full ${strong ? "bg-accent" : "bg-muted/60"}`} style={{ width: `${(n / of) * 100}%` }} />
+    </div>
+  </div>
+);
+
+export const TruTraceCard = forwardRef<HTMLElement, CardProps>(function TruTraceCard({ hidden }, ref) {
+  return (
+    <Card ref={ref} label="TruTrace benchmark run" hidden={hidden}>
+      <Head mark="TT" name="TruTrace" chip="benchmark run" />
+      <Eyebrow>Answers checked against their transcript</Eyebrow>
+      <Big>55 of 70 fields correct, up from 38.</Big>
+      <Well className="grid gap-3.5">
+        <Bar label="First prompt" n={38} of={70} />
+        <Bar label="Current prompt" n={55} of={70} strong />
+        <p className="border-t border-card-line pt-3 text-[13px] text-muted">
+          Unsupported claims: <span className="font-mono tabular-nums">32 / 65</span> → <span className="font-mono tabular-nums text-fg">12 / 41</span>
+        </p>
+      </Well>
+      <Actions><Btn>Compare prompts</Btn><Btn primary>Open review queue</Btn></Actions>
+    </Card>
+  );
+});
+
+// Six stores, bars only: the shape of the dashboard, not its numbers.
+const STORES = [62, 88, 47, 74, 55, 93];
+
+export const RetailCard = forwardRef<HTMLElement, CardProps>(function RetailCard({ hidden }, ref) {
+  return (
+    <Card ref={ref} label="ZenZebra retail dashboard" hidden={hidden}>
+      <Head mark="ZZ" name="Retail intelligence" chip="live Odoo · 6 stores" />
+      <Eyebrow>Founder dashboard</Eyebrow>
+      <Big>26K+ sales, every store on one screen.</Big>
+      <Well>
+        <div aria-hidden className="flex h-28 items-end gap-2.5">
+          {STORES.map((h, i) => (
+            <div key={i} className="grid flex-1 gap-1.5">
+              <div className={`rounded-[5px] ${i === 5 ? "bg-accent" : "bg-fg/15"}`} style={{ height: `${h}px` }} />
+              <span className="text-center font-mono text-[11px] text-muted">S{i + 1}</span>
+            </div>
+          ))}
+        </div>
+      </Well>
+      <Actions><Btn>Export</Btn><Btn primary>Open today</Btn></Actions>
+    </Card>
+  );
+});
+
+export const InseeCard = forwardRef<HTMLElement, CardProps>(function InseeCard({ hidden }, ref) {
+  const Person = ({ who, what }: { who: string; what: string }) => (
+    <div className="min-w-0 flex-1 rounded-[10px] border border-card-line bg-card p-3">
+      <b className="block font-semibold">{who}</b>
+      <span className="block text-[13px] text-muted">{what}</span>
+    </div>
+  );
+  return (
+    <Card ref={ref} label="Insee scribe matching" hidden={hidden}>
+      <Head mark="IN" name="Insee" chip="scribe matching" />
+      <Eyebrow>For visually impaired students</Eyebrow>
+      <Big>A scribe for every exam.</Big>
+      <Well>
+        <div className="flex items-center gap-2">
+          <Person who="Student" what="Exam, needs a scribe" />
+          <span aria-hidden className="font-mono text-[13px] text-accent">⇄</span>
+          <Person who="Scribe" what="Free that day, nearby" />
+        </div>
+        <ul className="mt-3 grid gap-2 text-[13px]">
+          {["Same city", "Free for the exam", "Confirmed by both"].map((s) => (
+            <li key={s} className="flex items-center gap-2">
+              <span aria-hidden className="grid size-[18px] flex-none place-items-center rounded-full bg-ok text-[10px] text-card">✓</span>
+              {s}
+            </li>
+          ))}
+        </ul>
+      </Well>
+      <Actions><Btn>Decline</Btn><Btn primary>Confirm match</Btn></Actions>
+    </Card>
+  );
+});
+
+export const FilmCard = forwardRef<HTMLElement, CardProps>(function FilmCard({ hidden }, ref) {
+  return (
+    <Card ref={ref} label="The Secret Life of Diwakar Bhagat, a README film" hidden={hidden}>
+      <Head mark="▶" name="The Secret Life of Diwakar Bhagat" chip="12 pages" />
+      <Eyebrow>A hand-drawn manga film on my GitHub</Eyebrow>
+      <Big>Drawn by code, played by CSS.</Big>
+      <Well className="!p-0 overflow-hidden">
+        <div aria-hidden className="flex gap-1.5 border-y-[6px] border-dashed border-card-line bg-card-2 px-1.5 py-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="aspect-[4/3] flex-1 rounded-[4px] border border-card-line bg-card p-1.5">
+              <svg viewBox="0 0 40 30" className="size-full text-fg" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
+                <path d="M2 24 H38" opacity=".4" />
+                <circle cx={12 + i * 5} cy="11" r="2.6" />
+                <path d={`M${12 + i * 5} 13.6 V19 M${12 + i * 5} 19 L${9 + i * 5} 24 M${12 + i * 5} 19 L${15 + i * 5} 24 M${12 + i * 5} 15.5 L${8 + i * 6} ${13 + i}`} />
+              </svg>
+            </div>
+          ))}
+        </div>
+        <p className="px-3.5 py-3 font-mono text-[12px] text-muted">SVG · no JavaScript · no GIFs · no Actions</p>
+      </Well>
+      <Actions><Btn>Read how</Btn><Btn primary>Watch on GitHub</Btn></Actions>
+    </Card>
+  );
+});
