@@ -338,7 +338,7 @@ export function LiveBuild() {
                 fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12000) })
                   .then((r) => (r.ok ? r.json() : null))
                   .catch(() => null)
-                  .then((out: { reply?: string; project?: string | null; limited?: boolean } | null) => {
+                  .then((out: { reply?: string; project?: string | null; limited?: boolean; why?: string } | null) => {
                     setThinking(false);
                     if (out?.reply) {
                       setReply(out.reply);
@@ -346,6 +346,9 @@ export function LiveBuild() {
                       if (to) send(to, text);
                       return;
                     }
+                    // No answer: say why in a line, then the keyword match decides.
+                    if (out?.limited) setReply(out.why === "visitor" ? "That's all my answers for you today. I'll still build what matches your line." : out.why === "day" ? "I've answered all I can for today. I'll still build what matches your line." : "I couldn't answer just now. I'll still build what matches your line.");
+                    else setReply("I couldn't answer just now. I'll still build what matches your line.");
                     const to = match(text);
                     if (to) send(to, text);
                     else setMiss(true);
