@@ -94,6 +94,8 @@ export function LiveBuild() {
   const [draft, setDraft] = useState(""); // what is in the box
   const [asked, setAsked] = useState<string>(byId(FIRST).ask); // the last line sent
   const [miss, setMiss] = useState(false); // the visitor's line matched no project
+  const [reply, setReply] = useState<string | null>(null); // the agent's answer to the visitor's own line
+  const [thinking, setThinking] = useState(false); // waiting for the agent (functions/api/sandbox.js)
   const sendBtn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null); // the box with its glow, as transitions.dev draws #cm-beam
 
@@ -166,6 +168,7 @@ export function LiveBuild() {
     const btn = sendBtn.current;
     if (!btn) return;
     const text = byId(to).ask;
+    setReply(null);
     load(to); // start the next site while the line is typed
     for (let n = 1; n <= text.length; n++) {
       if (!autoplay.current) return; // the visitor took over mid-line
@@ -249,7 +252,7 @@ export function LiveBuild() {
         <div className="mb-4 grid gap-y-2 sm:grid-cols-[88px_minmax(0,1fr)]">
           <h2 id="s-sandbox" className="font-normal text-muted">Sandbox</h2>
           <div className="grid gap-1">
-            <p className="text-pretty">Describe a project of mine in the box below. An agent builds the live site.</p>
+            <p className="text-pretty">Ask about my work in the box below, or describe a project. An agent answers and builds the live site.</p>
             <p className="mt-1 truncate font-mono text-[12px] text-muted">› {asked}</p>
             <p className="text-[14px] leading-[1.55]">{miss ? "I only build what I have shipped. Try one of the names under the box." : p.plan}</p>
           </div>
@@ -320,20 +323,38 @@ export function LiveBuild() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = draft.trim();
-                if (!text || busy) return;
+                if (!text || busy || thinking) return;
                 takeOver();
-                const to = match(text);
-                if (to) send(to, text);
-                else { setAsked(text); setMiss(true); }
+                setAsked(text);
+                setMiss(false);
+                setReply(null);
+                setDraft("");
+                setThinking(true);
+                // The agent answers first; if it can't (daily limit, model down), the keyword match decides.
+                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) })
+                  .then((r) => (r.ok ? r.json() : null))
+                  .catch(() => null)
+                  .then((out: { reply?: string; project?: string | null; limited?: boolean } | null) => {
+                    setThinking(false);
+                    if (out?.reply) {
+                      setReply(out.reply);
+                      const to = PROJECTS.find((x) => x.id === out.project)?.id;
+                      if (to) send(to, text);
+                      return;
+                    }
+                    const to = match(text);
+                    if (to) send(to, text);
+                    else setMiss(true);
+                  });
               }}
               className="rounded-[20px] border border-card-line bg-card p-3 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_2px_6px_rgba(0,0,0,0.05),0_4px_42px_rgba(0,0,0,0.12)]"
             >
-              <label htmlFor="live-build-ask" className="sr-only">Describe one of my projects</label>
+              <label htmlFor="live-build-ask" className="sr-only">Ask about my work, or describe a project</label>
               <textarea
                 id="live-build-ask"
                 rows={2}
                 value={draft}
-                placeholder="Describe one of my projects, like “a payment till on Odoo”"
+                placeholder="Ask about my work, or describe a project, like “a payment till on Odoo”"
                 onFocus={() => { if (autoplay.current) { takeOver(); setDraft(""); } }}
                 onChange={(e) => { setDraft(e.target.value); setMiss(false); }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
@@ -341,12 +362,12 @@ export function LiveBuild() {
               />
               <div className="mt-2 flex items-center gap-2">
                 <span className="truncate font-mono text-[12px] text-muted tabular-nums" aria-live="polite">
-                  {miss ? "No project of mine matches that" : !started ? "▸ Waiting for the canvas" : busy ? `▸ Building ${p.name} · ${seconds}s` : `✓ ${p.name} is live · ${seconds}s`}
+                  {thinking ? "▸ Thinking" : miss ? "No project of mine matches that" : !started ? "▸ Waiting for the canvas" : busy ? `▸ Building ${p.name} · ${seconds}s` : `✓ ${p.name} is live · ${seconds}s`}
                 </span>
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => { takeOver(); send(currentRef.current, byId(currentRef.current).ask); }}
+                  onClick={() => { takeOver(); setReply(null); send(currentRef.current, byId(currentRef.current).ask); }}
                   aria-label="Rebuild"
                   className="ml-auto min-h-9 min-w-9 shrink-0 cursor-pointer rounded-full px-2 font-mono text-[12px] text-muted transition-colors duration-150 hover:text-fg active:scale-[0.97] disabled:cursor-progress disabled:opacity-50"
                 >
@@ -365,6 +386,10 @@ export function LiveBuild() {
             </form>
           </BorderBeam>
           </div>
+          {/* The agent's answer, right under the box the visitor typed in. */}
+          <p aria-live="polite" className="min-h-0 text-pretty break-words px-1 text-[14px] leading-[1.55] empty:hidden">
+            {thinking ? <span className="text-muted">…</span> : reply}
+          </p>
         </div>
 
         {/* Starter lines: every live project, one tap each. */}
@@ -377,7 +402,7 @@ export function LiveBuild() {
               type="button"
               aria-pressed={current === x.id}
               disabled={busy}
-              onClick={() => { takeOver(); send(x.id, x.ask); }}
+              onClick={() => { takeOver(); setReply(null); send(x.id, x.ask); }}
               className="min-h-9 cursor-pointer whitespace-nowrap rounded-full border border-rule px-3 text-[13px] text-muted transition-colors duration-150 ease-out-soft hover:border-muted hover:text-fg active:scale-[0.97] disabled:cursor-progress aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
             >
               {x.name}

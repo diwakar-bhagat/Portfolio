@@ -6,7 +6,7 @@ DESIGN.md says how it looks; this file says what the visitor does and what they 
 ## 1. How they find it
 
 1. **By scrolling.** Between About and Elsewhere, in the same column, the sandbox opens like every other section: the muted label
-   **Sandbox** on the left, and one sentence on the right that says what to do: "Describe a project of mine in the box below. An agent builds the live site."
+   **Sandbox** on the left, and one sentence on the right that says what to do: "Ask about my work in the box below, or describe a project. An agent answers and builds the live site."
 2. **It is already moving.** As soon as the grid is on screen, the box itself is built in from fine dots, then the first project is built in, then the
    next project's line types itself into the box and a cursor named "Diwakar" presses send. Nobody has
    to guess that the box takes text: they watch it being used.
@@ -21,6 +21,8 @@ DESIGN.md says how it looks; this file says what the visitor does and what they 
 | Do nothing | Every few seconds the next project's line is typed in and sent. The grid builds that live site. |
 | Click into the box | The autoplay stops and the box clears. From now on they drive. |
 | Type a line and press Enter (or ↑) | The line goes to the project whose words it shares most, and the grid builds that live site. |
+| Type a question ("what did you do at ZenZebra?") or any line | The status says "Thinking". The agent (Gemma 4 on Workers AI, `functions/api/sandbox.js`) answers in one or two lines under the box, from the site's public facts only. If the line is about a project, that site builds. |
+| Send more than 15 lines in a day, or the site passes 400 for the day | The agent is skipped without a word; the box matches the line against the projects' words, as below. |
 | Type a line that matches nothing ("a weather app") | Nothing is built. The box says "No project of mine matches that", and the line under the heading says to try a name under the box. |
 | Tap a name under the box ("Try: hireox, Payments, …") | That project's line is sent, as if typed. |
 | Press ↻ Rebuild | The project on screen is built again. |
