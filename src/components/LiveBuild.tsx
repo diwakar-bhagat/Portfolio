@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { BorderBeam } from "border-beam";
 
@@ -95,12 +95,8 @@ export function LiveBuild() {
   const [asked, setAsked] = useState<string>(byId(FIRST).ask); // the last line sent
   const [miss, setMiss] = useState(false); // the visitor's line matched no project
   const sendBtn = useRef<HTMLButtonElement>(null);
-  const box = useRef<HTMLFormElement>(null);
+  const box = useRef<HTMLDivElement>(null); // the box with its glow, as transitions.dev draws #cm-beam
 
-  // The box is built in on the grid first, as on transitions.dev: hold it hidden until then so it never flashes.
-  useLayoutEffect(() => {
-    if (!reduced && box.current && window.self === window.top) box.current.style.opacity = "0";
-  }, [reduced]);
 
   // Start loading a site, and wait (up to LOAD_WAIT) until it has loaded.
   const load = useCallback((id: Id) => {
@@ -203,10 +199,22 @@ export function LiveBuild() {
       if (!alive) return;
       // The prompt box first: its own outline and parts in fine dots, then the real box fades in
       // (the runtime's "generation" variant, the one transitions.dev plays on its prompt box).
-      const form = box.current;
-      if (form) {
-        form.style.opacity = "";
-        try { await gen.current.generate(form, { variant: "generation" }).finished; } catch { /* the box just shows */ }
+      // transitions.dev's own recipe (assets/community/composer-generate.js): the box with its glow is
+      // drawn as a dotted wireframe for 1.6s, and starts its cross-blur fade in over the drawing at 0.93s,
+      // for 475ms, no scan line. Any click, key or focus cancels it at once, so it never blocks typing.
+      const el = box.current;
+      if (el) {
+        const { generate } = await import("../vendor/transitions/composer-generation.js");
+        (el as HTMLDivElement & { __tGenOpacity?: string }).__tGenOpacity = ""; // restored to this at the reveal
+        const run = generate(el, { mode: "skeleton", duration: 1600, reveal: "fade", fadeDuration: 475, revealAt: 930 });
+        el.removeAttribute("data-gen-pending"); // the runtime holds it hidden now
+        const kinds = ["pointerdown", "keydown", "focusin"] as const;
+        const off = () => kinds.forEach((k) => document.removeEventListener(k, stop, true));
+        const stop = () => { run.cancel(); off(); };
+        kinds.forEach((k) => document.addEventListener(k, stop, true));
+        try { await run.finished; } catch { /* cancelled: the box is already shown */ }
+        off();
+        el.style.opacity = "";
       }
       if (!alive) return;
       await build(FIRST);
@@ -221,6 +229,14 @@ export function LiveBuild() {
     if (stage.current) io.observe(stage.current);
     return () => { alive = false; io.disconnect(); };
   }, [build, typeAndSend, load]);
+
+  // The film page opens on text; once its frame is shown, scroll that frame (never this page) to the drawn pages.
+  useEffect(() => {
+    if (current !== "film" || busy) return;
+    const w = frames.current.film?.querySelector("iframe")?.contentWindow;
+    const at = w?.document.getElementById("film");
+    if (w && at && w.scrollY < 8) w.scrollTo(0, at.offsetTop - 16);
+  }, [current, busy]);
 
   const p = byId(current);
   // Inside one of these frames (this site showing itself), never build frames again.
@@ -298,9 +314,9 @@ export function LiveBuild() {
         {/* The prompt box: a one-line description of a project goes in, the grid builds its live site below.
             The glow is Border beam (libraries.dev, MIT), the same one on transitions.dev's prompt box. */}
         <div className="mx-auto mt-4 grid max-w-[600px] gap-2.5">
+          <div ref={box} data-gen-pending="">
           <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
             <form
-              ref={box}
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = draft.trim();
@@ -348,6 +364,7 @@ export function LiveBuild() {
               </div>
             </form>
           </BorderBeam>
+          </div>
         </div>
 
         {/* Starter lines: every live project, one tap each. */}

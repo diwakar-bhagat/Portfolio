@@ -71,7 +71,7 @@ export function Movie() {
       </main>
 
       {/* the film, page by page, full width of the column */}
-      <section aria-label="The film" className="mx-auto mt-12 max-w-[860px] space-y-3 px-5">
+      <section id="film" aria-label="The film" className="mx-auto mt-12 max-w-[860px] space-y-3 px-5">
         {FILM.pages.map(([id, h, alt]) => (
           <picture key={id}>
             <source media="(prefers-color-scheme: dark)" srcSet={`${SITE}/readme/${id}-dark.svg`} />

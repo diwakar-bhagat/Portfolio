@@ -68,3 +68,10 @@ html:not(.intro-seen) [data-in] {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }
+
+/* The sandbox's prompt box is hidden from the first paint until its dotted build-up takes it over
+   (transitions.dev hides its box the same way), so it never shows and then vanishes for the drawing.
+   With reduced motion it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-gen-pending] { opacity: 0; }
+}
