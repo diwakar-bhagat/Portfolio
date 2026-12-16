@@ -388,13 +388,14 @@ export function LiveBuild() {
         {!reduced && (
           <motion.div aria-hidden initial={{ opacity: 0, x: 0, y: 0 }} animate={cursor} className="pointer-events-none absolute left-0 top-0 z-30">
             {/* A collaborator pointer in today's design-tool style: a rounded arrowhead, no tail, and a
-                pill name tag. Drawn here, in the page's own ink (no accent colour), outlined in the background. */}
+                pill name tag (on its left: the pointer works at the column's right edge, where a tag on the right
+                would be cut off). Drawn here, in the page's own ink (no accent colour), outlined in the background. */}
             <motion.svg width="20" height="20" viewBox="0 0 20 20" animate={{ scale: pressed ? 0.86 : 1 }} transition={{ duration: 0.12 }}
               style={{ originX: "3px", originY: "3px" }} className="block drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
               <path d="M3.4 2.6 L16.6 8.1 Q17.6 8.6 16.6 9.1 L10.6 11 L8.4 16.8 Q7.9 17.8 7.4 16.8 L2.6 3.4 Q2.3 2.3 3.4 2.6 Z"
                 fill="var(--fg)" stroke="var(--bg)" strokeWidth="1.5" strokeLinejoin="round" />
             </motion.svg>
-            <span className="absolute left-[15px] top-[17px] whitespace-nowrap rounded-full bg-fg px-2 py-[2px] font-sans text-[11px] font-medium leading-[1.5] text-bg shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
+            <span className="absolute right-[12px] top-[17px] whitespace-nowrap rounded-full bg-fg px-2 py-[2px] font-sans text-[11px] font-medium leading-[1.5] text-bg shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
               Diwakar
             </span>
           </motion.div>
