@@ -1,0 +1,59 @@
+# USER-EXPERIENCE.md
+
+How a visitor meets and uses the **Sandbox** on the home page (`src/components/LiveBuild.tsx`).
+DESIGN.md says how it looks; this file says what the visitor does and what they get back.
+
+## 1. How they find it
+
+1. **In the list.** The Software section has a row named **Sandbox**: "describe a project in one line,
+   watch an agent build it live", with a ↓. It links to the sandbox (`#live-build`).
+2. **By scrolling.** Under the lists, the sandbox opens like every other section: the muted label
+   **Sandbox** on the left, and one sentence on the right that says what to do: "Describe one of my
+   projects in a line, in the box under the preview. An agent builds the live site on the grid."
+3. **It is already moving.** As soon as the grid is on screen, the first project is built in, then the
+   next project's line types itself into the box and a cursor named "Diwakar" presses send. Nobody has
+   to guess that the box takes text: they watch it being used.
+4. **The box glows.** The prompt box carries the Border beam: a soft glow that breathes outside it while
+   it waits, and travels round it while a site builds. It is the one gradient on the page, so it reads
+   as the thing to touch.
+
+## 2. What they can do
+
+| They… | What happens |
+| --- | --- |
+| Do nothing | Every few seconds the next project's line is typed in and sent. The grid builds that live site. |
+| Click into the box | The autoplay stops and the box clears. From now on they drive. |
+| Type a line and press Enter (or ↑) | The line goes to the project whose words it shares most, and the grid builds that live site. |
+| Type a line that matches nothing ("a weather app") | Nothing is built. The box says "No project of mine matches that", and the line under the heading says to try a name under the box. |
+| Tap a name under the box ("Try: hireox, Payments, …") | That project's line is sent, as if typed. |
+| Press ↻ Rebuild | The project on screen is built again. |
+| Click the preview | The live site takes their clicks and scrolling ("Click to use it"). Until then, the page scrolls past it. |
+| Click "Open ↗" | The real site opens in a new tab. |
+
+While a site is building, the box, Rebuild and the names wait (they are disabled), so the line sent, the
+name selected and the site shown always agree.
+
+## 3. What they see back
+
+- Under the heading: the line that was sent (`› A checker that tests LLM answers against their sources`)
+  and one sentence on the project.
+- In the box: the status, "▸ Building TruTrace · 1.4s", then "✓ TruTrace is live · 2.7s".
+- On the grid: the real site, running live in a browser frame, never a drawing of it.
+
+## 4. Edges
+
+- **A slow site** is built in after 8 seconds at most and finishes loading inside the frame.
+- **A site that refuses to be framed** would show an empty frame. Check every new project's headers
+  (`X-Frame-Options`, `frame-ancestors`) before adding it. The Tillwright demo allows this site only.
+- **Phones**: the frame turns taller (4:5) so the site's first screen shows; Rebuild shrinks to ↻; nothing
+  scrolls sideways.
+- **Reduced motion**: no autoplay, no typing and no cursor. The build falls back to a short fade, and the
+  visitor drives from the start.
+- **Keyboard**: the box has a label, Enter sends, Shift+Enter makes a new line, every control is a real
+  button with a name.
+
+## 5. Adding a project
+
+One entry in `PROJECTS` in `LiveBuild.tsx`: `name`, the live `url`, the one-line `ask` that gets typed,
+the `keys` a visitor's own line is matched against, a `plan` sentence (no number the live site could
+contradict), and the build `steps`. Then check its frame headers (section 4).

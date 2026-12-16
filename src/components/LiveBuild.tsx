@@ -213,63 +213,15 @@ export function LiveBuild() {
   if (typeof window !== "undefined" && window.self !== window.top) return null;
 
   return (
-    <section aria-label="Live build" className="mx-auto mt-14 max-w-[1120px] overflow-x-clip px-5">
+    <section aria-labelledby="s-sandbox" className="mx-auto mt-14 max-w-[1120px] overflow-x-clip px-5">
       <div ref={wrap} className="relative">
-        {/* The prompt box: a one-line description of a project goes in, the grid builds its live site below.
-            The glow is Border beam (libraries.dev, MIT), the same one on transitions.dev's prompt box. */}
-        <div className="mx-auto mb-4 grid max-w-[600px] gap-2.5">
-          <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const text = draft.trim();
-                if (!text || busy) return;
-                takeOver();
-                const to = match(text);
-                if (to) send(to, text);
-                else { setAsked(text); setMiss(true); }
-              }}
-              className="rounded-[20px] border border-card-line bg-card p-3 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_2px_6px_rgba(0,0,0,0.05),0_4px_42px_rgba(0,0,0,0.12)]"
-            >
-              <label htmlFor="live-build-ask" className="sr-only">Describe one of my projects</label>
-              <textarea
-                id="live-build-ask"
-                rows={2}
-                value={draft}
-                placeholder="Describe one of my projects, like “a payment till on Odoo”"
-                onFocus={() => { if (autoplay.current) { takeOver(); setDraft(""); } }}
-                onChange={(e) => { setDraft(e.target.value); setMiss(false); }}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-                className="block w-full resize-none bg-transparent px-1.5 text-[15px] leading-[1.5] text-fg outline-none placeholder:text-muted"
-              />
-              <div className="mt-2 flex items-center gap-2">
-                <span className="truncate font-mono text-[12px] text-muted tabular-nums" aria-live="polite">
-                  {miss ? "No project of mine matches that" : !started ? "▸ Waiting for the canvas" : busy ? `▸ Building ${p.name} · ${seconds}s` : `✓ ${p.name} is live · ${seconds}s`}
-                </span>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => { takeOver(); send(currentRef.current, byId(currentRef.current).ask); }}
-                  aria-label="Rebuild"
-                  className="ml-auto min-h-9 min-w-9 shrink-0 cursor-pointer rounded-full px-2 font-mono text-[12px] text-muted transition-colors duration-150 hover:text-fg active:scale-[0.97] disabled:cursor-progress disabled:opacity-50"
-                >
-                  ↻<span className="hidden sm:inline"> Rebuild</span>
-                </button>
-                <button
-                  ref={sendBtn}
-                  type="submit"
-                  aria-label="Build it"
-                  disabled={busy || (!draft.trim() && !autoplay.current)}
-                  className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-fg text-bg transition-[transform,opacity] duration-150 active:scale-[0.94] disabled:cursor-default disabled:opacity-40 ${pressed ? "scale-[0.94]" : ""}`}
-                >
-                  <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>
-                </button>
-              </div>
-            </form>
-          </BorderBeam>
-          <div className="grid gap-1 px-1">
-            <p className="truncate font-mono text-[12px] text-muted">› {asked}</p>
-            <p className="text-[14px] leading-[1.55]">{miss ? "I only build what I have shipped. Try one of the names under the preview." : p.plan}</p>
+        {/* The sandbox, introduced like the page's other sections, so a visitor knows the box is there. */}
+        <div className="mx-auto mb-4 grid max-w-[600px] gap-y-2 sm:grid-cols-[88px_minmax(0,1fr)]">
+          <h2 id="s-sandbox" className="font-normal text-muted">Sandbox</h2>
+          <div className="grid gap-1">
+            <p className="text-pretty">Describe one of my projects in a line, in the box under the preview. An agent builds the live site on the grid.</p>
+            <p className="mt-1 truncate font-mono text-[12px] text-muted">› {asked}</p>
+            <p className="text-[14px] leading-[1.55]">{miss ? "I only build what I have shipped. Try one of the names under the box." : p.plan}</p>
           </div>
         </div>
 
@@ -329,8 +281,63 @@ export function LiveBuild() {
           </div>
         </div>
 
+        {/* The prompt box: a one-line description of a project goes in, the grid builds its live site below.
+            The glow is Border beam (libraries.dev, MIT), the same one on transitions.dev's prompt box. */}
+        <div className="mx-auto mt-4 grid max-w-[600px] gap-2.5">
+          <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const text = draft.trim();
+                if (!text || busy) return;
+                takeOver();
+                const to = match(text);
+                if (to) send(to, text);
+                else { setAsked(text); setMiss(true); }
+              }}
+              className="rounded-[20px] border border-card-line bg-card p-3 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_2px_6px_rgba(0,0,0,0.05),0_4px_42px_rgba(0,0,0,0.12)]"
+            >
+              <label htmlFor="live-build-ask" className="sr-only">Describe one of my projects</label>
+              <textarea
+                id="live-build-ask"
+                rows={2}
+                value={draft}
+                placeholder="Describe one of my projects, like “a payment till on Odoo”"
+                onFocus={() => { if (autoplay.current) { takeOver(); setDraft(""); } }}
+                onChange={(e) => { setDraft(e.target.value); setMiss(false); }}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+                className="block w-full resize-none bg-transparent px-1.5 text-[15px] leading-[1.5] text-fg outline-none placeholder:text-muted"
+              />
+              <div className="mt-2 flex items-center gap-2">
+                <span className="truncate font-mono text-[12px] text-muted tabular-nums" aria-live="polite">
+                  {miss ? "No project of mine matches that" : !started ? "▸ Waiting for the canvas" : busy ? `▸ Building ${p.name} · ${seconds}s` : `✓ ${p.name} is live · ${seconds}s`}
+                </span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => { takeOver(); send(currentRef.current, byId(currentRef.current).ask); }}
+                  aria-label="Rebuild"
+                  className="ml-auto min-h-9 min-w-9 shrink-0 cursor-pointer rounded-full px-2 font-mono text-[12px] text-muted transition-colors duration-150 hover:text-fg active:scale-[0.97] disabled:cursor-progress disabled:opacity-50"
+                >
+                  ↻<span className="hidden sm:inline"> Rebuild</span>
+                </button>
+                <button
+                  ref={sendBtn}
+                  type="submit"
+                  aria-label="Build it"
+                  disabled={busy || (!draft.trim() && !autoplay.current)}
+                  className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-fg text-bg transition-[transform,opacity] duration-150 active:scale-[0.94] disabled:cursor-default disabled:opacity-40 ${pressed ? "scale-[0.94]" : ""}`}
+                >
+                  <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>
+                </button>
+              </div>
+            </form>
+          </BorderBeam>
+        </div>
+
         {/* Starter lines: every live project, one tap each. */}
-        <div role="group" aria-label="Show a project" className="mx-auto mt-4 flex max-w-[600px] flex-wrap gap-1.5">
+        <div role="group" aria-label="Try a project" className="mx-auto mt-3 flex max-w-[600px] flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[13px] text-muted">Try</span>
           {PROJECTS.map((x) => (
             <button
               key={x.id}
