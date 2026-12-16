@@ -67,14 +67,22 @@ function textOf(res) {
 }
 
 export function parse(text) {
-  const json = text.match(/\{[\s\S]*\}/);
-  let reply = text, project = null;
-  if (json) {
+  const t = text.replace(/```(?:json)?/g, "").trim();
+  let reply = null, project = null;
+  const whole = t.match(/\{[\s\S]*\}/);
+  if (whole) {
     try {
-      const o = JSON.parse(json[0]);
+      const o = JSON.parse(whole[0]);
       if (typeof o.reply === "string") reply = o.reply;
       if (typeof o.project === "string" && o.project in PROJECTS) project = o.project;
-    } catch { /* not JSON: keep the text as the reply */ }
+    } catch { /* cut off or not JSON: rescued below */ }
+  }
+  if (reply === null) {
+    // A cut-off answer like {"reply": "It checks LLM ans  -> take the reply's text, never show raw JSON.
+    const part = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    reply = part ? part[1].replace(/\\"/g, '"').replace(/\\n/g, " ") : t.startsWith("{") ? "" : t;
+    const id = t.match(/"project"\s*:\s*"(\w+)"/)?.[1];
+    if (id && id in PROJECTS) project = id;
   }
   reply = reply.replace(/\s+/g, " ").trim().slice(0, 320);
   return reply ? { reply, project } : null;
@@ -107,13 +115,17 @@ export async function onRequestPost({ request, env }) {
         { role: "system", content: SYSTEM },
         { role: "user", content: text },
       ],
-      max_completion_tokens: 400,
+      // Gemma 4 thinks before it answers by default, and the thinking counts against this limit:
+      // with 400 tokens it used nearly all of them and the reply came back cut off or empty.
+      // A one or two line answer needs no thinking, so it is off; the limit is a safety net.
+      chat_template_kwargs: { enable_thinking: false },
+      max_completion_tokens: 1000,
       temperature: 0.8,
     });
     const out = parse(textOf(res));
-    // TEMP: shape of an empty answer, to see where the model put its text
-    const c = res?.choices?.[0];
-    return out ? json(out) : json({ limited: true, why: "empty", keys: Object.keys(res ?? {}), choice: c ? { finish: c.finish_reason, msg: Object.fromEntries(Object.entries(c.message ?? {}).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 120) : v])) } : null, usage: res?.usage });
+    // TEMP: why the model stopped and what it spent, removed once checked
+    const _d = { finish: res?.choices?.[0]?.finish_reason, usage: res?.usage };
+    return out ? json({ ...out, _d }) : json({ limited: true, why: "empty", _d });
   } catch {
     return json({ limited: true, why: "model" });
   }
