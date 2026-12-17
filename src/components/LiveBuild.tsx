@@ -291,8 +291,9 @@ export function LiveBuild() {
                       title={`${name}, live`}
                       referrerPolicy="strict-origin-when-cross-origin"
                       sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                      onLoad={() => loaded.current[id]?.()}
-                      className="absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 bg-white"
+                      // Hidden until the site has painted, so a refresh never flashes a white box on the dark card.
+                      onLoad={(e) => { e.currentTarget.style.opacity = "1"; loaded.current[id]?.(); }}
+                      className="absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 opacity-0 transition-opacity duration-200 ease-out"
                     />
                   )}
                   {/* Until the visitor clicks, the page scrolls past the frame instead of into it. */}
