@@ -63,6 +63,7 @@ The one exception is the **live build**, in the column between About and Elsewhe
 - Do not retune the generation runtime in `src/vendor/transitions`; its timings are tuned together.
 - `prefers-reduced-motion: reduce`: no cursor, no autoplay, the effect falls back to a `200ms` fade.
 - Only live sites go in, never mock-ups. A site loads only when it is about to be shown, and the build waits for it at most 8 seconds.
+- **The window's buttons work, as on a Mac.** Red closes the preview (160ms fade to `scale(.96)`), yellow flies it into its project's name under the box (300ms, in-out; a dot marks the name, the site stays loaded), green shows it full screen. Their red, yellow and green are the only colours in the frame, and their signs show on hover. The empty grid keeps its height and holds one button that brings the window back; a name or a build does too. No motion for keyboard presses or under reduced motion.
 - A frame takes no scrolling until the visitor clicks into it ("Click to use it"), so the page never scrolls into a site by accident. Each frame has an "Open ↗" link to the site.
 - The plan line never states a number the live site could contradict.
 - The Tillwright demo may be framed by this site only (`public/_headers`: `SAMEORIGIN`, `frame-ancestors 'self'`). A page framed inside the live build never builds frames itself.

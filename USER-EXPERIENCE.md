@@ -29,6 +29,7 @@ DESIGN.md says how it looks; this file says what the visitor does and what they 
 | Tap a name under the box ("Try: hireox, Payments, …") | That project's line is sent, as if typed. |
 | Press ↻ Rebuild | The project on screen is built again. |
 | Click the preview | The live site takes their clicks and scrolling ("Click to use it"). Until then, the page scrolls past it. |
+| Press the window's red, yellow or green button | Red closes the preview; yellow shrinks it into its name under the box, still loaded; green shows it full screen (on an iPhone it opens the site in a new tab). "Bring back" / "Open again" on the empty grid, or the name, returns it. |
 | Click "Open ↗" | The real site opens in a new tab. |
 
 While a site is building, the box, Rebuild and the names wait (they are disabled), so the line sent, the

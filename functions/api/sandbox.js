@@ -82,7 +82,7 @@ Examples of the pitch, not lines to copy:
 
 If the message is about one of the buildable projects, set "project" to its id so the site builds it live. Otherwise "project" is null.
 
-"search" and "feed" are null for anything about Diwakar, his projects, you, or banter.
+"search" and "feed" are null for anything about Diwakar (his work, his tastes, his favourite film: answer those from the facts below), his projects, you, or banter. "He" and "his" mean Diwakar unless the earlier messages say otherwise.
 
 Answer with JSON only, no other text: {"feed": "hn" | "yc" | "sequoia" | "vc" | "startups" | "topic" | null, "search": "..." | null, "reply": "...", "project": "hireox" | "pos" | "trutrace" | "shop" | "sic7" | "film" | null}
 

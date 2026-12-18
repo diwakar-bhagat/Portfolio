@@ -44,6 +44,13 @@ const match = (text: string): Id | null => {
 };
 const host = (url: string) => (url.startsWith("/") ? `diwakarbhagat.com${url}` : url.replace(/^https?:\/\//, ""));
 
+// The window's three buttons, as on a Mac: close, minimize into the project's name under the box, full screen.
+const LIGHTS = [
+  { act: "closed", label: "Close", fill: "#ff5f57", glyph: "M3.5 3.5l5 5M8.5 3.5l-5 5" },
+  { act: "min", label: "Minimize", fill: "#febc2e", glyph: "M3 6h6" },
+  { act: "full", label: "Full screen", fill: "#28c840", glyph: "M6 3v6M3 6h6" },
+] as const;
+
 const EASE_MOVE = [0.45, 0, 0.15, 1] as const;
 const LOAD_WAIT = 8000; // a slow site still gets built in; it finishes loading inside the frame
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -86,6 +93,9 @@ export function LiveBuild() {
   const [visible, setVisible] = useState<Id[]>([FIRST]);
   const [mounted, setMounted] = useState<Id[]>([]); // frames whose site has been asked to load
   const [using, setUsing] = useState(false); // the visitor clicked into the live site
+  const [win, setWin] = useState<"open" | "min" | "closed">("open"); // the preview window
+  const winRef = useRef(win);
+  const reopenBtn = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(true);
   const [started, setStarted] = useState(false);
   const seconds = useStopwatch(busy && started);
@@ -111,6 +121,14 @@ export function LiveBuild() {
     return loadWaits.current[id]!;
   }, []);
 
+  const setWindow = useCallback((to: "open" | "min" | "closed") => {
+    // The empty grid keeps the window's height, so the page doesn't jump.
+    const st = stage.current;
+    if (st) st.style.minHeight = to === "open" ? "" : `${st.offsetHeight}px`;
+    winRef.current = to;
+    setWin(to);
+  }, []);
+
   const build = useCallback(async (id: Id) => {
     const el = frames.current[id];
     if (!gen.current || !el || lock.current) return;
@@ -121,14 +139,24 @@ export function LiveBuild() {
     setUsing(false);
     try {
       await load(id);
+      if (winRef.current !== "open") { // closed or minimized: the build brings the window back
+        el.hidden = false;
+        setVisible([id]);
+        setWindow("open");
+      }
       await gen.current.generate(el, { mode: "skeleton-texts", steps: [...p.steps], done: p.done }).finished;
     } finally { lock.current = false; setBusy(false); }
-  }, [load]);
+  }, [load, setWindow]);
 
   const go = useCallback(async (to: Id) => {
     const from = currentRef.current;
     const a = frames.current[from], b = frames.current[to];
     if (!gen.current || !a || !b || to === from || lock.current) return;
+    if (winRef.current !== "open") { // no window on screen to morph from
+      currentRef.current = to;
+      setCurrent(to);
+      return build(to);
+    }
     lock.current = true; // one build at a time: a visitor's tap and the autoplay cursor can land together
     setBusy(true);
     setUsing(false);
@@ -148,7 +176,65 @@ export function LiveBuild() {
       lock.current = false;
       setBusy(false);
     }
-  }, [load]);
+  }, [load, build]);
+
+  // Fly the window into its name under the box, or back out of it. It stays loaded while minimized.
+  const fly = async (id: Id, out: boolean) => {
+    const el = frames.current[id], chip = chips.current[id], st = stage.current;
+    if (!el || !chip || !st) return;
+    const a = el.getBoundingClientRect(), b = chip.getBoundingClientRect();
+    const small = {
+      transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width}, ${b.height / a.height})`,
+      opacity: 0,
+    };
+    const near = { ...small, opacity: 1, offset: out ? 0.92 : 0.08 };
+    const full = { transform: "none", opacity: 1 };
+    st.style.overflow = "visible"; // let it leave the grid, above the box
+    st.style.zIndex = "20";
+    // Moving between two places on screen: in-out. The last stretch is only the fade into the name.
+    await el.animate(out ? [full, near, small] : [small, near, full], { duration: 300, easing: "cubic-bezier(0.45, 0, 0.15, 1)" }).finished.catch(() => {});
+    st.style.overflow = "";
+    st.style.zIndex = "";
+  };
+
+  // Keyboard presses and reduced motion change the window at once, without the flight.
+  const press = async (act: (typeof LIGHTS)[number]["act"], still: boolean) => {
+    const id = currentRef.current, el = frames.current[id];
+    if (!el || lock.current) return;
+    takeOver();
+    setDraft("");
+    if (act === "full") {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await el.requestFullscreen().then(() => setUsing(true), () => {}); // refused: stays as it is
+      else window.open(byId(id).url, "_blank", "noopener"); // iPhone: no full screen for page elements
+      return;
+    }
+    lock.current = true;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      if (!still && act === "min") await fly(id, true);
+      if (!still && act === "closed") await el.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.96)", opacity: 0 }], { duration: 160, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }).finished.catch(() => {});
+      setWindow(act); // measures the grid, so before the window goes
+      el.hidden = true;
+      setVisible([]);
+      setUsing(false);
+    } finally { lock.current = false; }
+    if (still) requestAnimationFrame(() => reopenBtn.current?.focus());
+  };
+
+  // Back from minimized as it was left; a closed one is built again.
+  const reopen = async (still: boolean) => {
+    const id = currentRef.current, el = frames.current[id];
+    if (!el || lock.current) return;
+    if (winRef.current === "closed") return send(id, byId(id).ask);
+    lock.current = true;
+    try {
+      el.hidden = false;
+      setVisible([id]);
+      setWindow("open");
+      if (!still) await fly(id, false);
+    } finally { lock.current = false; }
+  };
 
   // Cursor positions are measured from the real elements, never hard-coded.
   const pointAt = (el: Element, fx = 0.55, fy = 0.6) => {
@@ -274,11 +360,26 @@ export function LiveBuild() {
                 aria-label={`${name}, live preview`}
                 hidden={!visible.includes(id)}
                 // hidden frames stay laid out (invisible) so the morph can measure them
-                className="overflow-hidden rounded-2xl border border-card-line bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)] [&[hidden]]:invisible [&[hidden]]:block"
+                className="overflow-hidden rounded-2xl border border-card-line bg-card [&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:rounded-none [&:fullscreen]:border-0 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)] [&[hidden]]:invisible [&[hidden]]:block"
               >
                 <div className="flex h-10 items-center gap-2 border-b border-card-line px-3">
-                  <span aria-hidden className="flex gap-1.5">
-                    <i className="size-2.5 rounded-full bg-card-line" /><i className="size-2.5 rounded-full bg-card-line" /><i className="size-2.5 rounded-full bg-card-line" />
+                  <span role="group" aria-label="Window" className="group/lights -ml-1.5 flex shrink-0">
+                    {LIGHTS.map((l) => (
+                      <button
+                        key={l.act}
+                        type="button"
+                        disabled={busy}
+                        aria-label={`${l.label} ${name}`}
+                        title={l.label}
+                        onClick={(e) => press(l.act, !!reduced || e.detail === 0)}
+                        className="grid h-10 w-6 cursor-pointer place-items-center transition-transform duration-150 ease-out active:scale-[0.9] disabled:cursor-default"
+                      >
+                        <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" className="block">
+                          <circle cx="6" cy="6" r="6" fill={l.fill} />
+                          <path d={l.glyph} stroke="rgba(0,0,0,0.6)" strokeWidth="1.2" strokeLinecap="round" className="opacity-0 transition-opacity duration-100 group-hover/lights:opacity-100 group-focus-within/lights:opacity-100" />
+                        </svg>
+                      </button>
+                    ))}
                   </span>
                   <span className="min-w-0 flex-1 truncate rounded-md bg-card-2 px-2.5 py-1 text-center font-mono text-[12px] text-muted">{host(url)}</span>
                   <a href={url} target="_blank" rel="noopener" className="whitespace-nowrap rounded-md px-1.5 py-1 text-[12px] text-muted transition-colors duration-150 hover:text-fg">
@@ -286,7 +387,7 @@ export function LiveBuild() {
                   </a>
                 </div>
                 {/* The site renders at twice the frame's size and is scaled down, so it lays out like a laptop screen. */}
-                <div className="relative aspect-[4/5] overflow-hidden bg-card-2 sm:aspect-[16/10]">
+                <div className="relative aspect-[4/5] overflow-hidden bg-card-2 sm:aspect-[16/10] [:fullscreen>&]:aspect-auto [:fullscreen>&]:flex-1">
                   {mounted.includes(id) && (
                     <iframe
                       src={url}
@@ -295,7 +396,7 @@ export function LiveBuild() {
                       sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
                       // Hidden until the site has painted, so a refresh never flashes a white box on the dark card.
                       onLoad={(e) => { e.currentTarget.style.opacity = "1"; loaded.current[id]?.(); }}
-                      className="absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 opacity-0 transition-opacity duration-200 ease-out"
+                      className="absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 [:fullscreen_&]:h-full [:fullscreen_&]:w-full [:fullscreen_&]:scale-100 opacity-0 transition-opacity duration-200 ease-out"
                     />
                   )}
                   {/* Until the visitor clicks, the page scrolls past the frame instead of into it. */}
@@ -314,6 +415,17 @@ export function LiveBuild() {
                 </div>
               </article>
             ))}
+            {win !== "open" && (
+              <button
+                ref={reopenBtn}
+                type="button"
+                disabled={busy}
+                onClick={(e) => reopen(!!reduced || e.detail === 0)}
+                className="min-h-9 cursor-pointer place-self-center rounded-full border border-rule bg-bg px-3 text-[13px] text-muted transition-colors duration-150 hover:border-muted hover:text-fg active:scale-[0.97] disabled:cursor-progress"
+              >
+                {win === "min" ? `Bring back ${p.name}` : `Open ${p.name} again`}
+              </button>
+            )}
           </div>
         </div>
 
@@ -385,7 +497,7 @@ export function LiveBuild() {
               />
               <div className="mt-2 flex items-center gap-2">
                 <span className="truncate font-mono text-[12px] text-muted tabular-nums" aria-live="polite">
-                  {thinking ? "▸ Thinking" : miss ? "No project of mine matches that" : !started ? "▸ Waiting for the canvas" : busy ? `▸ Building ${p.name} · ${seconds}s` : `✓ ${p.name} is live · ${seconds}s`}
+                  {thinking ? "▸ Thinking" : miss ? "No project of mine matches that" : !started ? "▸ Waiting for the canvas" : busy ? `▸ Building ${p.name} · ${seconds}s` : win === "min" ? `${p.name} is minimized` : win === "closed" ? `${p.name} is closed` : `✓ ${p.name} is live · ${seconds}s`}
                 </span>
                 <button
                   type="button"
@@ -419,12 +531,14 @@ export function LiveBuild() {
               key={x.id}
               ref={(el) => { chips.current[x.id] = el; }}
               type="button"
-              aria-pressed={current === x.id}
+              aria-pressed={current === x.id && win === "open"}
               disabled={busy}
-              onClick={() => { takeOver(); setReply(null); setLinks([]); send(x.id, x.ask); }}
-              className="min-h-9 cursor-pointer whitespace-nowrap rounded-full border border-rule px-3 text-[13px] text-muted transition-colors duration-150 ease-out-soft hover:border-muted hover:text-fg active:scale-[0.97] disabled:cursor-progress aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
+              onClick={(e) => { takeOver(); if (win === "min" && current === x.id) { reopen(!!reduced || e.detail === 0); return; } setReply(null); setLinks([]); send(x.id, x.ask); }}
+              className="relative min-h-9 cursor-pointer whitespace-nowrap rounded-full border border-rule px-3 text-[13px] text-muted transition-colors duration-150 ease-out-soft hover:border-muted hover:text-fg active:scale-[0.97] disabled:cursor-progress aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
             >
               {x.name}
+              {/* the Dock's dot: this one is minimized, still open */}
+              {win === "min" && current === x.id && <span aria-hidden className="absolute bottom-1 left-1/2 size-[3px] -translate-x-1/2 rounded-full bg-fg" />}
             </button>
           ))}
         </div>
