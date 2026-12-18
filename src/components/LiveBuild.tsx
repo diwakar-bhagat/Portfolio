@@ -95,6 +95,7 @@ export function LiveBuild() {
   const [asked, setAsked] = useState<string>(byId(FIRST).ask); // the last line sent
   const [miss, setMiss] = useState(false); // the visitor's line matched no project
   const [reply, setReply] = useState<string | null>(null); // the agent's answer to the visitor's own line
+  const history = useRef<{ q: string; a: string }[]>([]); // the last few turns, sent along so "who's in it?" makes sense
   const [thinking, setThinking] = useState(false); // waiting for the agent (functions/api/sandbox.js)
   const sendBtn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null); // the box with its glow, as transitions.dev draws #cm-beam
@@ -336,13 +337,14 @@ export function LiveBuild() {
                 setDraft("");
                 setThinking(true);
                 // The agent answers first; if it can't (daily limit, model down), the keyword match decides.
-                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12000) })
+                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, history: history.current }), signal: AbortSignal.timeout(20000) })
                   .then((r) => (r.ok ? r.json() : null))
                   .catch(() => null)
                   .then((out: { reply?: string; project?: string | null; limited?: boolean; why?: string } | null) => {
                     setThinking(false);
                     if (out?.reply) {
                       setReply(out.reply);
+                      history.current = [...history.current, { q: text, a: out.reply }].slice(-3);
                       const to = PROJECTS.find((x) => x.id === out.project)?.id;
                       if (to) send(to, text);
                       return;
