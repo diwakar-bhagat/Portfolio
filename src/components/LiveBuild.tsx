@@ -95,6 +95,7 @@ export function LiveBuild() {
   const [asked, setAsked] = useState<string>(byId(FIRST).ask); // the last line sent
   const [miss, setMiss] = useState(false); // the visitor's line matched no project
   const [reply, setReply] = useState<string | null>(null); // the agent's answer to the visitor's own line
+  const [links, setLinks] = useState<{ title: string; url: string; from: string }[]>([]); // what a live answer was read from
   const history = useRef<{ q: string; a: string }[]>([]); // the last few turns, sent along so "who's in it?" makes sense
   const [thinking, setThinking] = useState(false); // waiting for the agent (functions/api/sandbox.js)
   const sendBtn = useRef<HTMLButtonElement>(null);
@@ -169,7 +170,7 @@ export function LiveBuild() {
     const btn = sendBtn.current;
     if (!btn) return;
     const text = byId(to).ask;
-    setReply(null);
+    setReply(null); setLinks([]);
     load(to); // start the next site while the line is typed
     for (let n = 1; n <= text.length; n++) {
       if (!autoplay.current) return; // the visitor took over mid-line
@@ -318,11 +319,22 @@ export function LiveBuild() {
 
         {/* The prompt box: a one-line description of a project goes in, the grid builds its live site below.
             The glow is Border beam (libraries.dev, MIT), the same one on transitions.dev's prompt box. */}
-        <div className="mt-4 grid gap-2.5">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2.5">
           {/* The agent's answer, just above the box the visitor typed in, like a chat thread. */}
           <p aria-live="polite" className="text-pretty break-words px-1 text-[14px] leading-[1.55] empty:hidden">
             {thinking ? <span className="text-muted">…</span> : reply}
           </p>
+          {/* Where a live answer came from: today's headlines, or the article it read. */}
+          {links.length > 0 && !thinking && (
+            <ul aria-label="Sources" className="grid grid-cols-[minmax(0,1fr)] gap-1 px-1 text-[14px] leading-[1.55]">
+              {links.map((l) => (
+                <li key={l.url} className="flex items-baseline justify-between gap-4">
+                  <a href={l.url} target="_blank" rel="noopener" className="min-w-0 [overflow-wrap:anywhere] underline decoration-rule underline-offset-4 transition-colors duration-150 hover:decoration-current">{l.title}</a>
+                  <span className="shrink-0 text-muted">{l.from}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <div ref={box} data-gen-pending="">
           <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
             <form
@@ -333,17 +345,18 @@ export function LiveBuild() {
                 takeOver();
                 setAsked(text);
                 setMiss(false);
-                setReply(null);
+                setReply(null); setLinks([]);
                 setDraft("");
                 setThinking(true);
                 // The agent answers first; if it can't (daily limit, model down), the keyword match decides.
-                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, history: history.current }), signal: AbortSignal.timeout(20000) })
+                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, history: history.current }), signal: AbortSignal.timeout(24000) })
                   .then((r) => (r.ok ? r.json() : null))
                   .catch(() => null)
-                  .then((out: { reply?: string; project?: string | null; limited?: boolean; why?: string } | null) => {
+                  .then((out: { reply?: string; links?: { title: string; url: string; from: string }[]; project?: string | null; limited?: boolean; why?: string } | null) => {
                     setThinking(false);
                     if (out?.reply) {
                       setReply(out.reply);
+                      setLinks(out.links ?? []);
                       history.current = [...history.current, { q: text, a: out.reply }].slice(-3);
                       const to = PROJECTS.find((x) => x.id === out.project)?.id;
                       if (to) send(to, text);
@@ -364,7 +377,7 @@ export function LiveBuild() {
                 id="live-build-ask"
                 rows={2}
                 value={draft}
-                placeholder="Ask about my work, or describe a project, like “a payment till on Odoo”"
+                placeholder="Ask about my work, or “what's on Hacker News today?”"
                 onFocus={() => { if (autoplay.current) { takeOver(); setDraft(""); } }}
                 onChange={(e) => { setDraft(e.target.value); setMiss(false); }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
@@ -377,7 +390,7 @@ export function LiveBuild() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => { takeOver(); setReply(null); send(currentRef.current, byId(currentRef.current).ask); }}
+                  onClick={() => { takeOver(); setReply(null); setLinks([]); send(currentRef.current, byId(currentRef.current).ask); }}
                   aria-label="Rebuild"
                   className="ml-auto min-h-9 min-w-9 shrink-0 cursor-pointer rounded-full px-2 font-mono text-[12px] text-muted transition-colors duration-150 hover:text-fg active:scale-[0.97] disabled:cursor-progress disabled:opacity-50"
                 >
@@ -408,7 +421,7 @@ export function LiveBuild() {
               type="button"
               aria-pressed={current === x.id}
               disabled={busy}
-              onClick={() => { takeOver(); setReply(null); send(x.id, x.ask); }}
+              onClick={() => { takeOver(); setReply(null); setLinks([]); send(x.id, x.ask); }}
               className="min-h-9 cursor-pointer whitespace-nowrap rounded-full border border-rule px-3 text-[13px] text-muted transition-colors duration-150 ease-out-soft hover:border-muted hover:text-fg active:scale-[0.97] disabled:cursor-progress aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
             >
               {x.name}
