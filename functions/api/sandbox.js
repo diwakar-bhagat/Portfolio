@@ -2,16 +2,18 @@
 // A free model on Cloudflare Workers AI (Gemma 4) answers in one to three unhinged but true lines and, when the visitor's
 // line is about one of the projects, names it so the grid builds that live site.
 //
-// Limits, so it stays inside Workers AI's free 10,000 Neurons a day (about 500 short replies):
-//   15 messages per visitor per day, 400 for the whole site per day, 300 characters per message.
+// Limits, so it stays inside Workers AI's free 10,000 Neurons a day (roughly 690 replies at about 14.5 each):
+//   200 messages per visitor per day, 600 for the whole site per day, 300 characters per message.
+// The day's counts live in one KV entry, so a message costs one write: the free plan has 1,000 writes a day,
+// shared with the visit counter (functions/api/visits.js).
 // Past a limit, or if the model fails, it answers { limited: true } and the box falls back to its own
 // keyword match, which costs nothing.
 // Privacy: the visitor is counted by a one-way hash of their IP and today's date, kept for one day.
 // No message is stored.
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
-const PER_VISITOR = 15;
-const PER_DAY = 400;
+const PER_VISITOR = 200;
+const PER_DAY = 600;
 const MAX_CHARS = 300;
 const DAY_TTL = 60 * 60 * 26;
 const TIMEOUT = 9000; // ms the model gets to answer
@@ -118,14 +120,15 @@ export async function onRequestPost({ request, env }) {
 
   const day = indiaDay();
   const who = await hash(`${request.headers.get("cf-connecting-ip") ?? "?"}|${day}`);
-  const dayKey = `sb:day:${day}`, whoKey = `sb:who:${who}`;
-  const [dayCount, whoCount] = (await Promise.all([env.VISITS.get(dayKey), env.VISITS.get(whoKey)])).map((v) => Number(v) || 0);
-  if (dayCount >= PER_DAY) return json({ limited: true, why: "day" });
-  if (whoCount >= PER_VISITOR) return json({ limited: true, why: "visitor" });
-  await Promise.all([
-    env.VISITS.put(dayKey, String(dayCount + 1), { expirationTtl: DAY_TTL }),
-    env.VISITS.put(whoKey, String(whoCount + 1), { expirationTtl: DAY_TTL }),
-  ]);
+  const key = `sb:use:${day}`; // { n: messages today, who: { visitor hash: messages } }
+  let use = null;
+  try { use = await env.VISITS.get(key, "json"); } catch { /* count from zero */ }
+  const n = use?.n ?? 0, seen = use?.who ?? {}, mine = seen[who] ?? 0;
+  if (n >= PER_DAY) return json({ limited: true, why: "day" });
+  if (mine >= PER_VISITOR) return json({ limited: true, why: "visitor" });
+  try {
+    await env.VISITS.put(key, JSON.stringify({ n: n + 1, who: { ...seen, [who]: mine + 1 } }), { expirationTtl: DAY_TTL });
+  } catch { /* KV takes one write a second per key; a missed count is fine, the free AI allowance is the hard stop */ }
 
   try {
     // The model now and then stalls for a long time; past TIMEOUT the box falls back to its keyword match.
