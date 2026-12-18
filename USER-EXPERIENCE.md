@@ -21,8 +21,8 @@ DESIGN.md says how it looks; this file says what the visitor does and what they 
 | Do nothing | Every few seconds the next project's line is typed in and sent. The grid builds that live site. |
 | Click into the box | The autoplay stops and the box clears. From now on they drive. |
 | Type a line and press Enter (or ↑) | The line goes to the project whose words it shares most, and the grid builds that live site. |
-| Type a question ("what did you do at ZenZebra?") or any line | The status says "Thinking". The agent (Gemma 4 on Workers AI, `functions/api/sandbox.js`) answers in one to three lines just above the box, from the site's public facts only. If the line is about a project, that site builds. |
-| Send more than 15 lines in a day, or the site passes 400 for the day | The agent is skipped without a word; the box matches the line against the projects' words, as below. |
+| Type a question ("what did you do at ZenZebra?") or any line | The status says "Thinking". The agent (Gemma 4 on Workers AI, `functions/api/sandbox.js`) answers in one to three unhinged but true lines just above the box, from the site's public facts only. If the line is about a project, that site builds. |
+| Send more than 15 lines in a day, or the site passes 400 for the day | A line above the box says the answers have run out; the box matches the line against the projects' words, as below. |
 | Type a line that matches nothing ("a weather app") | Nothing is built. The box says "No project of mine matches that", and the line under the heading says to try a name under the box. |
 | Tap a name under the box ("Try: hireox, Payments, …") | That project's line is sent, as if typed. |
 | Press ↻ Rebuild | The project on screen is built again. |

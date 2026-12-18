@@ -348,8 +348,8 @@ export function LiveBuild() {
                       return;
                     }
                     // No answer: say why in a line, then the keyword match decides.
-                    if (out?.limited) setReply(out.why === "visitor" ? "That's all my answers for you today. I'll still build what matches your line." : out.why === "day" ? "I've answered all I can for today. I'll still build what matches your line." : "I couldn't answer just now. I'll still build what matches your line.");
-                    else setReply("I couldn't answer just now. I'll still build what matches your line.");
+                    if (out?.limited) setReply(out.why === "visitor" ? "You've used up all my answers for today. I'm lying face down until midnight, India time. The builds still work." : out.why === "day" ? "The internet has emptied me for the day. No words left, but the builds still work." : "My brain fell down the stairs. Ask again in a moment; the builds still work.");
+                    else setReply("My brain fell down the stairs. Ask again in a moment; the builds still work.");
                     const to = match(text);
                     if (to) send(to, text);
                     else setMiss(true);
