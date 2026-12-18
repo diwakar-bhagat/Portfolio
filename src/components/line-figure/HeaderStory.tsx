@@ -198,8 +198,10 @@ type Scene = {
 };
 
 const STORE_DAY = "lf-day", STORE_SAT = "lf-sat", STORE_NEW = "lf-new";
-const get = (s: Storage, k: string) => { try { return s.getItem(k); } catch { return null; } };
-const put = (s: Storage, k: string, v: string) => { try { s.setItem(k, v); } catch { /* private mode */ } };
+// The store is named, not passed: with storage blocked, merely reading window.localStorage throws.
+type Store = "localStorage" | "sessionStorage";
+const get = (s: Store, k: string) => { try { return window[s].getItem(k); } catch { return null; } };
+const put = (s: Store, k: string, v: string) => { try { window[s].setItem(k, v); } catch { /* private mode */ } };
 
 export function HeaderStory({ today, newest }: { today: string; newest: string }) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -245,10 +247,10 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     const settle = window.setTimeout(measure, 1200);
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const newDay = get(localStorage, STORE_DAY) !== today, newSession = !get(sessionStorage, STORE_SAT);
+    const newDay = get("localStorage", STORE_DAY) !== today, newSession = !get("sessionStorage", STORE_SAT);
     const deliver = !reduced && (newDay || newSession);
-    const markNew = !reduced && !!newAt && get(localStorage, STORE_NEW) !== newest;
-    const newDoneBefore = !!newAt && get(localStorage, STORE_NEW) === newest;
+    const markNew = !reduced && !!newAt && get("localStorage", STORE_NEW) !== newest;
+    const newDoneBefore = !!newAt && get("localStorage", STORE_NEW) === newest;
 
     const setDate = (dx: number | null, fade = 0) => {
       if (dx === null) { date.style.visibility = "hidden"; return; }
@@ -356,7 +358,7 @@ export function HeaderStory({ today, newest }: { today: string; newest: string }
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; });
     io.observe(svg);
 
-    const finish = () => { put(localStorage, STORE_DAY, today); put(sessionStorage, STORE_SAT, "1"); if (markNew) put(localStorage, STORE_NEW, newest); };
+    const finish = () => { put("localStorage", STORE_DAY, today); put("sessionStorage", STORE_SAT, "1"); if (markNew) put("localStorage", STORE_NEW, newest); };
     setDate(deliver ? null : 0);
     if (newDoneBefore || reduced) set("newWord", newPartial([G.newX, G.rowY], 1));
 

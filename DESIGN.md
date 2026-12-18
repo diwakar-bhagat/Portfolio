@@ -12,12 +12,12 @@ Not allowed: gradients, glassmorphism, hero illustrations, stock photos, animate
 
 Two themes, chosen by the visitor's system setting. Never more colors than these.
 
-| Token        | Light (cream)  | Dark (terminal) | Use                                  |
+| Token        | Light          | Dark (terminal) | Use                                  |
 |--------------|----------------|-----------------|--------------------------------------|
-| `--bg`       | `#F6F6EF`      | `#0C0D0E`       | Page background                      |
-| `--fg`       | `#1A1A17`      | `#E6E6E1`       | Body text, headings                  |
-| `--muted`    | `#6B6B63`      | `#8C8C86`       | Dates, metadata, secondary text      |
-| `--rule`     | `#DCDCD2`      | `#24262A`       | Hairlines and dividers               |
+| `--bg`       | `#FDFDFC`      | `#0C0D0E`       | Page background                      |
+| `--fg`       | `#1D1D1B`      | `#E6E6E1`       | Body text, headings                  |
+| `--muted`    | `#6F6F6B`      | `#8C8C86`       | Dates, metadata, secondary text      |
+| `--rule`     | `#E4E4DF`      | `#24262A`       | Hairlines and dividers               |
 | `--accent`   | `#C2410C`      | `#F28C4B`       | Not used on the page (Dec 2026): it read as odd against the greys. Kept as a token only |
 
 Links are `--fg` with an underline in `--rule`; on hover the underline darkens to the text colour. No colour but greys: no orange on hover, focus, selection or the sandbox cursor.
@@ -64,6 +64,7 @@ The one exception is the **live build**, in the column between About and Elsewhe
 - `prefers-reduced-motion: reduce`: no cursor, no autoplay, the effect falls back to a `200ms` fade.
 - Only live sites go in, never mock-ups. A site loads only when it is about to be shown, and the build waits for it at most 8 seconds.
 - **The window's buttons work, as on a Mac.** Red closes the preview (160ms fade to `scale(.96)`), yellow flies it into its project's name under the box (300ms, in-out; a dot marks the name, the site stays loaded), green shows it full screen. Their red, yellow and green are the only colours in the frame, and their signs show on hover. The empty grid keeps its height and holds one button that brings the window back; a name or a build does too. No motion for keyboard presses or under reduced motion.
+- **The effects are extras.** The glow and the cursor are added in the browser after the page has loaded (never in the pre-rendered HTML, or React redraws the whole page). If the effect files can't load, the box and the sites simply appear; without JavaScript the Sandbox section is not shown.
 - A frame takes no scrolling until the visitor clicks into it ("Click to use it"), so the page never scrolls into a site by accident. Each frame has an "Open ↗" link to the site.
 - The plan line never states a number the live site could contradict.
 - The Tillwright demo may be framed by this site only (`public/_headers`: `SAMEORIGIN`, `frame-ancestors 'self'`). A page framed inside the live build never builds frames itself.

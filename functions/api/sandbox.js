@@ -105,7 +105,7 @@ const NEWS = `You are the unhinged creature that lives in the Sandbox box on Diw
 Answer with JSON only: {"reply": "..."}`;
 
 const decode = (t) => t.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, "")
-  .replace(/&#(x?)([0-9a-f]+);/gi, (_, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10)))
+  .replace(/&#(?:x([0-9a-f]{1,6})|(\d{1,7}));/gi, (_, x, n) => { const c = x ? parseInt(x, 16) : Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : ""; })
   .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 // A feed's text, kept at Cloudflare's edge for ten minutes so the sources are not asked for every message.
@@ -124,7 +124,7 @@ async function rss(url, from) {
 
 async function hn(path) {
   return (JSON.parse(await grab(`https://hn.algolia.com/api/v1/${path}`)).hits ?? []).map((h) => ({
-    title: h.title ?? "", url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, from: "Hacker News", at: h.created_at_i * 1000, points: h.points,
+    title: h.title ?? "", url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, from: "Hacker News", at: (h.created_at_i || 0) * 1000, points: h.points,
   }));
 }
 
@@ -175,6 +175,13 @@ function textOf(res) {
   return (typeof raw === "string" ? raw : JSON.stringify(raw)).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 }
 
+// Cut at a word, never through one or through an emoji.
+const shorten = (s, max) => {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1), at = cut.lastIndexOf(" ");
+  return `${(at > max / 2 ? cut.slice(0, at) : cut).replace(/[\ud800-\udbff]$/, "")}…`;
+};
+
 export function parse(text) {
   const t = text.replace(/```(?:json)?/g, "").trim();
   let reply = null, project = null, search = null, feed = null;
@@ -185,7 +192,7 @@ export function parse(text) {
       if (typeof o.reply === "string") reply = o.reply;
       if (typeof o.feed === "string" && Object.hasOwn(FEEDS, o.feed)) feed = o.feed;
       if (typeof o.search === "string") search = o.search.trim().slice(0, 100) || null;
-      if (typeof o.project === "string" && o.project in PROJECTS) project = o.project;
+      if (typeof o.project === "string" && Object.hasOwn(PROJECTS, o.project)) project = o.project;
     } catch { /* cut off or not JSON: rescued below */ }
   }
   if (search || feed) return { search, feed };
@@ -194,16 +201,16 @@ export function parse(text) {
     const part = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
     reply = part ? part[1].replace(/\\"/g, '"').replace(/\\n/g, " ") : t.startsWith("{") ? "" : t;
     const id = t.match(/"project"\s*:\s*"(\w+)"/)?.[1];
-    if (id && id in PROJECTS) project = id;
+    if (id && Object.hasOwn(PROJECTS, id)) project = id;
   }
-  reply = reply.replace(/\s+/g, " ").trim().slice(0, 320);
+  reply = shorten(reply.replace(/\s+/g, " ").trim(), 320);
   return reply ? { reply, project } : null;
 }
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max).replace(/[\ud800-\udbff]$/, ""); // never half an emoji
 
 // One model call. The model now and then stalls for a long time; past TIMEOUT it counts as failed.
 async function ask(env, messages, ms = TIMEOUT) {
@@ -221,6 +228,10 @@ async function ask(env, messages, ms = TIMEOUT) {
 
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
+  // Only this site's own page may spend the day's free answers, and nothing it sends is anywhere near 16 KB.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "forbidden" }, 403);
+  if (Number(request.headers.get("content-length")) > 16384) return json({ error: "too long" }, 413);
   let body = null;
   try { body = await request.json(); } catch { /* empty */ }
   const text = clean(body?.text, MAX_CHARS);
@@ -279,8 +290,9 @@ export async function onRequestPost(ctx) {
       out = await ask(env, [
         { role: "system", content: LOOKUP },
         { role: "user", content: `Today is ${today()}.\n\nArticles for "${out.search}":\n${articles}\n\nThe visitor's question: ${text}` },
-      ], 7000);
-      if (!out?.reply) out = null;
+      ], 7000).catch(() => null);
+      // The article is still worth showing when the model stalls on the second call.
+      if (!out?.reply) out = { reply: "I found the article and then forgot how to read. Here, you do it.", project: null };
       links = [{ title: articles.match(/^## (.*)/)[1], from: "Wikipedia" }].map((l) => ({ ...l, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(l.title.replace(/ /g, "_"))}` }));
     }
     return out ? json({ reply: out.reply, project: links.length ? null : out.project, ...(links.length && { links }) }) : json({ limited: true, why: "empty" });

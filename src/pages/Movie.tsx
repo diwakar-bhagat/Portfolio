@@ -81,8 +81,8 @@ export function Movie() {
       </section>
 
       <footer className="mx-auto max-w-[600px] px-5 pt-10 pb-16 text-[13px] text-muted">
-        <div className="flex items-end justify-between gap-4 border-b border-rule pb-2">
-          <span>{FILM.tags.join(" ")}</span>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-rule pb-2 sm:flex-nowrap">
+          <span className="min-w-0 [overflow-wrap:anywhere]">{FILM.tags.join(" ")}</span>
           <a href="/" className="row-name shrink-0">diwakarbhagat.com</a>
         </div>
       </footer>

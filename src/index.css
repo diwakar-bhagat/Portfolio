@@ -18,7 +18,7 @@
 }
 
 :root {
-  --bg: #fdfdfc; --fg: #1d1d1b; --muted: #7a7a76; --faint: #b3b3ad; --rule: #e4e4df; --accent: #c2410c;
+  --bg: #fdfdfc; --fg: #1d1d1b; --muted: #6f6f6b; --faint: #b3b3ad; --rule: #e4e4df; --accent: #c2410c;
   --card: #ffffff; --card-2: #f4f4ee; --card-line: #e6e6dd; --grid: rgba(26, 26, 23, 0.13); --ok: #15803d;
   --gen-font: var(--font-mono);
   color-scheme: light dark;
@@ -31,7 +31,8 @@
 }
 
 @layer base {
-  body { background: var(--bg); color: var(--fg); font: 14px/1.6 var(--font-sans); letter-spacing: -0.006em;
+  /* clip: a build's drawing keeps its old size if the phone is turned midway; never scroll sideways for it */
+  body { overflow-x: clip; background: var(--bg); color: var(--fg); font: 14px/1.6 var(--font-sans); letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
   a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px;
     transition: color 120ms, text-decoration-color 120ms; }

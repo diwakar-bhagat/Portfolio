@@ -14,7 +14,8 @@ export async function onRequest({ request, env }) {
   if (request.method !== "GET" && request.method !== "POST") {
     return new Response(JSON.stringify({ error: "method not allowed" }), { status: 405, headers });
   }
-  const key = PAGES[new URL(request.url).searchParams.get("page") ?? ""];
+  const page = new URL(request.url).searchParams.get("page") ?? "";
+  const key = Object.hasOwn(PAGES, page) ? PAGES[page] : null; // hasOwn: "constructor" is on every object
   if (!key) return new Response(JSON.stringify({ error: "unknown page" }), { status: 404, headers });
   const dayKey = `${key}:day:${indiaDay()}`;
   const [allTime, day] = await Promise.all([env.VISITS.get(key), env.VISITS.get(dayKey)]);

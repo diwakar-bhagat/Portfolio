@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { BorderBeam } from "border-beam";
 
@@ -76,6 +76,10 @@ function useStopwatch(running: boolean) {
   return (ms / 1000).toFixed(1);
 }
 
+function Glow({ on, busy, children }: { on: boolean; busy: boolean; children: ReactNode }) {
+  return on ? <BorderBeam size={busy ? "md" : "pulse-outside"} theme="auto" strength={busy ? 0.9 : 0.55}>{children}</BorderBeam> : <>{children}</>;
+}
+
 export function LiveBuild() {
   const reduced = useReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
@@ -101,6 +105,10 @@ export function LiveBuild() {
   const seconds = useStopwatch(busy && started);
   const cursor = useAnimationControls();
   const [pressed, setPressed] = useState(false);
+  // The glow and the cursor are drawn in the browser only: the glow writes its own CSS with ids that differ
+  // between server and browser, which made React throw the pre-rendered page away and draw it again.
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => setDrawn(true), []);
   const [draft, setDraft] = useState(""); // what is in the box
   const [asked, setAsked] = useState<string>(byId(FIRST).ask); // the last line sent
   const [miss, setMiss] = useState(false); // the visitor's line matched no project
@@ -108,6 +116,7 @@ export function LiveBuild() {
   const [links, setLinks] = useState<{ title: string; url: string; from: string }[]>([]); // what a live answer was read from
   const history = useRef<{ q: string; a: string }[]>([]); // the last few turns, sent along so "who's in it?" makes sense
   const [thinking, setThinking] = useState(false); // waiting for the agent (functions/api/sandbox.js)
+  const asking = useRef(false);
   const sendBtn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null); // the box with its glow, as transitions.dev draws #cm-beam
 
@@ -121,17 +130,11 @@ export function LiveBuild() {
     return loadWaits.current[id]!;
   }, []);
 
-  const setWindow = useCallback((to: "open" | "min" | "closed") => {
-    // The empty grid keeps the window's height, so the page doesn't jump.
-    const st = stage.current;
-    if (st) st.style.minHeight = to === "open" ? "" : `${st.offsetHeight}px`;
-    winRef.current = to;
-    setWin(to);
-  }, []);
+  const setWindow = useCallback((to: "open" | "min" | "closed") => { winRef.current = to; setWin(to); }, []);
 
   const build = useCallback(async (id: Id) => {
     const el = frames.current[id];
-    if (!gen.current || !el || lock.current) return;
+    if (!el || lock.current) return;
     const p = byId(id);
     lock.current = true;
     setStarted(true);
@@ -144,14 +147,14 @@ export function LiveBuild() {
         setVisible([id]);
         setWindow("open");
       }
-      await gen.current.generate(el, { mode: "skeleton-texts", steps: [...p.steps], done: p.done }).finished;
+      await gen.current?.generate(el, { mode: "skeleton-texts", steps: [...p.steps], done: p.done }).finished;
     } finally { lock.current = false; setBusy(false); }
   }, [load, setWindow]);
 
   const go = useCallback(async (to: Id) => {
     const from = currentRef.current;
     const a = frames.current[from], b = frames.current[to];
-    if (!gen.current || !a || !b || to === from || lock.current) return;
+    if (!a || !b || to === from || lock.current) return;
     if (winRef.current !== "open") { // no window on screen to morph from
       currentRef.current = to;
       setCurrent(to);
@@ -167,7 +170,7 @@ export function LiveBuild() {
       b.hidden = false; // laid out (still invisible) so it can be measured
       // morph: false keeps the change inside the frame. The default morph uses the browser's View
       // Transitions, which snapshot and cross-fade the whole page.
-      await gen.current.transform(a, b, { versions: [byId(from).name, byId(to).name], morph: false }).finished;
+      await gen.current?.transform(a, b, { versions: [byId(from).name, byId(to).name], morph: false }).finished;
     } finally {
       a.hidden = true;
       a.style.visibility = "";
@@ -214,7 +217,7 @@ export function LiveBuild() {
       if (document.fullscreenElement) await document.exitFullscreen();
       if (!still && act === "min") await fly(id, true);
       if (!still && act === "closed") await el.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.96)", opacity: 0 }], { duration: 160, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }).finished.catch(() => {});
-      setWindow(act); // measures the grid, so before the window goes
+      setWindow(act);
       el.hidden = true;
       setVisible([]);
       setUsing(false);
@@ -244,6 +247,7 @@ export function LiveBuild() {
 
   // Send a project's line: build it in place if it is already shown, else morph to it.
   const send = useCallback(async (to: Id, text: string) => {
+    if (lock.current) return; // a build is running: the line shown must stay the line being built
     setAsked(text);
     setMiss(false);
     setDraft("");
@@ -285,7 +289,9 @@ export function LiveBuild() {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
       load(FIRST);
-      gen.current = await import("../vendor/transitions/ui-generation.js");
+      // The effects are extras: if their files can't load (offline, blocked, or a page left open across a
+      // deploy), the box and the sites simply appear.
+      gen.current = await import("../vendor/transitions/ui-generation.js").catch(() => null);
       await document.fonts.ready;
       if (!alive) return;
       // The prompt box first: its own outline and parts in fine dots, then the real box fades in
@@ -295,9 +301,10 @@ export function LiveBuild() {
       // for 475ms, no scan line. Any click, key or focus cancels it at once, so it never blocks typing.
       const el = box.current;
       if (el) {
-        const { generate } = await import("../vendor/transitions/composer-generation.js");
+        const composer = await import("../vendor/transitions/composer-generation.js").catch(() => null);
+        if (composer) {
         (el as HTMLDivElement & { __tGenOpacity?: string }).__tGenOpacity = ""; // restored to this at the reveal
-        const run = generate(el, { mode: "skeleton", duration: 1600, reveal: "fade", fadeDuration: 475, revealAt: 930 });
+        const run = composer.generate(el, { mode: "skeleton", duration: 1600, reveal: "fade", fadeDuration: 475, revealAt: 930 });
         el.removeAttribute("data-gen-pending"); // the runtime holds it hidden now
         const kinds = ["pointerdown", "keydown", "focusin"] as const;
         const off = () => kinds.forEach((k) => document.removeEventListener(k, stop, true));
@@ -305,6 +312,8 @@ export function LiveBuild() {
         kinds.forEach((k) => document.addEventListener(k, stop, true));
         try { await run.finished; } catch { /* cancelled: the box is already shown */ }
         off();
+        }
+        el.removeAttribute("data-gen-pending");
         el.style.opacity = "";
       }
       if (!alive) return;
@@ -359,8 +368,7 @@ export function LiveBuild() {
                 ref={(el) => { frames.current[id] = el; }}
                 aria-label={`${name}, live preview`}
                 hidden={!visible.includes(id)}
-                // hidden frames stay laid out (invisible) so the morph can measure them
-                className="overflow-hidden rounded-2xl border border-card-line bg-card [&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:rounded-none [&:fullscreen]:border-0 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)] [&[hidden]]:invisible [&[hidden]]:block"
+                className="overflow-hidden rounded-2xl border border-card-line bg-card [&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:rounded-none [&:fullscreen]:border-0 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)]"
               >
                 <div className="flex h-10 items-center gap-2 border-b border-card-line px-3">
                   <span role="group" aria-label="Window" className="group/lights -ml-1.5 flex shrink-0">
@@ -415,6 +423,8 @@ export function LiveBuild() {
                 </div>
               </article>
             ))}
+            {/* Holds the window's place at any width, so the page doesn't jump while it is away. */}
+            {win !== "open" && <div aria-hidden className="border border-transparent pt-10"><div className="aspect-[4/5] sm:aspect-[16/10]" /></div>}
             {win !== "open" && (
               <button
                 ref={reopenBtn}
@@ -448,12 +458,13 @@ export function LiveBuild() {
             </ul>
           )}
           <div ref={box} data-gen-pending="">
-          <BorderBeam size={busy && started ? "md" : "pulse-outside"} theme="auto" strength={busy && started ? 0.9 : 0.55}>
+          <Glow on={drawn} busy={busy && started}>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = draft.trim();
-                if (!text || busy || thinking) return;
+                if (!text || busy || asking.current) return;
+                asking.current = true; // a ref, not state: a double press lands before the next render
                 takeOver();
                 setAsked(text);
                 setMiss(false);
@@ -461,10 +472,11 @@ export function LiveBuild() {
                 setDraft("");
                 setThinking(true);
                 // The agent answers first; if it can't (daily limit, model down), the keyword match decides.
-                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, history: history.current }), signal: AbortSignal.timeout(24000) })
+                fetch("/api/sandbox", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, history: history.current }), signal: AbortSignal.timeout(30000) })
                   .then((r) => (r.ok ? r.json() : null))
                   .catch(() => null)
                   .then((out: { reply?: string; links?: { title: string; url: string; from: string }[]; project?: string | null; limited?: boolean; why?: string } | null) => {
+                    asking.current = false;
                     setThinking(false);
                     if (out?.reply) {
                       setReply(out.reply);
@@ -488,11 +500,12 @@ export function LiveBuild() {
               <textarea
                 id="live-build-ask"
                 rows={2}
+                maxLength={300} // what the agent reads (functions/api/sandbox.js)
                 value={draft}
                 placeholder="Ask about my work, or “what's on Hacker News today?”"
                 onFocus={() => { if (autoplay.current) { takeOver(); setDraft(""); } }}
                 onChange={(e) => { setDraft(e.target.value); setMiss(false); }}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
                 className="block w-full resize-none bg-transparent px-1.5 text-[15px] leading-[1.5] text-fg outline-none placeholder:text-muted"
               />
               <div className="mt-2 flex items-center gap-2">
@@ -519,7 +532,7 @@ export function LiveBuild() {
                 </button>
               </div>
             </form>
-          </BorderBeam>
+          </Glow>
           </div>
         </div>
 
@@ -543,7 +556,7 @@ export function LiveBuild() {
           ))}
         </div>
 
-        {!reduced && (
+        {drawn && !reduced && (
           <motion.div aria-hidden initial={{ opacity: 0, x: 0, y: 0 }} animate={cursor} className="pointer-events-none absolute left-0 top-0 z-30">
             {/* A collaborator pointer in today's design-tool style: a rounded arrowhead, no tail, and a
                 pill name tag (on its left: the pointer works at the column's right edge, where a tag on the right
