@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://diwakarbhagat.com/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <image:image><image:loc>https://diwakarbhagat.com/diwakar-bhagat.jpg</image:loc></image:image>
   </url>
   <url>
@@ -14,10 +14,14 @@
   </url>
   <url>
     <loc>https://diwakarbhagat.com/github-readme</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <image:image><image:loc>https://diwakarbhagat.com/readme/snake-light.svg</image:loc></image:image>
   </url>
-  <url><loc>https://diwakarbhagat.com/work/pine-labs-odoo</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://diwakarbhagat.com/work/trutrace</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://diwakarbhagat.com/work/hireox</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://diwakarbhagat.com/work/pine-labs-odoo</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://diwakarbhagat.com/work/trutrace</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://diwakarbhagat.com/work/hireox</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://diwakarbhagat.com/work</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://diwakarbhagat.com/writing</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://diwakarbhagat.com/about</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://diwakarbhagat.com/sandbox</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>

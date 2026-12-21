@@ -1,8 +1,8 @@
 // After `vite build`: render the pages to HTML (src/entry-server.tsx).
-// - Home: the page goes inside <div id="root"> in dist/index.html, and the browser hydrates that
+// - /sandbox: the page goes inside <div id="root"> in dist/sandbox.html, and the browser hydrates that
 //   same HTML (src/main.tsx) instead of drawing it again.
-// - Case studies: one static page each at dist/work/<slug>.html, with its own title,
-//   description, canonical URL and structured data, and no JavaScript.
+// - /movie and the README's pictures: static, no JavaScript.
+// The home page, case studies and article written here are replaced by scripts/fetch-site.mjs, the next step.
 // Search engines and link previews read the real content either way.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
@@ -13,13 +13,24 @@ const template = readFileSync(file, "utf8");
 const marker = '<div id="root"></div>';
 if (!template.includes(marker)) throw new Error("prerender: #root not found in dist/index.html");
 
-writeFileSync(file, template.replace(marker, `<div id="root">${ssr.render()}</div>`));
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const swap = (html, re, value) => {
   if (!re.test(html)) throw new Error(`prerender: ${re} not found`);
   return html.replace(re, value);
 };
+// /sandbox: the one page here that runs the app, so it keeps its scripts (src/main.tsx hydrates it).
+{
+  const url = `${SITE}/sandbox`, title = "The Sandbox: ask my agent · Diwakar Bhagat";
+  const desc = "Ask Diwakar Bhagat's agent about his work, or describe a project. It answers, then builds the live site in front of you.";
+  let html = swap(template, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  html = html.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*"/g, `$1${esc(desc)}"`);
+  html = html.replace(/(<meta (?:property|name)="(?:og:title|twitter:title)" content=")[^"]*"/g, `$1${esc(title)}"`);
+  html = swap(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`);
+  html = swap(html, /<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`);
+  html = swap(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebPage", "@id": url, name: "The Sandbox", description: desc, url, inLanguage: "en", about: { "@id": `${SITE}/#person` } })}</script>`);
+  writeFileSync(new URL("../dist/sandbox.html", import.meta.url), swap(html, /<div id="root"><\/div>/, "@@").replace("@@", () => `<div id="root">${ssr.render()}</div>`));
+}
 for (const c of ssr.cases) {
   const url = `${SITE}/work/${c.slug}`;
   let html = template;
@@ -169,4 +180,4 @@ for (const f of readdirSync(readme).filter((n) => n.endsWith(".svg"))) {
 }
 
 rmSync(new URL("../dist-ssr", import.meta.url), { recursive: true, force: true });
-console.log(`[prerender] home + ${ssr.cases.length} case studies + ${ssr.PAGES.length * 2} README pages + the clickable panel written to dist/`);
+console.log(`[prerender] sandbox + ${ssr.cases.length} case studies + ${ssr.PAGES.length * 2} README pages + the clickable panel written to dist/`);

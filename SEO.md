@@ -69,9 +69,9 @@ no special markup [2].
 - [ ] Linked from at least one other page, and listed in `public/sitemap.xml` with a true `lastmod`
 - [ ] Every link works, including the ones that leave the site
 
-Where things live: home page text in `src/data/site.ts`, its tags in `index.html`, case studies in
-`src/data/cases.ts`, all other pages in `scripts/prerender.mjs`. The GitHub list on the home page is
-the four most recently pushed repos; hide one in `scripts/fetch-repos.mjs`.
+Where things live (since 21 Dec 2026): home, work, writing, about, case studies and `/github-readme` are
+built in `~/Downloads/diwakar-site` (titles in `src/route.ts`, text in `src/content.ts` and `src/cases.ts`)
+and copied in by `scripts/fetch-site.mjs`. `/sandbox` and `/movie` are in `scripts/prerender.mjs` here.
 
 After a release, tell Bing with IndexNow. The key is the 32-character `.txt` file in `public/`.
 Google has no such button: use URL Inspection in Search Console.

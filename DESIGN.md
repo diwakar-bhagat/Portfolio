@@ -1,5 +1,7 @@
 # DESIGN.md
 
+> Since 21 Dec 2026 these rules cover the pages built in this repo: `/sandbox` and `/movie`. The home, work, writing, about and article pages come from a separate project with its own look (`scripts/fetch-site.mjs`).
+
 The design rules for this site. Any AI agent or human editing this repo reads this file first and follows it. If a change needs to break a rule, change the rule here first.
 
 ## 1. Intent

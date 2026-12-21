@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import App from "./App";
+import { Sandbox } from "./pages/Sandbox";
 import { CaseStudy } from "./pages/CaseStudy";
 import { Movie } from "./pages/Movie";
 import { ARTICLE, ReadmeArticle } from "./pages/ReadmeArticle";
@@ -15,7 +15,7 @@ import contribs from "./data/contribs.json";
 export { contribs };
 
 // Build-time render of the pages, so search engines and link previews get the real text in the HTML.
-export const render = () => renderToString(<App />);
+export const render = () => renderToString(<Sandbox />);
 export { cases };
 export const renderMovie = () => renderToString(<Movie />);
 export { FILM } from "./readme/profile";

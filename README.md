@@ -4,9 +4,13 @@ Source of https://diwakarbhagat.com. A builder's notebook in one monospace colum
 
 Stack: Vite, React, TypeScript, Tailwind CSS v4, framer-motion. Design rules live in [`DESIGN.md`](./DESIGN.md); read it before changing anything visual, and point your AI agent at it too.
 
+## What is built here
+
+- `/sandbox` (the agent), `/movie`, the README film's pictures (`/readme/*`), the till demo and the functions are built from this repo.
+- Home, work, writing, about, the case studies and `/github-readme` come from a separate private project. `scripts/fetch-site.mjs` copies one fixed upload of it into `dist/` as the last build step; change `SOURCE` there to release a new version.
+
 ## Edit content
 
-- Home page text: `src/data/site.ts`.
 - Live build cards: `src/components/ProductCards.tsx`. Their story (steps and the final line): `PROJECTS` in `src/components/LiveBuild.tsx`.
 
 ## Run
