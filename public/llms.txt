@@ -3,6 +3,9 @@
 > Diwakar Bhagat is an AI engineer in Model Town, New Delhi, India. Tagline: "I build things you can check." Backend, payments and AI systems that run in production. Open to freelance and full-time work as an AI engineer, forward deployed engineer or software engineer.
 
 - Website: https://diwakarbhagat.com/
+- About: https://diwakarbhagat.com/about
+- Portrait: https://diwakarbhagat.com/diwakar-bhagat.jpg
+- Not to be confused with other people named Diwakar Bhagat, including a professor of structural engineering.
 - Email: diwakarbhagat.pro@gmail.com
 - Phone: +91 70489 80055
 - CV (PDF): https://diwakarbhagat.com/resume.pdf
