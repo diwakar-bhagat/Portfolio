@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const SOURCE = "https://96e81bfd.diwakar-site.pages.dev";
+const SOURCE = "https://4e2536ca.diwakar-site.pages.dev";
 
 const get = async (path) => {
   for (let i = 0; ; i++) {
