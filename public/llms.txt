@@ -27,6 +27,10 @@
 - [How it is made](https://diwakarbhagat.com/github-readme): the film-strip trick (one stepped CSS animation per page), light and dark pages, and a contribution snake generated without GitHub Actions.
 - Watch it on GitHub: https://github.com/diwakar-bhagat
 
+## Commits
+
+- [My GitHub on an old terminal](https://diwakarbhagat.com/commits): every public repository and its commits, built block by block. The plain list is on the same page.
+
 ## Case studies
 
 - [Pine Labs payments on Odoo 19 POS](https://diwakarbhagat.com/work/pine-labs-odoo): Android payment app, UAT to go-live, HTTP 429 fix across stores.

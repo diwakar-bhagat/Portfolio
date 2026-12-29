@@ -103,7 +103,7 @@ ${buttons(list)}
   const [head, ...rest] = ORDER;
   const garden = picture("garden", 167, "A panda waters a garden grown from a year of GitHub contributions, then falls asleep", "https://github.com/diwakar-bhagat");
   // the contribution snake, drawn by the site's build from the real calendar (src/readme/snake.ts)
-  const snake = picture("snake", 133, "An orange snake eats its way through a year of GitHub contributions", "https://github.com/diwakar-bhagat");
+  const snake = picture("snake", 133, "An orange snake eats its way through a year of GitHub contributions", `${SITE}/commits`);
   return `${picture(head[0], head[1], head[2])}
 
 ${rest.map(([id, h, alt]) => (id === "footer" ? snake + "\n\n" : "") + picture(id, h, alt, id === "title" || id === "credits" ? `${SITE}/movie` : SITE)).join("\n\n")}

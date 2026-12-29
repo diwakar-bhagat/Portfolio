@@ -15,13 +15,18 @@
   </url>
   <url>
     <loc>https://diwakarbhagat.com/github-readme</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <image:image><image:loc>https://diwakarbhagat.com/readme/snake-light.svg</image:loc></image:image>
   </url>
   <url><loc>https://diwakarbhagat.com/work/pine-labs-odoo</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://diwakarbhagat.com/work/trutrace</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://diwakarbhagat.com/work/hireox</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://diwakarbhagat.com/work</loc><lastmod>2026-12-26</lastmod></url>
+  <url>
+    <loc>https://diwakarbhagat.com/commits</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://diwakarbhagat.com/commits.jpg</image:loc></image:image>
+  </url>
+  <url><loc>https://diwakarbhagat.com/work</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://diwakarbhagat.com/writing</loc><lastmod>2026-12-26</lastmod></url>
   <url>
     <loc>https://diwakarbhagat.com/about</loc>
