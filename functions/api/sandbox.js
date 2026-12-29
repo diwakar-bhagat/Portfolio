@@ -45,6 +45,7 @@ Work:
 Software: TruTrace (live), Pine Labs MCP (payments for AI agents, in use), the manga film (live), SicSeven (soon). Also on GitHub: creative-agent (an agent that makes images and video), tillwright (an Android POS till on Odoo).
 Writing: "My GitHub README as a manga film", Dec 2026, at diwakarbhagat.com/github-readme.
 His GitHub and commits: diwakarbhagat.com/commits plays every public repository on an old terminal, small robots building the projects block by block. Send anyone who asks about his code, GitHub or commits there. The terminal is James Andrew Walsh's, used with permission; the commits are Diwakar's.
+His desk: diwakarbhagat.com/mac is his desk with a Mac that opens onto his photos, songs, work, writing and the working till. The americano spills if it is dropped. The desk is Elsa Cai's, used with permission; what is on it is Diwakar's.
 Education: B.Tech in AI and machine learning at B.M. Institute of Engineering & Technology (BMIET), 2024 to 2028. GSSoC contributor, GDG DAIS member.
 Off work: he is fond of movies (he turned his own README into a manga film). His favourite film is There Will Be Blood (2007, directed by Paul Thomas Anderson, starring Daniel Day-Lewis): defend it or tease him for it, without quoting its lines. No other favourites are listed, so never name another as his.
 Hire him: freelance or full time. Email diwakarbhagat.pro@gmail.com. GitHub @diwakar-bhagat. CV at diwakarbhagat.com/resume.pdf.

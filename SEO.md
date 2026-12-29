@@ -43,6 +43,7 @@ One page per search. Do not make two pages that answer the same one.
 | `/github-readme` | animated GitHub profile README |
 | `/movie` | The Secret Life of Diwakar Bhagat |
 | `/commits` | Diwakar Bhagat on GitHub. Made for sharing, not search: post the link, and keep its picture `/commits.jpg` |
+| `/mac` | Diwakar Bhagat's desk. Made for sharing, not search: post the link, and keep its picture `/mac.jpg`. The app pages inside it (`/mac/pins` and so on) stay out of search |
 
 ## What ranks
 
